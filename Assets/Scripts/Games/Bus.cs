@@ -60,7 +60,7 @@ namespace Bublinky
         void plan(int n)
         {
             evs.Clear(); kids.Clear(); pos = v = 0; cur = aboard = count = 0; BuildArt.season = n % 4; int g = (n + n / 4) % 4; goalKind = new[] { "school", "zoo", "park", "beach" }[g]; if (goalKind == "beach" && BuildArt.season == BuildArt.WINTER) goalKind = "school"; seed = n * 3 % 7;
-            bus = BusLook.load(); bus.driver = Bus.DRIVERS[n % 4]; var c = Bus.crew(5, bus.driver); int m = 0; double at = 0; walk = n == 0 ? 0 : (int)(Math.random() * WALK.Length); if (!Toon.Has(WALK[walk].a)) walk = 0;
+            Toon.style = BuildArt.season == BuildArt.WINTER ? "school winter" : "school"; bus = BusLook.load(); bus.driver = Bus.DRIVERS[n % 4]; var c = Bus.crew(5, bus.driver); int m = 0; double at = 0; walk = n == 0 ? 0 : (int)(Math.random() * WALK.Length); if (!Toon.Has(WALK[walk].a)) walk = 0;
             // the first ride is the simple one; later three surprises out of six and sometimes rain or snow
             var order = new List<string>(); var extra = n == 0 ? new List<string> { "light", "walk" } : shuffle(new[] { "light", "walk", "loons", "heap", "tunnel", "puddle" }).Take(3).ToList(); if (BuildArt.season == BuildArt.WINTER) for (int i = 0; i < extra.Count; i++) if (extra[i] == "puddle") extra[i] = new[] { "heap", "loons", "light", "walk" }.First(z => !extra.Contains(z));
             var stops = shuffle(new[] { 1, 2, 2 }).ToList(); bool first = n > 0 && Math.random() < 0.4; if (BuildArt.season == BuildArt.EVENING) order.Add("dark");

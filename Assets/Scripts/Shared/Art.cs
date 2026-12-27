@@ -145,7 +145,7 @@ namespace Bublinky
         static readonly Dictionary<string, Img> artSilCache = new Dictionary<string, Img>();
         public static Img artSilhouette(string e, double size)
         {
-            string key = e + "|" + Math.round(size) + "|" + DPR;
+            string key = e + "|" + Math.round(size) + "|" + DPR + Toon.fit;
             if (artSilCache.TryGetValue(key, out var c)) return c;
             int S = (int)Math.ceil(size * 1.3 * DPR);
             var layer = new Layer(S, S);

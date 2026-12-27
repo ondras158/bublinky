@@ -77,7 +77,7 @@ namespace Bublinky
             ctx.save(); ctx.translate(Math.sin(t * 30) * shake * 4, well ? -Math.abs(Math.sin(t * 5)) * s * 0.16 : -Math.abs(Math.sin(joy * Math.PI * 2)) * Math.min(1, joy) * s * 0.12);
             double br = 1 + Math.sin(t * (fever ? 3.4 : 2.2)) * 0.013; ctx.translate(x, bedY); ctx.scale(1 / br, br); ctx.translate(-x, -bedY);
             tail(pet, x, y + s * 0.55, s, glad);
-            Toon.plump(x, y + s * 1.5, s * 0.98, s * 0.9, c); Toon.plump(x, y + s * 1.62, s * 0.62, s * 0.62, pet.light); Toon.glow(x, y + s * 0.92, s * 0.8, s * 0.3, "60,20,70", 0.28); flat(x, y + s * 1.98, s * 0.035, s * 0.05, shade(pet.light, -0.25));
+            Toon.plump(x, y + s * 1.5, s * 0.98, s * 0.9, c); Toon.plump(x, y + s * 1.62, s * 0.62, s * 0.62, pet.light); Toon.petShirt(pet.e, x, y, s, y + s * 1.5, s * 0.98, s * 0.9); Toon.glow(x, y + s * 0.92, s * 0.8, s * 0.3, "60,20,70", 0.28);
             // legs stretched towards us, with round soles
             foreach (var sd in new[] { -1, 1 })
             {
@@ -85,7 +85,7 @@ namespace Bublinky
             }
             // arms: on the tummy when poorly, up in the air when well
             double up = well ? 1 : 0, wv = Math.sin(t * 10) * 0.15 * up;
-            foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(x + sd * s * 0.82, y + s * 1.18); ctx.rotate(sd * (up > 0 ? -2.25 + wv : fever ? 0.75 : 0.1)); Toon.plump(0, s * 0.36, s * 0.23, s * 0.46, limb); if (well && sd > 0) { ctx.translate(0, s * 0.78); ctx.rotate(Math.PI + 0.2); ctx.strokeStyle = "#ffffff"; ctx.lineCap = "round"; ctx.lineWidth = s * 0.055; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s * 0.5); ctx.stroke(); soft(0, -s * 0.66, s * 0.22, s * 0.22, "#ff5a8c", lw * 0.7); ctx.strokeStyle = "#ffd6e3"; ctx.lineWidth = s * 0.05; ctx.beginPath(); ctx.arc(0, -s * 0.66, s * 0.11, 0.3, 4.9); ctx.stroke(); } ctx.restore(); }
+            foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(x + sd * s * 0.82, y + s * 1.18); ctx.rotate(sd * (up > 0 ? -2.25 + wv : fever ? 0.75 : 0.1)); Toon.plump(0, s * 0.36, s * 0.23, s * 0.46, limb); if (Toon.sleeveOf(pet.e) is string sl) Toon.plump(0, s * 0.27, s * 0.25, s * 0.38, sl); if (well && sd > 0) { ctx.translate(0, s * 0.78); ctx.rotate(Math.PI + 0.2); ctx.strokeStyle = "#ffffff"; ctx.lineCap = "round"; ctx.lineWidth = s * 0.055; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s * 0.5); ctx.stroke(); soft(0, -s * 0.66, s * 0.22, s * 0.22, "#ff5a8c", lw * 0.7); ctx.strokeStyle = "#ffd6e3"; ctx.lineWidth = s * 0.05; ctx.beginPath(); ctx.arc(0, -s * 0.66, s * 0.11, 0.3, 4.9); ctx.stroke(); } ctx.restore(); }
             // the sore knee, later with the plaster
             double kx = x - s * 0.78, ky = y + s * 2.08;
             if (!plaster) { flat(kx, ky, s * 0.17, s * 0.13, "rgba(255,70,80,.45)"); ctx.strokeStyle = "#d8323c"; ctx.lineWidth = s * 0.035; ctx.lineCap = "round"; for (int i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(kx - s * 0.09, ky + i * s * 0.055 + s * 0.02); ctx.lineTo(kx + s * 0.09, ky + i * s * 0.055 - s * 0.02); ctx.stroke(); } }

@@ -27,7 +27,7 @@ namespace Bublinky
             string c = on && Math.sin(t * 14) > 0 ? a : b; if (on) flat(x, y - 3, 11, 9, "rgba(255,255,255,.4)");
             box(x - 6, y - 8, 12, 9, 4.5, c); box(x - 8, y - 1, 16, 4, 2, "#4d4468"); flat(x - 2, y - 5, 1.6, 1.8, "rgba(255,255,255,.8)");
         }
-        static void head(string e, double x, double y, double s) { if (e != null) Toon.face(e, x, y, s); }
+        static void head(string e, double x, double y, double s) { if (e != null) Toon.bust(e, x, y, s); }
         static void glass(double x, double y) { poly("rgba(190,238,255,.9)", 0, x, y, x + 5, y, x + 1, y - 15, x - 5, y - 15); line("#ffffff", 1.6, x + 2.5, y, x - 2, y - 15); }
 
         public static void draw(string kind, string col, string driver, double x, double ground, double L, double spin, bool lights = false, double rot = 0)
