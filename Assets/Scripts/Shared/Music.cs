@@ -17,7 +17,7 @@ namespace Bublinky
             { "animals", ANIMALS }, { "feed", ANIMALS }, { "peek", ANIMALS }, { "garden", ANIMALS }, { "phone", ANIMALS }, { "memory", ANIMALS }, { "sortCats", ANIMALS },
             { "paint", DRAW }, { "drawlearn", DRAW }, { "colors", DRAW },
             { "bath", WATER }, { "wash", WATER }, { "bubbles", WATER }, { "shadows", WATER }, { "puzzle", WATER },
-            { "snowman", WINTER } };
+            { "cook", PARTY }, { "snowman", WINTER } };
         /// <summary>Evens out the tracks, from their measured loudness. Only these are played.</summary>
         static readonly Dictionary<string, float> GAIN = new Dictionary<string, float> {
             { "menu", 0.56f }, { "jazda", 0.82f }, { "zvieratka", 0.77f }, { "kreslenie", 0.93f }, { "voda", 0.72f }, { "zima", 0.6f }, { "tanec", 0.62f },

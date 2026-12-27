@@ -43,6 +43,8 @@ namespace Bublinky
         protected virtual string ask => "Co budeme stavět?";
         protected virtual void paintYard() => BuildArt.yard(wide);
         protected virtual void paintIcon(string id) => BuildArt.icon(id);
+        /// <summary>One of the games is open, not the choice.</summary>
+        public bool playing => site != null;
         bool here => inGame && current == this;
         static readonly Entry[] BUILDING = {
             E("crane", "Jeřáb", () => new CraneSite()), E("wreck", "Bourání", () => new WreckSite()), E("blocks", "Kostky", () => new BlockSite()), E("rocket", "Raketa", () => new RocketSite()),
@@ -53,7 +55,7 @@ namespace Bublinky
         // ---------- common places on the screen ----------
         /// <summary>The space for building and the shelf with the parts, on the right or (on a phone held upright) at the bottom.</summary>
         public static Rc area, tray; public static bool wide;
-        static void places()
+        internal static void places()
         {
             wide = W > H * 1.05; bool low = H < 520;
             if (wide) { double tw = Math.max(92, Math.min(200, W * 0.17)), ty = TOP + 4; tray = new Rc(W - tw - 12, ty, tw, H - ty - 12 - SAFE_B); double ay = low ? 10 : TOP; area = new Rc(low ? 70 : 20, ay, W - tw - 32 - (low ? 70 : 20), H - ay - SAFE_B); }
@@ -109,7 +111,7 @@ namespace Bublinky
         // ---------- the yard ----------
         Rc cell(int i)
         {
-            int cols = N > 4 ? (wide ? 4 : 2) : wide ? N : 1, rows = (N + cols - 1) / cols; double top = TOP + 6, h = (H - top - 12 - SAFE_B) / rows, m = wide ? Math.max(12, W * 0.02) : 8, w = (W - m * 2) / cols;
+            int cols = N > 4 ? (wide ? (N == 6 ? 3 : 4) : 2) : wide ? N : 1, rows = (N + cols - 1) / cols; double top = TOP + 6, h = (H - top - 12 - SAFE_B) / rows, m = wide ? Math.max(12, W * 0.02) : 8, w = (W - m * 2) / cols;
             return new Rc(m + w * (i % cols), top + h * (i / cols), w, h);
         }
         void yard()

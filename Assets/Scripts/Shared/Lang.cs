@@ -63,6 +63,8 @@ namespace Bublinky
         static (Regex, string) P(string re, string to) => (new Regex("^" + re + "$", RegexOptions.CultureInvariant), to);
         static readonly (Regex, string)[] PATTERNS =
         {
+            P(@"(.+) a (.+) si dají (.+)", "{1} a {2} si dajú {3}"),
+            P(@"(.+) si dá (.+)", "{1} si dá {2}"),
             P(@"(.+) se válel v blátě", "{1} sa váľal v blate"),
             P(@"(.+) se válela v blátě", "{1} sa váľala v blate"),
             P(@"(.+) se válelo v blátě", "{1} sa váľalo v blate"),
@@ -102,6 +104,61 @@ namespace Bublinky
 
         // Czech=Slovak, one per line. A capitalized or punctuated form is found through the plain one.
         const string SK = @"
+Vaření=Varenie
+Pizza=Pizza
+Cukrárna=Cukráreň
+Zmrzlina=Zmrzlina
+Burger=Burger
+Polévka=Polievka
+Kouzelná kuchyně=Čarovná kuchyňa
+Co budeme vařit?=Čo budeme variť?
+pizzu=pizzu
+dortík=tortu
+palačinky=palacinky
+zmrzlinu=zmrzlinu
+nanuk=nanuk
+hamburger=hamburger
+polévku=polievku
+lektvar=čarovný nápoj
+Dej všechno do mísy!=Daj všetko do misky!
+Zamíchej těsto!=Zamiešaj cesto!
+Míchej, míchej!=Miešaj, miešaj!
+Rozválej těsto!=Rozvaľkaj cesto!
+Jeď prstem po čáře!=Choď prstom po čiare!
+Namaž omáčku!=Natri omáčku!
+Oloupej bramboru!=Ošúp zemiak!
+Oloupej mrkev!=Ošúp mrkvu!
+Oloupej okurku!=Ošúp uhorku!
+Krájej! Ťukej na čáru.=Krájaj! Ťukaj na čiaru.
+Ozdob pizzu!=Ozdob pizzu!
+Ozdob dort!=Ozdob tortu!
+Ozdob palačinky!=Ozdob palacinky!
+Ozdob zmrzlinu!=Ozdob zmrzlinu!
+Ozdob nanuk!=Ozdob nanuk!
+Co dáme do polévky?=Čo dáme do polievky?
+Chytej plamínky, ať se to upeče!=Chytaj plamienky, nech sa to upečie!
+Chytej vločky, ať to zmrzne!=Chytaj vločky, nech to zamrzne!
+Praskej bublinky, ať jsou hranolky zlaté!=Praskaj bublinky, nech sú hranolky zlaté!
+Chytej plamínky, ať se to uvaří!=Chytaj plamienky, nech sa to uvarí!
+Hoď ovoce do mixéru!=Hoď ovocie do mixéra!
+Podrž tlačítko a mixuj!=Podrž tlačidlo a mixuj!
+Podrž prst a naplň formičku!=Podrž prst a naplň formičku!
+Dej tři kopečky do kornoutu!=Daj tri kopčeky do kornútka!
+Hoď to do hrnce!=Hoď to do hrnca!
+Zamíchej polévku!=Zamiešaj polievku!
+Čáry máry! Zamíchej lektvar.=Čáry-máry! Zamiešaj čarovný nápoj.
+Vyber dvě barvy!=Vyber dve farby!
+Teď přidej kouzlo!=Teraz pridaj kúzlo!
+Ťukni a nalij těsto na pánev!=Ťukni a nalej cesto na panvicu!
+Ťukni a dej maso na pánev!=Ťukni a daj mäso na panvicu!
+Teď to otoč! Ťukni.=Teraz to otoč! Ťukni.
+Jakou polevu?=Akú polevu?
+Slož hamburger!=Zlož hamburger!
+Dobrou chuť! Nakrm hosta.=Dobrú chuť! Nakŕm hosťa.
+Dobrou chuť! Nakrm hosty.=Dobrú chuť! Nakŕm hostí.
+Dej mu ochutnat!=Daj mu ochutnať!
+Páni! To je kouzlo!=Páni! To je kúzlo!
+Mňam! To byla dobrota!=Mňam! To bola dobrota!
 Jablíčko=Jabĺčko
 Bonbon=Cukrík
 Sušenka=Sušienka

@@ -18,7 +18,7 @@ namespace Bublinky
             T("feed", "🥕", "Krmení", "#ffc62e", "#ffffff"), T("memory", "🃏", "Pexeso", "#ff6fa8", "#ffffff"),
             T("peek", "🌳", "Kuk!", "#35b3ff", "#ffffff"), T("bath", "🛁", "Koupání", "#2fc4d6", "#ffffff"),
             T("wash", "🧽", "Myčka", "#8b6cf5", "#ffffff"), T("snowman", "⛄", "Sněhulák", "#4f9ff2", "#ffffff"),
-            T("cake", "🎂", "Dort", "#ffb21f", "#ffffff"), T("garden", "🌱", "Zahrádka", "#5cc8ff", "#ffffff"),
+            T("cook", "🍕", "Vaření", "#ffb21f", "#ffffff"), T("garden", "🌱", "Zahrádka", "#5cc8ff", "#ffffff"),
             T("dress", "👕", "Oblékání", "#8b6cf5", "#ffffff"), T("doctor", "🩺", "Doktor", "#2fc9a5", "#ffffff"),
             T("bubbles", "🫧", "Bublinky", "#ffc62e", "#ffffff"), T("colors", "🔴", "Barvičky", "#5ccf3f", "#ffffff"),
             T("xylo", "🎵", "Hudba", "#35b3ff", "#ffffff"), T("sortColors", "🧺", "Uklízení", "#ff6fa8", "#ffffff"),

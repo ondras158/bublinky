@@ -17,7 +17,13 @@ namespace Bublinky
         {
             string text = keep || now() / 1000 < guide.until ? guide.text : Lang.T(question); d *= hr;
             double fs = Math.round(hr * 0.72), pad = hr * 0.42, gap = hr * 0.5; ctx.font = $"800 {fs}px \"Baloo 2\"";
-            double rest = pad * 2.4 + d * 2 + hr * 0.3, tw = Math.max(1, ctx.measureText(text).width), fit = Math.min(1, (W - (W > H ? 290 : 20) - hr * 2.3 - gap - rest) / tw), want = rest + tw * fit; fs *= fit;
+            double rest = pad * 2.4 + d * 2 + hr * 0.3, tw = Math.max(1, ctx.measureText(text).width), room = W - (W > H ? 290 : 20) - hr * 2.3 - gap - rest, fit = Math.min(1, room / tw); string second = null;
+            if (fit < 0.8)
+            {   // a long sentence is written in two lines
+                var ws = text.Split(' '); double best = tw; for (int i = 1; i < ws.Length; i++) { string a = string.Join(" ", ws, 0, i), b = string.Join(" ", ws, i, ws.Length - i); double m = Math.max(ctx.measureText(a).width, ctx.measureText(b).width); if (m < best) { best = m; text = a; second = b; } }
+                tw = best; fit = Math.min(0.92, room / tw);
+            }
+            double want = rest + tw * fit; fs *= fit;
             w = w < 1 ? want : w + (want - w) * 0.25;
             double bh = Math.max(hr * 1.75, d * 2 + hr * 0.3), x0 = W / 2 - (hr * 2.3 + gap + w) / 2, mx = x0 + hr * 1.15, bx = x0 + hr * 2.3 + gap, by = hy - bh / 2, pop = 1 + Math.sin(jump * Math.PI * 2) * jump * 0.1;
             guideBody(mx, hy - Math.abs(Math.sin(jump * Math.PI * 2)) * hr * 0.14, hr);
@@ -26,7 +32,7 @@ namespace Bublinky
             ctx.fillStyle = "#fffdf7"; rrect(ctx, bx, by, w, bh, bh * 0.46); ctx.fill();
             ctx.beginPath(); ctx.moveTo(bx + 5, hy - hr * 0.3); ctx.lineTo(bx - gap * 0.72, hy + 3); ctx.lineTo(bx + 5, hy + hr * 0.3); ctx.fill();
             ctx.save(); ctx.translate(bx + pad + d, hy); paint(d); ctx.restore();
-            ctx.font = $"800 {fs}px \"Baloo 2\""; ctx.fillStyle = "#2b2340"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(text, bx + pad + d * 2 + hr * 0.3, hy + fs * 0.06);
+            ctx.font = $"800 {fs}px \"Baloo 2\""; ctx.fillStyle = "#2b2340"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; double tx = bx + pad + d * 2 + hr * 0.3; if (second == null) ctx.fillText(text, tx, hy + fs * 0.06); else { ctx.fillText(text, tx, hy - fs * 0.46); ctx.fillText(second, tx, hy + fs * 0.58); }
             ctx.restore();
         }
     }

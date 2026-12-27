@@ -20,7 +20,7 @@ namespace Bublinky
             G.Register("wash", new Wash());
             G.Register("sortColors", new Sort("color"));
             G.Register("sortCats", new Sort("cat"));
-            G.Register("cake", new Cake());
+            G.Register("cook", new Cook());
             G.Register("garden", new Garden());
             G.Register("dots", new Dots());
             G.Register("bath", new Bath());
