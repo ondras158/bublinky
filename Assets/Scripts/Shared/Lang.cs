@@ -71,6 +71,7 @@ namespace Bublinky
             P(@"(.+) je nemocné", "{1} je choré"),
             P(@"Kde je (.+)", "Kde je {1}"),
             P(@"To je (.+)", "To je {1}"),
+            P(@"Nalep značku (.+)", "Nalep značku {1}"),
             P(@"Ano, (.+)", "Áno, {1}"),
             P(@"Teď zahrajeme (.+)", "Teraz zahráme {1}"),
             P(@"Teď (.+)", "Teraz {1}"),
