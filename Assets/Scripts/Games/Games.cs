@@ -29,7 +29,7 @@ namespace Bublinky
             G.Register("doctor", new Doctor());
             G.Register("drawlearn", new DrawLearn());
             G.Register("ride", new Ride());
-            G.Register("brandsSmall", new Brands(true));
+            G.Register("brandsSmall", new Brands());
             G.Register("phone", new Phone());
             G.Register("build", new Build());
             G.Register("bus", new Bus());

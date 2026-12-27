@@ -78,7 +78,7 @@ namespace Bublinky
             double a = w / 2 + PAD, c = h / 2 + PAD, gx = grow * a / (w / 2), gy = grow * c / (h / 2);
             if (tint == null) ctx.drawImage(i, x - a, y - c, a * 2, c * 2); else ctx.drawTinted(i, x - a - gx, y - c - gy, (a + gx) * 2, (c + gy) * 2, tint);
         }
-        static void dropPics() { foreach (var l in pics.Values) l.Release(); pics.Clear(); }
+        internal static void dropPics() { foreach (var l in pics.Values) l.Release(); pics.Clear(); }
 
         // ---------- coming and going ----------
         public override void enter(bool demo)

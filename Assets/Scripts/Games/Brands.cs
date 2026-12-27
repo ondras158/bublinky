@@ -6,12 +6,10 @@ using static Bublinky.G;
 
 namespace Bublinky
 {
-    /// <summary>Značky aut (3–5): "Kde je Škoda?" find the car with the same badge. Real logos from logos.json, drawn emblems as the fallback.</summary>
+    /// <summary>Lehké značky: "Kde je Škoda?" in three scenes that take turns: two cars on the street, two cars hidden in garages with
+    /// signs above them, and a car that lost its badge. After five stars all five found cars drive by. Real logos from logos.json, drawn emblems as the fallback.</summary>
     public sealed class Brands : Game
     {
-        readonly bool small;
-        public Brands(bool small) { this.small = small; }
-
         // ---------- logos (baked from logos.json into Resources/Logos) ----------
         static Dictionary<string, Img> logos;
         static Img Logo(string name)
@@ -226,21 +224,6 @@ namespace Bublinky
             ("XPeng", "Ikspeng"), ("Great Wall", "Grejt vól"), ("Mahindra", "Mahindra"), ("Tata", "Tata"), ("Rover", "Rouvr"),
         }.Select(b => new Brand { n = b.Item1, say = b.Item2 }).ToArray();
         static readonly string[] COMMON = { "Škoda", "Volkswagen", "BMW", "Audi", "Mercedes", "Toyota", "Ford", "Renault", "Tesla", "Hyundai", "Kia", "Ferrari" };
-        static readonly string[] CARCOL = { "#d7263d", "#1f5fbf", "#c4c9d1", "#f2f2ef", "#23262d", "#f2b705", "#2f8f4e", "#e8662a", "#5b6b7f", "#7a1f3d" };
-        sealed class CarB { public Brand b; public string col, kind; public double seed, x, y, w, shake, j, honk, drive, puff; }
-        List<CarB> cars = new List<CarB>(); CarB target; int wins, stars; double pop; bool @lock; double hx, hy, hr, hj; Brand prev;
-
-        // ---------- realistic side-view cars ----------
-        static readonly string[] SPORT = { "Ferrari", "Lamborghini", "Porsche", "McLaren", "Bugatti", "Koenigsegg", "Pagani", "Lotus", "Aston Martin", "Alpine", "Maserati", "Abarth" };
-        static readonly string[] OFFROAD = { "Jeep", "Land Rover", "Hummer", "Rivian", "RAM", "GMC", "Great Wall", "Mahindra", "SsangYong", "Isuzu", "Tata", "Rolls-Royce", "Lincoln", "Cadillac" };
-        static readonly string[] SMALL = { "Mini", "Smart", "Fiat", "Suzuki", "Daihatsu", "Lancia", "Dacia", "Seat", "Cupra" };
-        static string kindFor(Brand b)
-        {
-            if (SPORT.Contains(b.n)) return "sport";
-            if (OFFROAD.Contains(b.n)) return "suv";
-            if (SMALL.Contains(b.n)) return Math.random() < 0.7 ? "hatch" : "sedan";
-            return pick(new[] { "sedan", "hatch", "suv" });
-        }
         static void badge(Brand b, double x, double y, double w, bool label = false, bool chrome = false)
         {
             double r = w / 2;
@@ -254,7 +237,7 @@ namespace Bublinky
                 ctx.beginPath(); ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill();
             }
             else { ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.lineWidth = Math.max(1.5, r * 0.06); ctx.strokeStyle = INK; ctx.stroke(); }
-            var im = Logo(b.n);
+            var im = b.n == "Mercedes" ? null : Logo(b.n); // its picture is mostly tiny writing, the drawn star is easier to see
             if (im != null)
             {
                 double k = Math.min(r * 1.56 / im.width, r * 1.56 / im.height);
@@ -270,99 +253,163 @@ namespace Bublinky
                 ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(b.n, x, y + r * 1.27);
             }
         }
-        static void drawCar(CarB c)
+        static void badgePic(Brand b, double d, double k)
         {
-            double L = c.w, shx = Math.sin(t * 35) * c.shake * 8;
-            double x = c.x + shx + c.drive * c.drive * W, ground = c.y + L * 0.28 - Math.abs(Math.sin(c.j * Math.PI * 3)) * L * 0.07;
-            realCar(c.kind, x, ground, L, c.col, c.honk > 0, c.drive * 30);
-            var sh = carShape(c.kind);
-            badge(c.b, x - L * 0.05, ground + (sh.hoodY + sh.bottomY) / 2 * L + L * 0.005, L * 0.19, false, true);
+            ctx.save(); ctx.scale(d / 100, d / 100); Build.put(Build.pic("brand" + b.n, 116, 116, k * d / 100, () => badge(b, 0, 0, 100, false, true)), 0, 0, 116, 116); ctx.restore();
         }
+
+        // ---------- the game ----------
+        enum Place { Street, Garages, Sticker, Parade }
+        sealed class CarB { public Brand b; public BuildArt.CarLook look; public double x, y, s, shake, j, honk, drive, puff, come, open, peek, outK; }
+        static readonly string[] ANIMALS_IN = { "🐻", "🐱", "🐼", "🐶", "🐰", "🦊", "🐵", "🐸", "🦁", "🐯", "🐷", "🐭" };
+        const string PREF = "bublinky-brandsets";
+        readonly AskRow row = new AskRow(); readonly List<CarB> found = new List<CarB>(); List<CarB> cars = new List<CarB>(); CarB target, shown, bare; // bare = the car that lost its badge
+        Place place; int stars, set, gen; double pop, fly, paradeT, gy, gy2, k; bool @lock, fresh; Brand prev;
+        bool land => W > H;
+
+        void later(Action a, double ms) { int g = gen; setTimeout(() => { if (current == this && inGame && g == gen) a(); }, ms); }
         void layout()
         {
-            hr = Math.min(W, H) * (W > H ? 0.1 : 0.09); hx = W > H ? W / 2 : W * 0.62; hy = TOP + (W > H ? hr * 0.45 : 40 * U + hr);
-            double top = hy + hr * 1.6, bottom = H - 70 - SAFE_B; int n = cars.Count;
-            for (int i = 0; i < n; i++)
+            row.layout(76); k = land ? Math.min(H / 560, W / 900) : W / 560;
+            if (place == Place.Garages)
             {
-                var c = cars[i];
-                if (W > H) { c.w = Math.min(W / n * 0.82, (bottom - top) * 1.3); c.x = W * (i + 0.5) / n; c.y = (top + bottom) / 2; }
-                else { c.w = Math.min(W * 0.78, (bottom - top) / n * 1.4); c.x = W / 2; c.y = top + (bottom - top) * (i + 0.5) / n; }
+                gy = H * (land ? 0.83 : 0.68); double s = Math.min(W * (land ? 0.27 : 0.4) / 200, (gy - row.bottom - 14) / 292);
+                for (int i = 0; i < cars.Count; i++) { cars[i].s = s; cars[i].x = W * (land ? 0.27 + i * 0.46 : 0.26 + i * 0.48); cars[i].y = gy; }
+                return;
+            }
+            gy = H * (land ? 0.79 : 0.49); gy2 = H * 0.8; double room = gy - row.bottom - 16;
+            if (place == Place.Sticker)
+            {
+                gy = H * (land ? 0.7 : 0.56); room = gy - row.bottom - 16; if (bare != null) { bare.s = Math.min(W * (land ? 0.4 : 0.8) / 214, room / 146); bare.x = W / 2; bare.y = gy; }
+                for (int i = 0; i < cars.Count; i++) { cars[i].s = Math.min(land ? H * 0.3 : W * 0.36, H * 0.24) / 100; cars[i].x = land ? W * (0.13 + i * 0.74) : W * (0.27 + i * 0.46); cars[i].y = land ? H * 0.65 : H * 0.77; }
+                return;
+            }
+            for (int i = 0; i < cars.Count; i++)
+            {
+                var c = cars[i]; c.s = land ? Math.min(W * 0.4 / 214, room / 146) : Math.min(W * 0.76 / 214, Math.min(room, gy2 - gy - 26 * k) / 146); c.x = land ? W * (0.26 + i * 0.48) : W / 2; c.y = land || i == 0 ? gy : gy2;
             }
         }
-        void ask() { say("Kde je " + target.b.say + "?", true, "Kde je " + target.b.n + "?"); hj = 1; }
-        void round()
+        string question() => (place == Place.Sticker ? "Nalep značku " + target.b.n + "!" : "Kde je " + target.b.n + "?");
+        void ask() { shown = target; say(question(), true); row.jump = 1; }
+        void round(Place p)
         {
-            int n = small ? 2 : wins >= 8 ? 4 : wins >= 3 ? 3 : 2;
-            var pool = small ? BRANDS.Where(b => COMMON.Contains(b.n)) : BRANDS;
-            var bs = shuffle(pool.Where(b => b != prev)).Take(n).ToList(); var cols = shuffle(CARCOL);
-            cars = bs.Select((b, i) => new CarB { b = b, col = cols[i], kind = kindFor(b), seed = rand(0, 3) }).ToList();
-            target = pick(cars); prev = target.b; @lock = false; layout();
-            setTimeout(() => { if (current == this) ask(); }, 500);
+            gen++; place = p; @lock = false; fly = 0; bare = null; guide.until = 0; particles.Clear();
+            var bs = shuffle(BRANDS.Where(b => COMMON.Contains(b.n) && b != prev && found.All(f => f.b != b))).Take(2).ToList(); var cols = shuffle(BuildArt.CAR_COLORS); var kinds = shuffle(BuildArt.CAR_KINDS); var who = shuffle(ANIMALS_IN);
+            BuildArt.CarLook look(int i) => new BuildArt.CarLook { col = cols[i], kind = kinds[i], driver = who[i * 2], friend = who[i * 2 + 1] };
+            cars = bs.Select((b, i) => new CarB { b = b, look = look(i) }).ToList(); target = shown = pick(cars); prev = target.b;
+            if (place == Place.Sticker) bare = new CarB { b = target.b, look = look(2) };
+            layout(); if (place == Place.Street) later(() => { if (!playReal("drive", 0.35)) tone(130, 0.4, "soft", 0.1, 190); }, 150);
+            later(ask, place == Place.Street ? 1300 : fresh ? 1100 : 700); fresh = false;
         }
-        public override void enter(bool demo) { warmReal(); wins = 0; stars = 0; prev = null; round(); }
-        public override void debug(string arg) { wins = int.Parse(arg); round(); }
+        void next() { iris = 0.001; round((Place)((stars + set) % 3)); }
+        void start(int n) { set = n; stars = 0; found.Clear(); BuildArt.season = new[] { BuildArt.SPRING, BuildArt.AUTUMN, BuildArt.WINTER }[n % 3]; Build.dropPics(); }
+        public override void enter(bool demo) { warmReal(); prev = null; fresh = true; start(PlayerPrefs.GetInt(PREF, 0)); round((Place)(set % 3)); }
+        /// <summary>Screenshots: s, g, n or p (street, garages, sticker, parade), the number of the set, then "o" = answered.</summary>
+        public override void debug(string arg)
+        {
+            start(arg.Length > 1 ? arg[1] - '0' : 0);
+            if (arg[0] == 'p') { for (int i = 0; i < 5; i++) { round(Place.Street); found.Add(target); } parade(); paradeT = arg.Length > 2 ? 2.6 : 0; return; }
+            round(arg[0] == 'g' ? Place.Garages : arg[0] == 'n' ? Place.Sticker : Place.Street); foreach (var c in cars) c.come = 1; if (arg.Length > 2) right(target);
+        }
         public override void resize() => layout();
         public override void update(double dt)
         {
-            hj = Math.max(0, hj - dt * 2); pop = Math.max(0, pop - dt * 2);
-            foreach (var c in cars)
+            row.update(dt); pop = Math.max(0, pop - dt * 2); if (place == Place.Parade) paradeT += dt; if (fly > 0) fly = Math.min(1, fly + dt * 2.2);
+            foreach (var c in bare == null ? cars : cars.Append(bare))
             {
-                c.shake = Math.max(0, c.shake - dt * 2.5); c.j = Math.max(0, c.j - dt * 1.6); c.honk = Math.max(0, c.honk - dt);
-                if (c.drive > 0) { c.drive = Math.min(1.5, c.drive + dt * 0.9); c.puff -= dt; if (c.puff <= 0) { c.puff = 0.08; particles.Add(new Particle { x = c.x + c.drive * c.drive * W - c.w * 0.52, y = c.y + c.w * 0.18, vx = -rand(20, 60), vy = -rand(10, 40), g = -10, life = 0.8, size = rand(8, 14), color = "rgba(220,225,235,.75)" }); } }
+                c.come = Math.min(1, c.come + dt * 0.95); c.shake = Math.max(0, c.shake - dt * 2.5); c.j = Math.max(0, c.j - dt * 1.4); c.honk = Math.max(0, c.honk - dt); c.peek = Math.max(0, c.peek - dt);
+                double want = c.outK > 0 || c == target && @lock ? 1 : c.peek > 0 ? 1 : 0; c.open += Math.max(-dt * 2.4, Math.min(dt * 2.4, want - c.open)); if (c.outK > 0) c.outK = Math.min(1, c.outK + dt * 1.1);
+                if (c.drive > 0) { c.drive = Math.min(1.6, c.drive + dt * 0.9); c.puff -= dt; if (c.puff <= 0) { c.puff = 0.07; particles.Add(new Particle { x = carX(c) - 104 * c.s, y = c.y - 24 * c.s, vx = -rand(20, 70), vy = -rand(15, 50), g = -10, life = 0.8, size = rand(9, 17), color = "rgba(240,244,252,.85)" }); } }
             }
+        }
+        double carX(CarB c) => c.x + Math.sin(t * 35) * c.shake * 8 + c.drive * c.drive * W - (place == Place.Street ? Math.pow(1 - c.come, 3) * W * 1.1 : 0);
+        double spinOf(CarB c) => (carX(c) - c.x) / (23 * c.s);
+        static double hopOf(CarB c) => Math.abs(Math.sin(c.j * Math.PI * 2)) * Math.min(1, c.j * 1.5);
+
+        // ---------- pictures ----------
+        void road(double y, double cam) { BuildArt.street(y, k, cam); }
+        void street(double cam)
+        {
+            cachedLayer("scene", "brandway" + BuildArt.season, BuildArt.tripSky); double far = gy - 66 * k;
+            for (int i = 0; i < 4; i++) { double span = W * 1.3, x = ((i * W * 0.33 - cam * 0.05 + t * 6) % span + span) % span - W * 0.15; Scenes.cloud(x, H * (0.14 + i * 37 % 4 * 0.05), Math.min(W, H) * (0.05 + i % 2 * 0.018)); }
+            BuildArt.town(far, k, cam + 300 * k, double.NaN, 0, set % 7); road(gy, cam); BuildArt.lamps(gy, k, cam, null); if (!land && place != Place.Sticker) road(gy2, cam + 200 * k);
+        }
+        void drawSide(CarB c, bool withBadge, double x, double y) => BuildArt.sideCar(c.look, x, y, c.s, spinOf(c), hopOf(c), c.honk > 0 ? 1 : 0, () => { if (withBadge) badgePic(c.b, BuildArt.BADGE, c.s); else hole(); });
+        /// <summary>The empty place for the badge.</summary>
+        static void hole()
+        {
+            double r = BuildArt.BADGE * 0.5 * (1 + Math.sin(t * 5) * 0.05); PetArt.flat(0, 0, r, r, "rgba(255,255,255,.55)"); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.lineWidth = 3.4; ctx.strokeStyle = "#ffffff"; ctx.setLineDash(new double[] { 9, 7 }); ctx.stroke(); ctx.setLineDash(new double[0]); txt("?", 0, 2, 38, "rgba(43,35,64,.55)");
         }
         public override void draw()
         {
-            cachedLayer("parking", "lot|" + cars.Count + "|" + hy + "|" + hr, () =>
+            if (place == Place.Garages) garages(); else if (place == Place.Parade) drawParade();
+            else
             {
-                ctx.fillStyle = "#7f8a9e"; ctx.fillRect(0, 0, W, H);
-                ctx.fillStyle = "rgba(255,255,255,.06)"; for (int k = 0; k < 500; k++) ctx.fillRect((k * 137) % W, (k * 251) % H, 3, 3);
-                ctx.fillStyle = "rgba(0,0,0,.06)"; for (int k = 0; k < 300; k++) ctx.fillRect((k * 89 + 40) % W, (k * 173 + 20) % H, 4, 4);
-                double cy = TOP + 6;
-                ctx.fillStyle = "#7ccf6b"; ctx.fillRect(0, 0, W, cy);
-                for (double x = 10; x < W; x += 56) { foreach (var (dx, dy, r, c) in new[] { (0.0, -6.0, 16.0, "#3f9a4a"), (14.0, -2.0, 14.0, "#58b85c"), (-12.0, -1.0, 12.0, "#58b85c"), (3.0, -14.0, 10.0, "#7fd27a") }) { ctx.beginPath(); ctx.arc(x + dx, cy - 6 + dy, r, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); } ctx.beginPath(); ctx.arc(x + 6, cy - 14, 3.5, 0, Math.PI * 2); ctx.fillStyle = "#ff7eb6"; ctx.fill(); }
-                ctx.fillStyle = "#d9dde6"; ctx.fillRect(0, cy, W, 10); ctx.fillStyle = "#b8bec9"; ctx.fillRect(0, cy + 10, W, 4);
-            });
-            ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 5; ctx.setLineDash(new double[] { 22, 16 });
-            for (int i = 0; i <= cars.Count; i++)
-            {
-                ctx.beginPath();
-                if (W > H) { double x = W * i / cars.Count; ctx.moveTo(x, hy + hr * 1.5); ctx.lineTo(x, H); }
-                else { double y = hy + hr * 1.6 + (H - 70 - SAFE_B - hy - hr * 1.6) * i / cars.Count; ctx.moveTo(0, y); ctx.lineTo(W, y); }
-                ctx.stroke();
+                street(0); if (place == Place.Street) foreach (var c in cars) drawSide(c, true, carX(c), c.y);
+                else
+                {
+                    drawSide(bare, fly >= 1, carX(bare), bare.y);
+                    foreach (var c in cars)
+                    {
+                        double d = c.s * 100, x = c.x + Math.sin(t * 35) * c.shake * 8, y = c.y + Math.sin(t * 2.4 + c.x) * 5, z = 1; if (c == target && fly >= 1) continue;
+                        if (c == target && fly > 0) { double q = fly * fly * (3 - 2 * fly); x += (bare.x - x) * q; y += (bare.y + BuildArt.BADGE_Y * bare.s - y) * q - Math.sin(q * Math.PI) * H * 0.08; z = 1 + (BuildArt.BADGE * bare.s / d - 1) * q; }
+                        else PetArt.flat(c.x, c.y + d * 0.62, d * 0.36, d * 0.06, "rgba(43,35,64,.2)");
+                        ctx.save(); ctx.translate(x, y); ctx.scale(z, z); ctx.rotate(Math.sin(t * 1.8 + c.x) * 0.06); double g = d * 0.56 + Math.sin(t * 4) * 2; PetArt.flat(0, 0, g, g, "#ffffff"); PetArt.flat(0, 0, d * 0.53, d * 0.53, c.look.col); badgePic(c.b, d * 0.92, 1); ctx.restore();
+                    }
+                }
             }
-            ctx.setLineDash(new double[0]);
-            double sc = 1 + Math.sin(hj * Math.PI * 2) * hj * 0.12;
-            ctx.save(); ctx.translate(hx, hy); ctx.scale(sc, sc);
-            ctx.fillStyle = "#fffdf7"; ctx.beginPath(); ctx.arc(0, 0, hr * 1.15, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(-hr * 0.3, hr * 1.0); ctx.lineTo(0, hr * 1.5); ctx.lineTo(hr * 0.3, hr * 1.0); ctx.fill();
-            if (target != null) badge(target.b, 0, -hr * 0.08, hr * 1.6, true);
-            ctx.restore();
-            foreach (var c in cars) drawCar(c);
-            drawStarMeter(stars, pop);
+            BuildArt.falling(0.5, 0); if (target != null && place != Place.Parade) row.draw(question(), @lock, 0.84, d => badgePic(shown.b, d * 2, 1)); if (place != Place.Parade) drawStarMeter(stars, pop);
+        }
+        void garages()
+        {
+            double s = cars[0].s, top = gy - 292 * s; cachedLayer("scene", "brandgar" + BuildArt.season + "|" + set, () => BuildArt.garageHouse(Math.min(top, gy * 0.42), gy, k));
+            foreach (var c in cars.OrderBy(c => c.outK))
+            {
+                double q = c.outK * c.outK * (3 - 2 * c.outK), shx = Math.sin(t * 35) * c.shake * 6;
+                BuildArt.garageDoor(c.x, gy, s, c.open, c.look.col, () =>
+                {
+                    ctx.save(); if (c.outK < 0.12) BuildArt.garageClip(c.x, gy, s, c.open); BuildArt.frontCar(c.look, c.x + shx, gy + (H * (land ? 0.1 : 0.16) * q - 8 * s * (1 - q)), s * (0.92 + q * (land ? 0.26 : 0.4)), hopOf(c), c.honk > 0 ? 1 : 0, () => badgePic(c.b, BuildArt.BADGE, s)); ctx.restore();
+                });
+                // the sign above the door
+                double y = gy - 230 * s, d = 100 * s; ctx.save(); ctx.translate(c.x, y); ctx.rotate(Math.sin(t * 2 + c.x) * 0.03); PetArt.flat(0, 3 * s, d * 0.57, d * 0.57, "rgba(90,50,10,.22)"); PetArt.flat(0, 0, d * 0.56, d * 0.56, c.look.col); badgePic(c.b, d * 0.92, 1); ctx.restore();
+            }
+        }
+        double paradeS => Math.min(W * (land ? 0.27 : 0.56) / 214, (gy - row.bottom) / 150);
+        void drawParade()
+        {
+            double s = paradeS, step = 236 * s, u = paradeT * (W + step * 5.4) / 6.2; street(paradeT * 60 * k); if (!land) road(gy2, paradeT * 60 * k + 200 * k);
+            for (int i = 0; i < found.Count; i++) { var c = found[i]; double x = u - step * (0.6 + i), y = land || i % 2 == 0 ? gy : gy2; if (!land) x = u - step * (0.6 + i * 0.8); if (x > -step && x < W + step) BuildArt.sideCar(c.look, x, y, s, u / (23 * s), Math.max(0, Math.sin(t * 7 - i)) * 0.35, 1, () => badgePic(c.b, BuildArt.BADGE, s)); }
+        }
+
+        // ---------- playing ----------
+        void honk() { if (!playReal("horn")) VX.Play("honk"); }
+        void parade()
+        {
+            gen++; place = Place.Parade; paradeT = 0; iris = 0.001; layout(); guide.until = 0; balloonParty(); playReal("drive", 0.6); later(honk, 1500); later(honk, 3300);
+            later(() => { reward(); say("Výborně! Znáš všechna auta!", true); }, 5600); later(() => { PlayerPrefs.SetInt(PREF, set + 1); PlayerPrefs.Save(); start(set + 1); next(); }, 9000);
+        }
+        void right(CarB c)
+        {
+            @lock = true; shown = c; stars++; pop = 1; found.Add(new CarB { b = c.b, look = (bare ?? c).look }); say("Ano! " + c.b.n + "!", true); row.jump = 1; burst(c.x, c.y - 50 * c.s, "#ffc21a", 24, 320);
+            if (place == Place.Garages) { tone(180, 0.5, "soft", 0.14, 320); later(() => { c.outK = 0.01; playReal("drive", 0.5); }, 450); later(() => { c.honk = 1.4; c.j = 1; honk(); burst(c.x, gy - 60 * c.s, c.look.col, 26, 340); }, 1350); }
+            else
+            {
+                var car = bare ?? c; double wait = bare != null ? 520 : 0; if (bare != null) { fly = 0.01; chime(); }
+                later(() => { car.honk = 1.4; car.j = 1; honk(); if (bare != null) burst(car.x, car.y - 47 * car.s, "#ffffff", 26, 360); }, wait); later(() => { car.drive = 0.01; if (!playReal("drive")) VX.Play("driveOff"); }, wait + 1000);
+            }
+            later(() => { if (stars >= 5) parade(); else next(); }, place == Place.Street ? 2500 : 3100);
         }
         public override void down(double x, double y, int id)
         {
-            if (Math.hypot(x - hx, y - hy) < hr * 1.3) { if (target != null) ask(); return; }
-            if (@lock) return;
-            var c = cars.FirstOrDefault(q => Math.abs(x - q.x) < q.w * 0.52 && Math.abs(y - q.y) < q.w * 0.3);
-            if (c == null) return;
-            buzz(15);
-            if (c == target)
-            {
-                @lock = true; wins++; stars++; pop = 1; c.honk = 1.2; c.j = 1;
-                if (!playReal("horn")) VX.Play("honk");
-                burst(c.x, c.y, "#ffc21a", 24, 300);
-                say("Ano! " + c.b.say + "!", true, "Ano! " + c.b.n + "!");
-                setTimeout(() => { c.drive = 0.01; if (!playReal("drive")) VX.Play("driveOff"); }, 900);
-                if (stars >= 5) { setTimeout(() => { balloonParty(); reward(); say("Výborně! Znáš všechna auta!", true); }, 1300); setTimeout(() => { if (current == this) { stars = 0; round(); } }, 4600); }
-                else setTimeout(() => { if (current == this) round(); }, 2700);
-            }
-            else
-            {
-                c.shake = 1; softNo(); say("To je " + c.b.say + ".", true, "To je " + c.b.n + ".");
-                setTimeout(() => { if (current == this && !@lock) ask(); }, 1400);
-            }
+            if (place == Place.Parade) { if (paradeT < 5) { buzz(10); burst(x, y, pick(BuildArt.CAR_COLORS), 14, 240); tone(880, 0.12, "triangle", 0.15, 1175); } return; }
+            if (@lock) return; if (row.hit(x, y)) { ask(); return; }
+            CarB c;
+            if (place == Place.Garages) c = cars.FirstOrDefault(q => Math.abs(x - q.x) < 118 * q.s && y > gy - 292 * q.s && y < gy + 40 * q.s);
+            else if (place == Place.Sticker) c = cars.FirstOrDefault(q => Math.hypot(x - q.x, y - q.y) < 66 * q.s);
+            else c = cars.FirstOrDefault(q => q.come > 0.6 && Math.abs(x - carX(q)) < 112 * q.s && y > q.y - 146 * q.s && y < q.y + 24 * q.s);
+            if (c == null) { if (place == Place.Sticker && Math.abs(x - bare.x) < 110 * bare.s && Math.abs(y - bare.y + 60 * bare.s) < 80 * bare.s) { bare.j = 0.5; ask(); } return; }
+            buzz(15); if (c == target) { right(c); return; }
+            c.shake = 1; c.peek = 1.3; shown = c; softNo(); say("To je " + c.b.n + ".", true); later(() => { if (!@lock) ask(); }, 1500);
         }
     }
 }
