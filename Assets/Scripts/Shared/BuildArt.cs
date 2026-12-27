@@ -35,7 +35,7 @@ namespace Bublinky
             ctx.beginPath(); ctx.moveTo(-40, 4); ctx.bezierCurveTo(-42, -46, 42, -46, 40, 4); ctx.closePath(); var g = ctx.createLinearGradient(0, -36, 0, 4); g.addColorStop(0, lt(c, 0.4)); g.addColorStop(1, c); ctx.fillStyle = g; ctx.fill();
             box(-9, -38, 18, 38, 8, lt(c, 0.25)); box(-50, -2, 100, 11, 5.5, dk(c, 0.12)); box(-50, -4, 100, 10, 5, c); flat(-24, -20, 5, 9, "rgba(255,255,255,.55)", 0.5); ctx.restore();
         }
-        public static void builder(string e, double x, double y, double s, string c = "#ffc21a") { Toon.face(e, x, y, s); hat(x, y - s * 0.02, s * 0.9, c); }
+        public static void builder(string e, double x, double y, double s, string c = "#ffc21a") { string was = Toon.style; Toon.style = "work"; Toon.face(e, x, y, s); Toon.style = was; hat(x, y - s * 0.02, s * 0.9, c); }
         static void bolt(double x, double y, double r = 3.5) { flat(x, y + 1, r, r, "rgba(43,35,64,.25)"); flat(x, y, r, r, "rgba(255,255,255,.75)"); }
 
         // ---------- places ----------

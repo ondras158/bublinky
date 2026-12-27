@@ -37,11 +37,10 @@ namespace Bublinky
                 soft(64, 92, 35, 30, "#ffffff", 0); soft(64, 48, 28, 26, "#ffffff", 0); foreach (var sd in new[] { -1, 1 }) { flat(64 + sd * 11, 45, 4.6, 6, "#2a1a3a"); flat(65.5 + sd * 11, 43, 1.9, 2.1, "#ffffff"); flat(64 + sd * 19, 55, 4.4, 3, "rgba(255,95,130,.45)"); }
                 poly("#ff8a1f", 0, 60, 51, 60, 57, 82, 56); box(42, 68, 44, 11, 5, "#ff4b4b"); box(74, 72, 12, 25, 5, "#e63a40"); flat(64, 90, 3, 3, "#4b4158"); flat(64, 102, 3, 3, "#4b4158"); box(38, 23, 52, 8, 4, "#7a3fd9"); box(46, 1, 36, 26, 6, "#8b5cf6"); box(46, 17, 36, 7, 2, "#ffc21a");
             },
-            ["cake"] = () =>
+            ["cook"] = () =>
             {
-                flat(64, 112, 58, 10, "#ffffff"); box(18, 62, 92, 48, 14, "#ff7eb6"); box(18, 88, 92, 7, 2, "#fff0dc"); box(16, 54, 96, 20, 10, "#fff6fb"); foreach (var (x, h) in new[] { (26.0, 17.0), (45.0, 25.0), (64.0, 15.0), (83.0, 24.0), (102.0, 17.0) }) box(x - 8, 60, 16, h, 8, "#fff6fb");
-                foreach (var (x, c) in new[] { (36.0, "#3d8bff"), (64.0, "#8b5cf6"), (92.0, "#3cc46e") }) { box(x - 4.5, 30, 9, 26, 4, c); flat(x, 21, 6, 9, "#ff9a1f"); flat(x, 23, 3, 5, "#ffe45c"); }
-                foreach (var sd in new[] { -1, 1 }) { flat(64 + sd * 12, 82, 4.6, 6, "#2a1a3a"); flat(65.5 + sd * 12, 80, 1.9, 2.1, "#ffffff"); } ctx.beginPath(); ctx.arc(64, 87, 7, 0, Math.PI); ctx.closePath(); ctx.fillStyle = "#8f1f45"; ctx.fill();
+                foreach (var sd in new[] { -1, 1 }) box(64 + sd * 50 - 11, 68, 22, 13, 6, "#d13c33"); box(18, 60, 92, 56, 20, "#d13c33"); box(18, 60, 92, 50, 18, "#ff6b5c"); box(12, 52, 104, 14, 7, "#eef4fb"); flat(32, 82, 4, 13, "rgba(255,255,255,.5)"); CookArt.face(64, 82, 0.95);
+                foreach (var (x, y, r) in new[] { (44.0, 27.0, 17.0), (84.0, 27.0, 17.0), (64.0, 20.0, 20.0) }) flat(x, y, r, r, "#ffffff"); box(40, 26, 48, 24, 5, "#ffffff"); box(40, 43, 48, 8, 3, "#ffd12e");
             },
             ["garden"] = () => { flat(64, 114, 58, 13, "#8a5230"); flat(64, 111, 52, 9, "#a5673f"); itemArt("🌻", 42, 62, 88); itemArt("🥕", 95, 76, 62); },
             ["dress"] = () => { foreach (var sd in new[] { -1, 1 }) poly("#ffb30f", 12, 64 + sd * 30, 34, 64 + sd * 50, 58, 64 + sd * 38, 66, 64 + sd * 26, 52); box(34, 28, 60, 84, 13, "#ffcf2e"); flat(64, 27, 14, 10, "#ffb30f"); star(64, 72, 17, "#ff4f8b"); },

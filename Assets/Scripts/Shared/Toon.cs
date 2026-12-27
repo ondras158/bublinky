@@ -6,7 +6,7 @@ namespace Bublinky
 {
     /// <summary>Toddler-style animals: a huge head with big shiny eyes on a tiny body, clean colour areas and no outlines.
     /// Sizes are fractions of the picture: the animal fills a box of size s, its feet stand at y + s / 2.</summary>
-    public static class Toon
+    public static partial class Toon
     {
         const double TAU = Math.PI * 2;
         const string EYE = "#2a1a3a", BLUSH = "rgba(255,95,130,.45)", ORANGE = "#ff9a1f";
@@ -79,7 +79,8 @@ namespace Bublinky
         {
             double x = X, y = Y + v * S, a = w * S, b = h * S; ctx.beginPath(); ctx.moveTo(x, y - b);
             ctx.bezierCurveTo(x + a * 0.6, y - b, x + a * 0.95, y - b * 0.55, x + a, y + b * 0.14); ctx.bezierCurveTo(x + a * 1.04, y + b * 0.76, x + a * 0.55, y + b * 1.01, x, y + b * 1.01);
-            ctx.bezierCurveTo(x - a * 0.55, y + b * 1.01, x - a * 1.04, y + b * 0.76, x - a, y + b * 0.14); ctx.bezierCurveTo(x - a * 0.95, y - b * 0.55, x - a * 0.6, y - b, x, y - b); ctx.closePath(); ctx.fillStyle = Vol(x - a * 0.22, y - b * 0.42, a * 1.45, c); ctx.fill();
+            ctx.bezierCurveTo(x - a * 0.55, y + b * 1.01, x - a * 1.04, y + b * 0.76, x - a, y + b * 0.14); ctx.bezierCurveTo(x - a * 0.95, y - b * 0.55, x - a * 0.6, y - b, x, y - b); ctx.closePath(); ctx.fillStyle = Vol(x - a * 0.22, y - b * 0.42, a * 1.45, c); ctx.fill(); if (Ctx.lineArt) return;
+            ctx.lineWidth = a * 0.022; ctx.strokeStyle = c == "#ffffff" ? "#c3cfea" : deep(c, 0.14); ctx.stroke(); Glow(0, v + h * 0.82, w * 0.62, h * 0.2, "150,40,70", 0.13); Glow(w * 0.72, v - h * 0.1, w * 0.16, h * 0.42, "255,255,255", 0.2, -0.2);
         }
         /// <summary>A pear-shaped tummy: w = half its width at the bottom.</summary>
         static void Pear(double top, double bottom, double w, string c, double neck = 0.62)
@@ -188,15 +189,15 @@ namespace Bublinky
         public static void animal(string e, double x, double y, double s, double wave = 0)
         {
             ctx.save(); at(x, y, s); iris = IRIS.TryGetValue(e, out var ic) ? ic : "#8a5cd6";
-            if (LOOKS.TryGetValue(e, out var k)) { body(k, wave); at(x, y, s); head(k, e.Length + x * 0.01); if (phone != null) { at(x, y, s); calling(k); } }
-            else if (BIRDS.Contains(e)) bird(e, wave); else other(e, wave);
+            on = wear(e); if (LOOKS.TryGetValue(e, out var k)) { body(k, wave); at(x, y, s); head(k, e.Length + x * 0.01); at(x, y, s); if (girl(on) && k.ears != "frog") lashes(0.142, HY + 0.005); hat(on); if (phone != null) { at(x, y, s); calling(k); } }
+            else if (BIRDS.Contains(e)) { bird(e, wave); at(x, y, s); hat(on); } else other(e, wave);
             ctx.restore();
         }
         /// <summary>Only the head (animals without a separate head are drawn whole), about size wide, centred at (x, y).</summary>
         public static void face(string e, double x, double y, double size)
         {
             if (!LOOKS.TryGetValue(e, out var k)) { animal(e, x, y, size); return; }
-            double s = size * 1.22; ctx.save(); at(x, y + 0.15 * s, s); iris = IRIS.TryGetValue(e, out var ic) ? ic : "#8a5cd6"; head(k, e.Length + x * 0.01); ctx.restore();
+            double s = size * 1.22; ctx.save(); at(x, y + 0.15 * s, s); iris = IRIS.TryGetValue(e, out var ic) ? ic : "#8a5cd6"; head(k, e.Length + x * 0.01); at(x, y + 0.15 * s, s); on = wear(e); if (girl(on) && k.ears != "frog") lashes(0.142, HY + 0.005); hat(on); ctx.restore();
         }
 
         /// <summary>The colour of the toy phone the next animals hold at their ear; null = no phone.</summary>
@@ -211,14 +212,15 @@ namespace Bublinky
             starPath(0.012 * S, -0.06 * S, 0.046 * S); ctx.fillStyle = "#ffffff"; ctx.fill();
             X = px; Y = py; ctx.restore();
             // the arm comes from the shoulder and the paw closes around the phone
-            C(edge, 0.115, 0.165, 0.215, 0.37, 0.27, 0.335, 0.105); C(limb, 0.098, 0.16, 0.21, 0.365, 0.262, 0.335, 0.1);
+            if (on != null && on.top != "vest") { C(deep(on.c, 0.16), 0.122, 0.165, 0.215, 0.37, 0.27, 0.335, 0.105); C(on.c, 0.105, 0.16, 0.21, 0.365, 0.262, 0.335, 0.1); C(on.c2, 0.022, 0.287, 0.125, 0.335, 0.14, 0.384, 0.125); } else C(edge, 0.115, 0.165, 0.215, 0.37, 0.27, 0.335, 0.105); if (on == null || on.top == "vest") C(limb, 0.098, 0.16, 0.21, 0.365, 0.262, 0.335, 0.1);
             O(0.325, 0.07, 0.074, 0.062, limb); for (int i = 0; i < 3; i++) { F(0.262 + i * 0.004, 0.035 + i * 0.035, 0.036, 0.021, edge, 0.15); F(0.264 + i * 0.004, 0.032 + i * 0.035, 0.033, 0.018, shade(limb, 0.08), 0.15); }
         }
 
-        static void body(Look k, double wave)
+        static void body(Look k, double wave, bool tail = true)
         {
+            if (on != null && on.bag) bagBack(on);
             double wag = Math.sin(t * 5 + X) * 0.03; string limb = k.mark == "panda" ? "#3f3650" : k.mark == "wool" ? "#ffe0c8" : k.c, dark = shade(k.c, -0.14);
-            switch (k.tail)
+            if (tail) switch (k.tail)
             {
                 case "up": C(dark, 0.078, 0.12, 0.38, 0.35 + wag, 0.38, 0.315 + wag, 0.18); C(k.c, 0.058, 0.12, 0.375, 0.345 + wag, 0.372, 0.312 + wag, 0.18); if (k.mark == "tiger") { F(0.315 + wag, 0.185, 0.036, 0.036, "#5b2f38"); C("#5b2f38", 0.024, 0.285 + wag, 0.29, 0.31 + wag, 0.3, 0.345 + wag, 0.29); } else F(0.313 + wag, 0.18, 0.034, 0.036, k.light); break;
                 case "monkey": C(dark, 0.05, 0.12, 0.38, 0.42, 0.42, 0.35 + wag, 0.2); C(dark, 0.05, 0.35 + wag, 0.2, 0.3 + wag, 0.1, 0.25 + wag, 0.18); break;
@@ -235,8 +237,9 @@ namespace Bublinky
             if (k.mark == "turtle") { O(0, 0.27, 0.285, 0.225, "#e8873a"); O(0, 0.27, 0.24, 0.185, "#c9652a"); }
             if (k.mark == "hedgehog") spikes(0, 0.25, 0.25, 0.21);
             if (k.mark == "dino") for (int i = 0; i < 3; i++) O(0.17 + i * 0.075, 0.2 + i * 0.05, 0.05, 0.06, "#ff8a3d");
-            foreach (var sd in new[] { -1, 1 })
+            if (!noFeet) foreach (var sd in new[] { -1, 1 })
             {   // feet with little pads
+                if (on != null && on.shoe != "none") continue;
                 O(sd * 0.108, 0.435, 0.102, 0.068, k.foot); if (k.foot == k.c || k.mark == "panda") { string pad = k.c == "#ffffff" ? "#ffc4d4" : k.light; F(sd * 0.112, 0.45, 0.04, 0.026, pad); for (int i = -1; i <= 1; i++) F(sd * 0.112 + i * 0.034, 0.416 + Math.abs(i) * 0.007, 0.014, 0.013, pad); }
             }
             if (k.mark == "wool") { for (int i = 0; i < 9; i++) { double a = i * TAU / 9; O(Math.cos(a) * 0.15, 0.27 + Math.sin(a) * 0.115, 0.085, 0.085, "#ffffff"); } O(0, 0.27, 0.16, 0.13, "#ffffff"); foreach (var (u, v) in new[] { (-0.08, 0.25), (0.05, 0.3), (0.1, 0.22), (-0.04, 0.35) }) C("#d9e1f3", 0.014, u - 0.03, v, u, v + 0.035, u + 0.03, v); }
@@ -246,16 +249,16 @@ namespace Bublinky
             else if (k.mark != "wool") { string b = k.c == "#ffffff" ? "#ffffff" : k.light; O(0, 0.318, 0.13, 0.128, b); if (Tufted(k)) { Leaf(-0.05, 0.19, 0.036, 0.085, Math.PI + 0.2, b, 0.2, true); Leaf(0.05, 0.19, 0.036, 0.085, Math.PI - 0.2, b, 0.2, true); Leaf(0, 0.18, 0.045, 0.12, Math.PI, b, 0.2, true); } }
             if (k.mark == "tiger") foreach (var sd in new[] { -1, 1 }) for (int i = 0; i < 2; i++) C("#5b2f38", 0.024, sd * (0.165 + i * 0.02), 0.25 + i * 0.075, sd * 0.15, 0.265 + i * 0.075, sd * 0.13, 0.25 + i * 0.075);
             if (k.mark == "giraffe") foreach (var sd in new[] { -1, 1 }) { F(sd * 0.145, 0.24, 0.026, 0.032, "#d9882a"); F(sd * 0.165, 0.335, 0.022, 0.028, "#d9882a"); }
-            if (k.mark == "panda") O(0, 0.16, 0.165, 0.08, "#3f3650");
+            if (on != null) { if (!noFeet && on.shoe != "none") foreach (var sd in new[] { -1, 1 }) shoe(sd, on.shoe); dress(on); if (!noFeet && on.shoe != "none" && (on.bottom == "pants" || on.bottom == "overall")) foreach (var sd in new[] { -1, 1 }) shoe(sd, on.shoe); } else if (k.mark == "panda") O(0, 0.16, 0.165, 0.08, "#3f3650");
             Glow(0, 0.13, 0.16, 0.085, "60,20,70", 0.3); // the shadow of the big head
             // a collar for the pets, a bell for the cow
             string band = k.mark == "dog" ? "#ff4f5e" : k.mark == "cat" ? "#2fb8c9" : k.mark == "cow" ? "#ff8a3d" : null;
-            if (band != null) { C(deep(band, 0.25), 0.036, -0.122, 0.158, 0, 0.222, 0.122, 0.158); C(band, 0.028, -0.122, 0.154, 0, 0.216, 0.122, 0.154); if (k.mark == "dog") { O(0, 0.218, 0.03, 0.03, "#ffd23f"); F(0, 0.218, 0.011, 0.011, "#c98a0c"); } else { double b = k.mark == "cow" ? 0.043 : 0.03; O(0, 0.222, b, b, "#ffd23f"); C("#c98a0c", 0.009, -b * 0.8, 0.23, 0, 0.24, b * 0.8, 0.23); F(0, 0.222 + b * 0.55, b * 0.22, b * 0.22, "#7a4f0a"); } }
+            if (band != null && on == null) { C(deep(band, 0.25), 0.036, -0.122, 0.158, 0, 0.222, 0.122, 0.158); C(band, 0.028, -0.122, 0.154, 0, 0.216, 0.122, 0.154); if (k.mark == "dog") { O(0, 0.218, 0.03, 0.03, "#ffd23f"); F(0, 0.218, 0.011, 0.011, "#c98a0c"); } else { double b = k.mark == "cow" ? 0.043 : 0.03; O(0, 0.222, b, b, "#ffd23f"); C("#c98a0c", 0.009, -b * 0.8, 0.23, 0, 0.24, b * 0.8, 0.23); F(0, 0.222 + b * 0.55, b * 0.22, b * 0.22, "#7a4f0a"); } }
             foreach (var sd in new[] { -1, 1 })
             {
                 if (sd > 0 && phone != null) continue;
                 ctx.save(); ctx.translate(X + sd * 0.135 * S, Y + 0.175 * S); ctx.rotate(sd * (-0.5 - wave * (1.75 + Math.sin(t * 12) * 0.25))); double px = X, py = Y; X = 0; Y = 0;
-                string paw = k.foot != k.c && k.mark != "panda" ? k.foot : limb; F(-sd * 0.004, 0.088, 0.056, 0.113, "rgba(70,25,60,.16)"); O(0, 0.075, 0.05, 0.1, limb); O(0, 0.15, 0.052, 0.046, paw); string line = paw == "#ffffff" ? "#c2cdea" : deep(paw, 0.3); foreach (var i in new[] { -1, 1 }) C(line, 0.008, i * 0.016, 0.172, i * 0.017, 0.18, i * 0.016, 0.188);
+                string paw = k.foot != k.c && k.mark != "panda" ? k.foot : limb; F(-sd * 0.004, 0.088, 0.056, 0.113, "rgba(70,25,60,.16)"); O(0, 0.075, 0.05, 0.1, limb); O(0, 0.15, 0.052, 0.046, paw); if (on != null) sleeve(on); string line = paw == "#ffffff" ? "#c2cdea" : deep(paw, 0.3); foreach (var i in new[] { -1, 1 }) C(line, 0.008, i * 0.016, 0.172, i * 0.017, 0.18, i * 0.016, 0.188);
                 X = px; Y = py; ctx.restore();
             }
         }
@@ -369,7 +372,7 @@ namespace Bublinky
             if (pen) O(0, 0.27, 0.18, 0.175, "#ffffff"); else O(0, 0.3, 0.165, 0.145, hen ? "#ffffff" : owl ? "#ffe0b0" : duck ? "#fff1da" : "#ffeb94");
             if (owl) for (int i = 0; i < 5; i++) { double fx = -0.075 + (i % 3) * 0.075 + (i / 3) * 0.037, fy = 0.25 + (i / 3) * 0.065; C("#c98a50", 0.016, fx - 0.024, fy, fx, fy + 0.034, fx + 0.024, fy); }
             else if (!pen && !hen) foreach (var u in new[] { -0.045, 0.045, 0.0 }) Leaf(u, 0.185, 0.035, 0.08, Math.PI - u * 4, duck ? "#fff1da" : "#ffeb94", 0.3, true);
-            Glow(0, 0.17, 0.2, 0.09, "60,20,70", 0.26);
+            if (on != null) vest(on); Glow(0, 0.17, 0.2, 0.09, "60,20,70", 0.26);
             foreach (var sd in new[] { -1, 1 })
             {
                 ctx.save(); ctx.translate(X + sd * 0.215 * S, Y + 0.13 * S); ctx.rotate(sd * (-0.3 - fl * 1.2)); double px = X, py = Y; X = 0; Y = 0;

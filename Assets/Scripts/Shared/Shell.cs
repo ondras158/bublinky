@@ -32,7 +32,7 @@ namespace Bublinky
 
         public static void drawGuide(double dt)
         {
-            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && !Is("colors") && !Is("brandsSmall") && rewardFx == null;
+            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && !Is("colors") && !Is("brandsSmall") && !(Is("cook") && ((Build)current).playing) && rewardFx == null;
             guide.k += ((show ? 1 : 0) - guide.k) * Math.min(1, dt * 9); guide.jump = Math.max(0, guide.jump - dt * 1.5);
             if (guide.k < 0.02) return;
             double fs = Math.max(22, Math.min(38, Math.min(W, H) * 0.046)), R = fs * 1.55; if (guide.text.Length > 20) fs = Math.max(20, fs * 0.8); double x = 14 + R - (1 - guide.k) * R * 4, y = TOP + R - 2 - Math.abs(Math.sin(guide.jump * Math.PI * 3)) * 14;
@@ -67,7 +67,7 @@ namespace Bublinky
         static readonly double[][] CHORDS = { new[] { 261.63, 329.63, 392 }, new[] { 220, 261.63, 329.63 }, new[] { 174.61, 220, 261.63 }, new[] { 196, 246.94, 293.66 } };
         static readonly int[] ARP = { 0, 1, 2, 1, 0, 2, 1, 2 };
         static readonly double[] MELODY = { 0, 0, 523.25, 0, 587.33, 0, 659.25, 0, 0, 0, 523.25, 0, 440, 0, 0, 0, 0, 0, 440, 0, 523.25, 0, 587.33, 0, 0, 0, 493.88, 0, 392, 0, 0, 0 };
-        static bool NO_MUSIC() => Is("xylo") || Is("cake") || (Is("phone") && Phone.quiet) || (Is("bus") && Bus.quiet);
+        static bool NO_MUSIC() => Is("xylo") || (Is("cook") && Cook.quiet) || (Is("phone") && Phone.quiet) || (Is("bus") && Bus.quiet);
         public static void MusicTick()
         {
             if (Music.Tick(inGame && current != null ? current.id : "", soundOn && musicOn && !(inGame && NO_MUSIC()))) return;
@@ -137,7 +137,7 @@ namespace Bublinky
             { "bubbles", "Bublinky" }, { "animals", "Zvířátka" }, { "peek", "Kuk!" }, { "colors", "Barvičky" }, { "xylo", "Hudba" }, { "paint", "Malování" },
             { "feed", "Krmení" }, { "cars", "Autíčka" }, { "memory", "Pexeso" }, { "count", "Počítání" }, { "shadows", "Stíny" }, { "puzzle", "Skládačka" },
             { "ride", "Veselá jízda" }, { "brandsSmall", "Značky aut" }, { "drawlearn", "Kreslení" }, { "bath", "Koupání" }, { "snowman", "Sněhulák" }, { "dress", "Oblékání" },
-            { "doctor", "Doktor" }, { "wash", "Myčka" }, { "sortColors", "Uklízení" }, { "sortCats", "Třídění" }, { "cake", "Dort" }, { "garden", "Zahrádka" }, { "dots", "Spoj tečky" }, { "phone", "Telefon" }, { "build", "Stavba" }, { "bus", "Školní autobus" } };
+            { "doctor", "Doktor" }, { "wash", "Myčka" }, { "sortColors", "Uklízení" }, { "sortCats", "Třídění" }, { "cook", "Vaření" }, { "garden", "Zahrádka" }, { "dots", "Spoj tečky" }, { "phone", "Telefon" }, { "build", "Stavba" }, { "bus", "Školní autobus" } };
 
         public static void Register(string name, Game g) { g.id = name; games[name] = g; }
         public static bool Is(string name) => games.TryGetValue(name, out var g) && current == g;
@@ -146,7 +146,7 @@ namespace Bublinky
         {
             if (!games.ContainsKey(name)) { App.Toast("Tahle hra ještě není hotová"); return; }
             particles.Clear(); ripples.Clear();
-            current = games[name]; inGame = true; iris = 0.001; guide.until = 0;
+            Toon.visit++; Toon.style = name == "bus" ? "school" : name == "snowman" ? "winter" : name == "doctor" ? "pyjama" : "day"; current = games[name]; inGame = true; iris = 0.001; guide.until = 0;
             current.enter(false);
             say(GAME_NAMES[name], true);
             tone(523.25, 0.2, "triangle", 0.18); tone(783.99, 0.3, "triangle", 0.18, 0, 0.12);
@@ -154,7 +154,7 @@ namespace Bublinky
         }
         public static void goHome()
         {
-            if (inGame && current != null) current.leave();
+            if (inGame && current != null) current.leave(); Toon.style = "day";
             inGame = false;
             particles.Clear(); ripples.Clear();
             current = games["bubbles"]; current.enter(true);

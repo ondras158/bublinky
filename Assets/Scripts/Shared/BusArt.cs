@@ -61,9 +61,9 @@ namespace Bublinky
             for (int i = 0; i < 5; i++) { double a = i * TAU / 5; ctx.save(); ctx.rotate(a); box(-3.5, -19, 7, 19, 3, "#eef3fc"); ctx.restore(); } flat(0, 0, 7, 7, "#ffc83a"); flat(-2, -2, 2.5, 2.5, "#fff3c0");
         }
         /// <summary>A face painted once with open eyes: cheap enough for a full bus.</summary>
-        public static void headPic(string e, double x, double y, double s, double k)
+        public static void headPic(string e, double x, double y, double s, double k, bool bald = false)
         {
-            var i = Build.pic("head" + e, 150, 150, k * s / 100, () => { double was = t; t = 1; Toon.face(e, 0, 0, 100); t = was; }); ctx.save(); ctx.translate(x, y); ctx.scale(s / 100, s / 100); Build.put(i, 0, 0, 150, 150); ctx.restore();
+            Toon.noHat = bald; var i = Build.pic("head" + e + Toon.fit + Toon.noHat, 150, 170, k * s / 100, () => { double was = t; t = 1; Toon.bust(e, 0, 0, 100); t = was; }); ctx.save(); ctx.translate(x, y); ctx.scale(s / 100, s / 100); Build.put(i, 0, 0, 150, 170); ctx.restore(); Toon.noHat = false;
         }
         public static void sticker(int k, double x, double y, double r)
         {
@@ -93,7 +93,7 @@ namespace Bublinky
             for (int i = 0; i < 6; i++)
             {
                 string e = i == 5 ? b.driver : b.seats[i]; if (e == null) continue; double wx = i == 5 ? 115 : seatX(i) - 21, w = i == 5 ? 35 : 42, up = i == 5 ? 1 : easeBack(Math.min(1, b.pop[i])), cx = i == 5 ? 131 : seatX(i), j = Math.sin(t * 5 + i * 1.7) * 1.2 + b.hop * 0.25;
-                ctx.save(); rrect(ctx, wx, WY - 27, w, 56, 8); ctx.clip(); headPic(e, cx, WY + 7 + (1 - up) * 50 + j, i == 5 ? 39 : 49, s); if (i == 5) { hat(cx + 1, WY + 6 + j, 33, "#3d6fe0"); flat(124, -140, 4, 4, "#2f2a44"); } ctx.restore();
+                ctx.save(); rrect(ctx, wx, WY - 27, w, 56, 8); ctx.clip(); headPic(e, cx, WY + (i == 5 ? 5 : 0) + (1 - up) * 56 + j, i == 5 ? 36 : 41, s, i == 5); if (i < 5 && Toon.hands(e) && i == (int)(t * 0.45) % 5) { double wv = Math.sin(t * 9), px = cx + 15, py = WY + 14 - Math.min(1, Math.sin(t * 0.45 % 1 * Math.PI) * 2.5) * 15; string fur = Toon.fur(e); ctx.save(); ctx.translate(px, py + 16); ctx.rotate(wv * 0.3); box(-4.5, -13, 9, 30, 4.5, Toon.wear(e)?.c ?? fur); flat(0, -16, 6.4, 6.4, Toon.deep(fur, 0.12)); flat(0, -16.6, 5.8, 5.8, fur); ctx.restore(); } if (i == 5) { hat(cx + 1, WY + 4 + j, 31, "#3d6fe0"); flat(124, -140, 4, 4, "#2f2a44"); } ctx.restore();
             }
             for (int i = 0; i < 5; i++) shape("rgba(255,255,255,.26)", seatX(i) - 19, WY + 4, seatX(i) - 19, WY - 12, seatX(i) - 3, WY - 24, seatX(i) + 7, WY - 24);
             // the door: two leaves fold away to the sides
