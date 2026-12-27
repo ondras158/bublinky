@@ -20,17 +20,23 @@ namespace Bublinky
             return lines.Take(3).ToList();
         }
 
-        public static void drawGuide(double dt)
+        /// <summary>The talking Bublinka herself: feet, a waving hand and the face.</summary>
+        public static void guideBody(double x, double y, double R)
         {
-            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && rewardFx == null;
-            guide.k += ((show ? 1 : 0) - guide.k) * Math.min(1, dt * 9); guide.jump = Math.max(0, guide.jump - dt * 1.5);
-            if (guide.k < 0.02) return;
-            double fs = Math.max(22, Math.min(38, Math.min(W, H) * 0.046)), R = fs * 1.55; if (guide.text.Length > 20) fs = Math.max(20, fs * 0.8); double x = 14 + R - (1 - guide.k) * R * 4, y = TOP + R - 2 - Math.abs(Math.sin(guide.jump * Math.PI * 3)) * 14;
             ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 3) * 0.06);
             foreach (var sd in new[] { -1, 1 }) { ctx.beginPath(); ctx.ellipse(sd * R * 0.42, R * 0.98, R * 0.26, R * 0.14, 0, 0, Math.PI * 2); ctx.fillStyle = "#d63e34"; ctx.fill();}
             foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(sd * R * 0.92, R * 0.15); ctx.rotate(sd * (0.6 + (sd > 0 ? Math.sin(t * 9) * 0.6 : 0))); ctx.beginPath(); ctx.ellipse(0, -R * 0.28, R * 0.16, R * 0.32, 0, 0, Math.PI * 2); ctx.fillStyle = "#ff5a4e"; ctx.fill(); ctx.restore(); }
             drawBuddy("#ff5a4e", "#d63e34", "circle", R, 0.5);
             ctx.restore();
+        }
+
+        public static void drawGuide(double dt)
+        {
+            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && !Is("colors") && rewardFx == null;
+            guide.k += ((show ? 1 : 0) - guide.k) * Math.min(1, dt * 9); guide.jump = Math.max(0, guide.jump - dt * 1.5);
+            if (guide.k < 0.02) return;
+            double fs = Math.max(22, Math.min(38, Math.min(W, H) * 0.046)), R = fs * 1.55; if (guide.text.Length > 20) fs = Math.max(20, fs * 0.8); double x = 14 + R - (1 - guide.k) * R * 4, y = TOP + R - 2 - Math.abs(Math.sin(guide.jump * Math.PI * 3)) * 14;
+            guideBody(x, y, R);
             ctx.globalAlpha = guide.k;
             ctx.font = $"800 {Math.round(fs)}px \"Baloo 2\"";
             double maxW = Math.min(W - R * 2 - 28 - fs * 1.8, fs * 13); var lines = wrapText(guide.text, maxW);

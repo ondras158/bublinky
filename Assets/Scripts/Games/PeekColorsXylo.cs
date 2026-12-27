@@ -121,12 +121,12 @@ namespace Bublinky
         static readonly Kind[] UNIQUE = KINDS.Where((k, i) => System.Array.FindIndex(KINDS, o => o.name == k.name) == i).ToArray();
         sealed class It { public Kind k; public string shape; public double x, y, r, shake, win, @in, seed; }
         List<It> items = new List<It>(); It target; int wins, stars; string mode = "color"; bool @lock; double starPop;
-        double hx, hy, hr, hj;
+        double hy, hr, hj, bubW; It shown; // Bublinka stands in the middle and shows what to look for in her speech bubble
 
         void layout()
         {
-            hr = Math.min(W, H) * 0.085; hx = W / 2; hy = TOP + hr * 0.4;
-            double top = hy + hr * 1.6, bottom = H - 70; int n = items.Count; if (n == 0) return;
+            bool land = W > H; hr = Math.min(70, land ? H * 0.105 : Math.min(W * 0.105, H * 0.06)); hy = (land ? 12 : TOP) + hr * 1.15; bubW = 0;
+            double top = hy + hr * 1.45, bottom = H - 70; int n = items.Count; if (n == 0) return;
             if (W > H)
             {
                 double r = Math.min(W / (n * 3.1), (bottom - top) * 0.33);
@@ -140,7 +140,7 @@ namespace Bublinky
         }
         string question() => mode == "color" ? "Kde je " + target.k.name + "?" : "Kde je " + SHAPE_NAMES[target.shape] + "?";
         string label(It it) => mode == "color" ? it.k.name : SHAPE_NAMES[it.shape];
-        void ask() { say(question(), true); hj = 1; }
+        void ask() { shown = target; say(question(), true); hj = 1; }
         void round(double delay = 350)
         {
             int n = wins >= 4 ? 3 : 2;
@@ -148,7 +148,7 @@ namespace Bublinky
             var ks = shuffle(UNIQUE).Take(n).ToList();
             var shapes = mode == "shape" ? shuffle(SHAPES).Take(n).ToList() : ks.Select(_ => pick(SHAPES)).ToList();
             items = ks.Select((k, i) => new It { k = k, shape = shapes[i], seed = rand(0, 4) }).ToList();
-            target = pick(items); @lock = false; layout();
+            target = shown = pick(items); @lock = false; guide.until = 0; layout();
             setTimeout(() => { if (current == this) ask(); }, delay);
         }
         static void party()
@@ -157,6 +157,7 @@ namespace Bublinky
             var fs = new[] { 523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5 }; for (int i = 0; i < fs.Length; i++) tone(fs[i], 0.3, "triangle", 0.18, 0, 0.5 + i * 0.13);
         }
         public override void enter(bool demo) { wins = 0; stars = 0; round(1000); }
+        public override void debug(string arg) { wins = 8; for (int i = 0; i < 40; i++) { round(); if (mode == (arg.StartsWith("s") ? "shape" : "color")) break; } }
         public override void resize() => layout();
         public override void update(double dt)
         {
@@ -165,22 +166,8 @@ namespace Bublinky
         }
         public override void draw()
         {
-            drawSky();
-            double s = 1 + Math.sin(hj * Math.PI * 2) * hj * 0.12;
-            ctx.save(); ctx.translate(hx, hy); ctx.scale(s, s);
-            ctx.fillStyle = "#fffdf7";
-            ctx.beginPath(); ctx.arc(0, 0, hr * 1.15, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(-hr * 0.3, hr * 1.0); ctx.lineTo(0, hr * 1.55); ctx.lineTo(hr * 0.3, hr * 1.0); ctx.fill();
-            if (target != null)
-            {
-                if (mode == "color")
-                {
-                    ctx.beginPath(); ctx.arc(0, 0, hr * 0.78, 0, Math.PI * 2); ctx.fillStyle = target.k.color; ctx.fill();
-                    ctx.beginPath(); ctx.ellipse(-hr * 0.28, -hr * 0.3, hr * 0.16, hr * 0.09, -0.6, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fill();
-                }
-                else { shapePath(target.shape, hr * 0.6); ctx.fillStyle = ctx.strokeStyle = "#9aa3b5"; ctx.lineJoin = "round"; ctx.lineWidth = hr * 0.12; ctx.stroke(); ctx.fill(); }
-            }
-            ctx.restore();
+            drawSky(true);
+            if (target != null) drawAsk();
             for (int i = 0; i < items.Count; i++)
             {
                 var it = items[i];
@@ -202,6 +189,32 @@ namespace Bublinky
                 ctx.lineWidth = 3; ctx.strokeStyle = filled ? "#e09a00" : "rgba(43,35,64,.15)"; ctx.stroke();
             }
         }
+        /// <summary>Bublinka in the middle at the top with a big bubble: the wanted colour (or shape) and the words.</summary>
+        void drawAsk()
+        {
+            string text = @lock || now() / 1000 < guide.until ? guide.text : Lang.T(question());
+            double fs = Math.round(hr * 0.72), d = hr * 0.62, pad = hr * 0.42, gap = hr * 0.5; ctx.font = $"800 {fs}px \"Baloo 2\"";
+            double rest = pad * 2.4 + d * 2 + hr * 0.3, tw = ctx.measureText(text).width, fit = Math.min(1, (W - 20 - hr * 2.3 - gap - rest) / tw), want = rest + tw * fit; fs *= fit;
+            bubW = bubW < 1 ? want : bubW + (want - bubW) * 0.25;
+            double bw = bubW, bh = hr * 1.75, x0 = W / 2 - (hr * 2.3 + gap + bw) / 2, mx = x0 + hr * 1.15, bx = x0 + hr * 2.3 + gap, by = hy - bh / 2;
+            double pop = 1 + Math.sin(hj * Math.PI * 2) * hj * 0.1;
+            guideBody(mx, hy - Math.abs(Math.sin(hj * Math.PI * 2)) * hr * 0.14, hr);
+            ctx.save(); ctx.translate(bx, hy); ctx.scale(pop, pop); ctx.translate(-bx, -hy);
+            ctx.fillStyle = "rgba(43,35,64,.15)"; rrect(ctx, bx, by + 5, bw, bh, bh * 0.46); ctx.fill();
+            ctx.fillStyle = "#fffdf7"; rrect(ctx, bx, by, bw, bh, bh * 0.46); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(bx + 5, hy - hr * 0.3); ctx.lineTo(bx - gap * 0.72, hy + 3); ctx.lineTo(bx + 5, hy + hr * 0.3); ctx.fill();
+            ctx.translate(bx, hy);
+            ctx.save(); ctx.translate(pad + d, 0);
+            if (mode == "color")
+            {
+                flat(0, d * 0.07, d, d, shown.k.dark); flat(0, -d * 0.03, d * 0.97, d * 0.95, shown.k.color);
+                flat(-d * 0.36, -d * 0.42, d * 0.22, d * 0.12, "rgba(255,255,255,.6)", -0.6);
+            }
+            else { shapePath(shown.shape, d * 0.74); ctx.fillStyle = ctx.strokeStyle = "#8e98ad"; ctx.lineJoin = "round"; ctx.lineWidth = d * 0.16; ctx.stroke(); ctx.fill(); }
+            ctx.restore();
+            ctx.font = $"800 {fs}px \"Baloo 2\""; ctx.fillStyle = "#2b2340"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(text, pad + d * 2 + hr * 0.3, fs * 0.06);
+            ctx.restore();
+        }
         /// <summary>Arms that wave after a right answer, and legs down to the stage.</summary>
         static void buddyLimbs(It it, double bob)
         {
@@ -210,8 +223,8 @@ namespace Bublinky
         }
         public override void down(double x, double y, int id)
         {
-            if (Math.hypot(x - hx, y - hy) < hr * 1.3) { if (target != null) ask(); return; }
             if (@lock) return;
+            if (Math.abs(y - hy) < hr * 1.15 && Math.abs(x - W / 2) < (bubW + hr * 2.8) / 2) { if (target != null) ask(); return; }
             var it = items.FirstOrDefault(q => Math.hypot(x - q.x, y - q.y) < q.r * 1.3);
             if (it == null) return;
             if (it == target)
@@ -224,7 +237,7 @@ namespace Bublinky
             }
             else
             {
-                it.shake = 1; softNo();
+                it.shake = 1; softNo(); shown = it;
                 say("To je " + label(it) + ".", true);
                 setTimeout(() => { if (current == this && !@lock) ask(); }, 1300);
             }
