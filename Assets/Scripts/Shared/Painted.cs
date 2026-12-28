@@ -40,16 +40,27 @@ namespace Bublinky
             // their shadows glide over the meadow
             for (int i = 0; i < 2; i++) { double u = (i * 0.55 + t * 0.011) % 1.3 - 0.15, r = Math.min(W, H) * 0.3; ctx.save(); ctx.beginPath(); ctx.rect(0, y + s * 0.23, W, H); ctx.clip(); for (int j = 0; j < 4; j++) { ctx.beginPath(); ctx.ellipse(W * u, H * (0.5 + i * 0.3), r * (1.25 - j * 0.13), r * (0.4 - j * 0.045), 0, 0, TAU); ctx.fillStyle = "rgba(30,90,30,.028)"; ctx.fill(); } ctx.restore(); }
         }
+        /// <summary>Where the food ends and the walls begin, the eyes and the colour around them, in pixels of the original picture (h high); the imported one is smaller.</summary>
+        static readonly Dictionary<string, (double h, double cut, double x0, double x1, double y, string skin)> FACES = new Dictionary<string, (double, double, double, double, double, string)>
+        { ["pizza"] = (653, 325, 179, 326, 174, "#fed86c"), ["cakes"] = (653, 324, 176, 333, 201, "#faeee4"), ["ice"] = (651, 329, 182, 323, 208, "#feb2c4"), ["burger"] = (620, 292, 185, 329, 128, "#f8ae4f"), ["soup"] = (630, 305, 197, 339, 218, "#74bff5"), ["magic"] = (604, 278, 186, 329, 186, "#6b4e93") };
         /// <summary>One shop with its ground line at (0, 0), about 270 high; b = how much it is squashed by a finger.</summary>
         public static void shop(string id, int i, double b, double size)
         {
             ctx.save(); ctx.translate(0, 30); ctx.scale(size, size); ctx.translate(0, -30); shopAt(id, i, b); ctx.restore();
         }
+        public static bool blinkTest;
         static void shopAt(string id, int i, double b)
         {
             double beat = Math.max(0, Math.sin(t * 1.1 - i * 1.05)), hop = Math.pow(beat, 10) * 0.028; shade(4, 22, 134, 28, 0.42);
-            ctx.save(); ctx.translate(0, 30); ctx.scale(1 + b - hop * 0.6, 1 - b + hop); stand(id, 0, 0, 272); ctx.restore();
-            var (sx, sy, col) = id == "pizza" ? (52.0, -230.0, "255,255,255") : id == "soup" ? (-30.0, -226.0, "255,255,255") : id == "magic" ? (4.0, -212.0, "150,245,90") : (0, 0, null); if (col == null) return;
+            var img = get(id); var f = FACES[id]; double h = f.h, w = h * img.width / img.height, z = 280 / h, px = img.height / h, cut = f.cut, cy = Math.sin(t * 2.1 + i * 1.3);
+            ctx.save(); ctx.translate(0, 30); ctx.scale(z * (1 + b - hop * 0.6), z * (1 - b + hop)); ctx.translate(-w / 2, -h);
+            ctx.drawImage(img, 0, cut * px, img.width, (h - cut) * px, 0, cut, w, h - cut);
+            // the food on top sways and breathes like jelly, held at the edge of the roof
+            ctx.translate(0, cut); double sway = Math.sin(t * 1.5 + i * 1.9) * 0.022 + b * Math.sin(t * 40) * 0.25; ctx.transform(1, 0, sway, 1 + cy * 0.016 - b * 1.2, -sway * 0, 0); ctx.translate(0, -cut);
+            ctx.drawImage(img, 0, 0, img.width, cut * px, 0, 0, w, cut);
+            if (blinkTest || (t + i * 0.83) % 4.1 < 0.16 || b > 0.01) foreach (var ex in new[] { f.x0, f.x1 }) { ctx.beginPath(); ctx.ellipse(ex, f.y, 27, 33, 0, 0, TAU); ctx.fillStyle = f.skin; ctx.fill(); ctx.beginPath(); if (b > 0.01) ctx.arc(ex, f.y + 10, 19, Math.PI + 0.3, TAU - 0.3); else ctx.arc(ex, f.y - 6, 19, 0.3, Math.PI - 0.3); ctx.lineCap = "round"; ctx.lineWidth = 8; ctx.strokeStyle = "#2a1420"; ctx.stroke(); }
+            ctx.restore();
+            var (sx, sy, col) = id == "soup" ? (0.0, -240.0, "255,255,255") : id == "magic" ? (4.0, -226.0, "150,245,90") : (0, 0, null); if (col == null) return;
             for (int j = 0; j < 5; j++)
             {
                 double k = (t * 0.22 + j / 5.0) % 1, a = Math.sin(k * Math.PI), q = Math.sin(k * 5 + j * 2);

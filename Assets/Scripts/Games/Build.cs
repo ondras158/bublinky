@@ -106,7 +106,7 @@ namespace Bublinky
             var s = site; if (!demo) setTimeout(() => { if (here && site == s) reward(); }, s.show * 1000 - 2600);
         }
         public override void resize() { places(); if (site != null) { dropPics(); site.layout(); } }
-        public override void debug(string arg) { var p = arg.Split(new[] { '-' }, 2); int i = Array.FindIndex(SITES, e => e.id == p[0]); if (i < 0) return; if (p.Length > 1 && p[1].Length > 0 && char.IsDigit(p[1][0])) { rounds[i] = p[1][0] - '0'; p[1] = p[1].Substring(1); } open(i); iris = 0; guide.until = 0; if (p.Length > 1) site.debug(p[1]); }
+        public override void debug(string arg) { Painted.blinkTest = arg == "none-blink"; var p = arg.Split(new[] { '-' }, 2); int i = Array.FindIndex(SITES, e => e.id == p[0]); if (i < 0) return; if (p.Length > 1 && p[1].Length > 0 && char.IsDigit(p[1][0])) { rounds[i] = p[1][0] - '0'; p[1] = p[1].Substring(1); } open(i); iris = 0; guide.until = 0; if (p.Length > 1) site.debug(p[1]); }
 
         // ---------- the yard ----------
         static readonly string[] WORKERS = { "🦊", "🐰", "🐼", "🐵", "🐱", "🐷", "🐭", "🐶" }, BOARDS = { "#f08a1f", "#e2584a", "#3d8bff", "#8a5ce0", "#2f9fe0", "#d9602a", "#3aa856", "#e09a14" };
