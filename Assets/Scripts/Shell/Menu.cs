@@ -116,6 +116,7 @@ namespace Bublinky
             }
             double cy = y + scroll;
             if (x >= albumRect.x && x <= albumRect.x + albumRect.w && cy >= albumRect.y && cy <= albumRect.y + albumRect.h) { pressedAlbum = true; return; }
+            if (Painted.peekHit(x, cy)) { boingSound(); chime(); return; }
             if (InRect(x, cy, langRect)) { pressedLang = true; langDownAt = now(); return; }
             pressed = tiles.FirstOrDefault(tl => x >= tl.x && x <= tl.x + tl.w && cy >= tl.y && cy <= tl.y + tl.h + 8);
         }
@@ -185,6 +186,7 @@ namespace Bublinky
             DrawHello();
             DrawAlbumButton();
             if (iconAt != iconS * DPR) { foreach (var l in iconLayers.Values) l.Release(); iconLayers.Clear(); iconAt = iconS * DPR; }
+            if (Painted.ready && tiles.Length > 0) { int col = Math.max(1, (int)Math.round((panelW + 1) / (tiles[0].w + 1))); var tl = tiles[Math.min(col, tiles.Length) - 1]; double bh = Math.min(tl.w * 1.0, mascotW * 1.9); if (tl.y - scroll > 0) Painted.peek(tl.x + tl.w - bh * 0.44, tl.y + 6, bh, dt); }
             foreach (var tl in tiles) DrawTile(tl);
             DrawNote();
             ctx.restore();
@@ -306,6 +308,7 @@ namespace Bublinky
 
         static void DrawMascot()
         {
+            if (Painted.ball) { Ell(50, 95, 28, 5, 0, "rgba(20,60,20,.2)", false); double c = t % 5.2; ctx.save(); ctx.translate(50, 50); Painted.bubble(37, c < 1.6, c < 2.6 ? 1 : 0.15); ctx.restore(); return; }
             Ell(50, 93, 26, 5, 0, "rgba(43,35,64,.15)", false);
             Ell(38, 90, 10, 5, 0, "#d63e34", true); Ell(62, 90, 10, 5, 0, "#d63e34", true);
             Ell(14, 62, 8, 12, -30, "#ff5a4e", true);
@@ -323,12 +326,9 @@ namespace Bublinky
         {
             cachedLayer("menuback", "m", () =>
             {
-                double k = Math.min(W, H); Scenes.vfill(0, 0, W, H, "#2fa8ff", "#a8e6ff");
-                for (int i = 0; i < 9; i++) { double a = -Math.PI + (i + 0.5) * Math.PI / 9; ctx.beginPath(); ctx.moveTo(W / 2, H); ctx.arc(W / 2, H, Math.hypot(W, H), a - 0.085, a + 0.085); ctx.closePath(); ctx.fillStyle = "rgba(255,255,255,.1)"; ctx.fill(); }
-                Scenes.ball(W * 0.9, H * 0.98, k * 0.42, k * 0.4, "#d2f58a", "#8fdc55", "#4fb95a"); Scenes.ball(W * 0.08, H * 0.98, k * 0.38, k * 0.3, "#e4fa9a", "#aee65c", "#66c455");
-                foreach (var (u, z) in new[] { (0.05, 0.16), (0.95, 0.18) }) Scenes.tree(u * W, H * 0.86, z * k, u > 0.5 ? "#35b95c" : "#3fc44f");
-                Scenes.hill(H * 0.87, H * 0.025, 1.2, 0.6, "#84dc3f", "#46b52f"); Scenes.bush(W * 0.02, H * 0.96, k * 0.08); Scenes.bush(W * 0.98, H * 0.96, k * 0.09);
+                if (Painted.meadow()) { Gfx.Flush(); Painted.free(k => k == "meadow"); } else CookArt.menuMeadow();
             });
+            if (Painted.get("cloud") != null) { Painted.clouds(H * 0.02, Math.max(90, Math.min(W, H) * 0.2)); return; }
             double q = Math.min(W, H); for (int i = 0; i < 4; i++) Scenes.cloud(((i * 0.29 + t * 0.006 * (1 + i % 2)) % 1.3 - 0.15) * W, H * (0.1 + i * 0.17 % 0.45), q * (0.06 + i % 3 * 0.012));
         }
 
@@ -346,27 +346,29 @@ namespace Bublinky
             rrect(ctx, x, albumY + push, albumW, albumH, albumH / 2); ctx.fillStyle = "#ffe7a3"; ctx.fill();
             double cy = albumY + push + albumH / 2;
             ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-            ctx.font = $"{albumFs}px emoji"; ctx.fillText("⭐", x + padX, cy);
+            var star = Painted.get("star"); if (star != null) { double z = albumFs * 1.75; ctx.save(); ctx.translate(x + padX + albumFs * 0.42, cy); ctx.translate(-albumFs * 0.22, 0); ctx.rotate(Math.sin(t * 2.2) * 0.14); ctx.drawImage(star, -z / 2, -z * 0.48, z, z * star.height / star.width); ctx.restore(); } else { ctx.font = $"{albumFs}px emoji"; ctx.fillText("⭐", x + padX, cy); }
             ctx.font = $"800 {albumFs}px \"Baloo 2\""; ctx.fillText(a, x + padX + ws, cy); ctx.fillText(b, x + padX + ws + wa, cy);
         }
 
         // ---------- tile icons (drawn once into small layers) ----------
         static readonly Dictionary<string, Layer> iconLayers = new Dictionary<string, Layer>();
-        static double iconAt;
+        static double iconAt; static int madeAt = -1; static readonly Dictionary<string, double> iconBorn = new Dictionary<string, double>();
         static readonly HashSet<string> iconFailed = new HashSet<string>();
 
         static Layer IconLayer(string game)
         {
             if (iconLayers.TryGetValue(game, out var l)) return l;
             if (iconFailed.Contains(game) || !MenuIcons.Has(game)) return null;
+            if (madeAt == Time.frameCount) return null; // one new picture in a frame, so that the menu never stutters
+            madeAt = Time.frameCount; iconBorn[game] = t; var art = game == "cars" || game == "brandsSmall" ? null : Painted.get("i_" + game);
             const int S = 128; int px = (int)Math.min(448, Math.round(iconS * DPR * 1.15));
             l = new Layer(px, px);
             var main = ctx; ctx = l.x;
-            try { ctx.ResetState(); ctx.setTransform(px / (double)S, 0, 0, px / (double)S, 0, 0); MenuIcons.Draw(game); }
+            try { ctx.ResetState(); ctx.setTransform(px / (double)S, 0, 0, px / (double)S, 0, 0); if (art != null) { double k = 122.0 / Math.max(art.width, art.height); ctx.drawImage(art, 64 - art.width * k / 2, 64 - art.height * k / 2, art.width * k, art.height * k); Gfx.Flush(); } else MenuIcons.Draw(game); }
             catch (Exception e) { Debug.LogException(e); iconFailed.Add(game); }
             finally { ctx.ResetState(); ctx = main; }
             l.Freeze();
-            iconLayers[game] = l;
+            iconLayers[game] = l; if (art != null) Painted.free(k => k == "i_" + game);
             return l;
         }
 
@@ -382,12 +384,13 @@ namespace Bublinky
             bool down = pressed == tl;
             double push = down ? 5 : 0, rad = tl.w * 0.17, bw = Math.max(4, tl.w * 0.032), bandH = tileFs * 1.75;
             bool ready = games.ContainsKey(tl.game); string lab = Toon.deep(tl.bg, 0.17);
-            Scenes.box(tl.x, tl.y + 9, tl.w, tl.h, rad, "rgba(20,70,130,.35)"); Scenes.box(tl.x, tl.y + push, tl.w, tl.h, rad, "#ffffff");
-            double ix0 = tl.x + bw, iy0 = tl.y + push + bw, iw = tl.w - bw * 2, ih = tl.h - bw * 2, cx = tl.x + tl.w / 2, iy = iy0 + tl.w * 0.05 + iconS / 2;
-            Scenes.box(ix0, iy0, iw, ih, rad - bw, lab);
-            // the picture area: a sunny spot behind the character
-            rrect(ctx, ix0, iy0, iw, ih - bandH + bw, rad - bw); ctx.fillStyle = tl.bg; ctx.fill();
-            PetArt.flat(cx, iy, iw * 0.42, iw * 0.42, shade(tl.bg, 0.22)); PetArt.flat(cx, iy, iw * 0.33, iw * 0.33, shade(tl.bg, 0.36));
+            double ix0 = tl.x + bw, iy0 = tl.y + push + bw, iw = tl.w - bw * 2, ih = tl.h - bw * 2, cx = tl.x + tl.w / 2, iy = iy0 + tl.w * 0.05 + iconS / 2, r2 = rad - bw;
+            // a chubby glossy card: dark lip, white rim, a picture area lit from above, a shine along the top
+            Scenes.box(tl.x, tl.y + 9, tl.w, tl.h, rad, "rgba(20,70,40,.35)"); Scenes.box(tl.x, tl.y + push, tl.w, tl.h, rad, "#ffffff");
+            Scenes.box(ix0, iy0, iw, ih, r2, lab);
+            rrect(ctx, ix0, iy0, iw, ih - bandH + bw, r2); var gr = ctx.createLinearGradient(0, iy0, 0, iy0 + ih - bandH); gr.addColorStop(0, shade(tl.bg, 0.5)); gr.addColorStop(1, tl.bg); ctx.fillStyle = gr; ctx.fill();
+            PetArt.flat(cx, iy, iw * 0.42, iw * 0.42, "rgba(255,255,255,.16)"); PetArt.flat(cx, iy, iw * 0.32, iw * 0.32, "rgba(255,255,255,.2)");
+            Scenes.box(ix0 + r2 * 0.75, iy0 + iw * 0.028, iw - r2 * 1.5, Math.max(3, iw * 0.026), iw * 0.013, "rgba(255,255,255,.6)");
             // wiggle: 3.2 s loop, delays like the CSS nth-child rules
             int n = tl.index + 1; double delay = n % 3 == 0 ? 2.2 : n % 2 == 0 ? 1.1 : 0;
             double p = ((t + delay) % 3.2) / 3.2, rot = 0, sc = 1;
@@ -399,8 +402,8 @@ namespace Bublinky
             ctx.save(); ctx.translate(cx, iy); ctx.rotate(rot * Math.PI / 180); ctx.scale(sc, sc);
             if (!ready) ctx.globalAlpha = 0.45;
             var layer = IconLayer(tl.game);
-            if (layer != null) ctx.drawImage(layer, -iconS / 2, -iconS / 2, iconS, iconS);
-            else emoji(tl.icon, 0, 0, iconS * 0.82);
+            if (layer != null) { double q = Math.min(1, (t - iconBorn[tl.game]) * 3), z = iconS * (0.6 + 0.4 * easeBack(q)); ctx.globalAlpha *= q; ctx.drawImage(layer, -z / 2, -z / 2, z, z); }
+            else if (iconFailed.Contains(tl.game) || !MenuIcons.Has(tl.game)) emoji(tl.icon, 0, 0, iconS * 0.82);
             ctx.globalAlpha = 1;
             ctx.restore();
             string label = Lang.T(tl.label); double lf = tileFs; ctx.font = $"800 {lf}px \"Baloo 2\"";

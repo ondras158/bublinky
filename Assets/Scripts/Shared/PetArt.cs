@@ -23,14 +23,14 @@ namespace Bublinky
         };
 
         /// <summary>Middle of the mouth, in head radii from the middle of the head.</summary>
-        public static (double x, double y) mouth(Pet p) => (p.e == "🐘" ? -0.3 : 0, p.e == "🐷" ? 0.56 : 0.42);
+        public static (double x, double y) mouth(Pet p) => Painted.can(p.e) ? (0, p.e == "🐷" ? 0.58 : 0.53) : (p.e == "🐘" ? -0.3 : 0, p.e == "🐷" ? 0.56 : 0.42);
 
         /// <summary>A softly shaded ellipse with an outline in a darker shade of its own colour.</summary>
         public static void soft(double x, double y, double rx, double ry, string c, double lw, double rot = 0)
         {
             ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
             double m = Math.max(rx, ry); var g = ctx.createRadialGradient(-rx * 0.25, -ry * 0.35, m * 0.1, 0, 0, m * 1.05); g.addColorStop(0, shade(c, 0.16)); g.addColorStop(0.6, c); g.addColorStop(1, shade(c, -0.1));
-            ctx.fillStyle = g; ctx.fill(); if (lw > 0) { ctx.lineWidth = lw; ctx.strokeStyle = shade(c, -0.42); if (!Ctx.lineArt) { ctx.lineWidth = lw * 0.7; ctx.strokeStyle = shade(c, -0.14); } ctx.stroke(); }
+            ctx.fillStyle = g; ctx.fill(); if (lw > 0) { ctx.lineWidth = lw; ctx.strokeStyle = shade(c, -0.42); if (!Ctx.lineArt) { ctx.strokeStyle = Scenes.ink(c); } ctx.stroke(); }
             ctx.restore();
         }
         public static void flat(double x, double y, double rx, double ry, string c, double rot = 0) { if (CookArt.solid && c.StartsWith("rgba")) return; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, TAU); ctx.fillStyle = c; ctx.fill(); }
@@ -73,9 +73,10 @@ namespace Bublinky
         public static void head(Pet pet, double x, double y, double s, PetFace f)
         {
             double lw = Math.max(0.6, s * 0.012), fluff = f.fluff, lookX = f.lookX, lookY = f.lookY; bool glad = f.mood == "glad", squint = f.mood == "squint", sad = f.mood == "sad";
-            if (pet.e == "🦁") for (int i = 0; i < 15; i++) { double a = i * TAU / 15 + Math.sin(t * 1.5) * 0.02; Toon.plump(x + Math.cos(a) * s * 1.02, y + Math.sin(a) * s * 0.98, s * (0.31 + fluff * 0.05), s * (0.31 + fluff * 0.05), i % 2 == 0 ? "#e8691f" : "#f58232"); }
+            if (pet.e == "🦁" && !Painted.can(pet.e)) for (int i = 0; i < 15; i++) { double a = i * TAU / 15 + Math.sin(t * 1.5) * 0.02; Toon.plump(x + Math.cos(a) * s * 1.02, y + Math.sin(a) * s * 0.98, s * (0.31 + fluff * 0.05), s * (0.31 + fluff * 0.05), i % 2 == 0 ? "#e8691f" : "#f58232"); }
             // dry fur stands up: little tufts grow around the head while the child blow-dries
-            else if (fluff > 0.03) for (int i = 0; i < 20; i++) { double a = i * TAU / 20; soft(x + Math.cos(a) * s * (0.86 + 0.16 * fluff), y + Math.sin(a) * s * (0.81 + 0.16 * fluff), s * 0.17, s * 0.17, pet.c, lw * 0.8); }
+            else if (fluff > 0.03 && pet.e != "🦁") for (int i = 0; i < 20; i++) { double a = i * TAU / 20; soft(x + Math.cos(a) * s * (0.86 + 0.16 * fluff), y + Math.sin(a) * s * (0.81 + 0.16 * fluff), s * 0.17, s * 0.17, Painted.can(pet.e) && pet.e != "🐼" ? Painted.fur(pet.e) : pet.c, lw * 0.8); }
+            if (Painted.can(pet.e)) { Painted.petHead(pet.e, x, y, s, f); return; }
             foreach (var sd in new[] { -1, 1 }) if (pet.ears != "flop") ear(pet, x, y, s, sd, lw, f);
             // a tuft on the top, fur on the cheeks
             if (pet.e == "🐶" || pet.e == "🐻" || pet.e == "🐱") foreach (var (u, l, r) in new[] { (-0.1, 0.24, -0.55), (0.1, 0.24, 0.6), (0.0, 0.33, 0.05) }) Toon.leaf(x + u * s, y - s * 0.85, s * 0.1, s * l, r, pet.c, 0.2);

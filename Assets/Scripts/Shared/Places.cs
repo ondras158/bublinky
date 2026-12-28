@@ -8,8 +8,8 @@ namespace Bublinky
     public static partial class Scenes
     {
         public static Grad lin(double x0, double y0, double x1, double y1, params string[] c) { var g = ctx.createLinearGradient(x0, y0, x1, y1); for (int i = 0; i < c.Length; i++) g.addColorStop(i / (c.Length - 1.0), c[i]); return g; }
-        public static void shape(Paint p, params double[] q) { ctx.beginPath(); for (int i = 0; i < q.Length; i += 2) { if (i == 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[i], q[i + 1]); } ctx.closePath(); ctx.fillStyle = p; ctx.fill(); }
-        public static void vbox(double x, double y, double w, double h, double r, params string[] c) { var g = lin(0, y, 0, y + h, c); rrect(ctx, x, y, w, h, r); ctx.fillStyle = g; ctx.fill(); }
+        public static void shape(Paint p, params double[] q) { ctx.beginPath(); for (int i = 0; i < q.Length; i += 2) { if (i == 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[i], q[i + 1]); } ctx.closePath(); ctx.fillStyle = p; ctx.fill(); if (inked && p.css != null) { double a = small(q); if (wantsInk(p.css, a)) inkNow(p.css, a); } }
+        public static void vbox(double x, double y, double w, double h, double r, params string[] c) { var g = lin(0, y, 0, y + h, c); rrect(ctx, x, y, w, h, r); ctx.fillStyle = g; ctx.fill(); if (wantsInk(c[c.Length - 1], Math.min(w, h))) inkNow(c[c.Length - 1], Math.min(w, h)); }
 
         // ---------- pictures painted once ----------
         static readonly Dictionary<string, Layer> stamps = new Dictionary<string, Layer>();
@@ -111,7 +111,7 @@ namespace Bublinky
         /// <summary>The backdrop of Záhradka; st = the line where the bed begins.</summary>
         public static void vegetableGarden(double st)
         {
-            double k = Math.min(W, H); bool land = W > H; ctx.fillStyle = lin(0, 0, 0, st + 4, "#2f9df5", "#86d3ff", "#eafaf0"); ctx.fillRect(0, 0, W, st + 4); glow(W * 0.82, TOP + k * 0.085, k * 0.6, k * 0.45, "255,250,205", 0.55); cloud(W * 0.36, H * 0.14, k * 0.06); cloud(W * 0.6, H * 0.23, k * 0.045);
+            double k = Math.min(W, H); bool land = W > H; ctx.fillStyle = lin(0, 0, 0, st + 4, "#6fcdfb", "#b2e6ff", "#eafaf0"); ctx.fillRect(0, 0, W, st + 4); glow(W * 0.82, TOP + k * 0.085, k * 0.6, k * 0.45, "255,250,205", 0.55); cloud(W * 0.36, H * 0.14, k * 0.06); cloud(W * 0.6, H * 0.23, k * 0.045);
             hill(st - k * 0.15, k * 0.035, 1.2, 0.4, "#a5e2d0", "#8fd8b4"); hill(st - k * 0.09, k * 0.022, 1.7, 2.4, "#a4e487", "#7fd06a"); for (int i = 0; i < 7; i++) tree(W * (0.05 + i * 0.155), st - k * 0.05 + (i % 2) * k * 0.012, k * (0.085 + (i * 5 % 3) * 0.014), i % 2 == 0 ? "#4cc04f" : "#74cf5c"); hill(st - k * 0.035, k * 0.008, 1.5, 1.2, "#a8e657", "#6fcb45");
             double hx = W * 0.12, w = k * 0.25; fence(land ? hx + w * 0.4 : k * 0.02, W, st - k * 0.004, k * 0.095); if (land) shed(hx, st + 2, w);
             for (int i = 0; i < 12; i++) { double x = W * ((land ? 0.27 : 0.04) + i * (land ? 0.062 : 0.085)), z = k * (0.04 + (i * 5 % 3) * 0.008); if (i % 3 == 2) tuft(x, st + 2, z * 0.8); else bloom(x, st + 2, z * 1.3, new[] { "#ff8fc4", "#ffffff", "#b48bff", "#ffc21a" }[i % 4]); }
@@ -128,9 +128,10 @@ namespace Bublinky
         public static void habitat(string h, double hz)
         {
             double k = Math.min(W, H), gh = H - hz, px = W * 0.5;
+            if (h == "water" ? Painted.place(h, 0.68, H * 0.87) : Painted.place(h == "farm" && !Painted.hasPlace("farm") ? "meadow" : h, h == "farm" && !Painted.hasPlace("farm") ? 0.36 : 0.4, hz)) return;
             if (h == "water") { sea(k); return; }
             void sky(params string[] c) { ctx.fillStyle = lin(0, 0, 0, hz + 4, c); ctx.fillRect(0, 0, W, hz + 4); glow(W * (W > H ? 0.34 : 0.55), TOP + k * 0.05, k * 0.7, k * 0.5, h == "zoo" ? "255,245,190" : "255,250,205", 0.55); }
-            if (h == "farm") sky("#2f9df5", "#86d3ff", "#eafaf0"); else if (h == "forest") sky("#3cbfe0", "#9fe8ea", "#e9fde0"); else sky("#ff8f55", "#ffc27a", "#fff0bd");
+            if (h == "farm") sky("#6fcdfb", "#b2e6ff", "#eafaf0"); else if (h == "forest") sky("#3cbfe0", "#9fe8ea", "#e9fde0"); else sky("#ff8f55", "#ffc27a", "#fff0bd");
             cloud(W * 0.42, Math.max(40, hz * 0.3), k * 0.055, h == "zoo" ? "#fff6e6" : "#ffffff"); cloud(W * 0.68, Math.max(60, hz * 0.45), k * 0.045, h == "zoo" ? "#fff6e6" : "#ffffff");
             if (h == "farm")
             {
@@ -180,6 +181,7 @@ namespace Bublinky
         /// <summary>A snowy evening-blue landscape with a cottage; gy = where the snow in front begins.</summary>
         public static void winter(double gy)
         {
+            if (Painted.place("winter", 0.385, gy)) return;
             double k = Math.min(W, H); ctx.fillStyle = lin(0, 0, 0, gy + 20, "#3a86e4", "#8cc4f8", "#f1f3ff"); ctx.fillRect(0, 0, W, gy + 20); glow(W * 0.55, gy - k * 0.05, W * 0.55, k * 0.4, "255,225,225", 0.55);
             cloud(W * 0.35, H * 0.13, k * 0.06, "#f7fbff"); cloud(W * 0.7, H * 0.2, k * 0.05, "#f7fbff"); mountain(W * 0.47, gy, W * 0.2, k * 0.3); mountain(W * 0.2, gy, W * 0.2, k * 0.42); mountain(W * 0.74, gy, W * 0.23, k * 0.48);
             hill(gy - k * 0.09, k * 0.03, 1.3, 0.8, "#d3e5f7", "#b9d4f0"); for (int i = 0; i < 10; i++) pine(W * (i + 0.2) / 9.5, gy - k * 0.07 + (i % 3) * k * 0.01, k * (0.06 + (i * 3 % 4) * 0.01), true, "#6fb9b4");
@@ -204,6 +206,7 @@ namespace Bublinky
         public static void hideout(int kind, double r) => stamp("hide" + kind, r * 1.75, r * 1.35, r * 1.35, () => paintHideout(kind, r));
         static void paintHideout(int kind, double r)
         {
+            string p = new[] { "p_bush", "p_gift", "p_stump", "p_hay" }[kind]; if (Painted.prop(p)) { glow(0, r * 0.98, r * 1.45, r * 0.2, "15,70,30", 0.5); Painted.prop(p, 0, r * 1.06, r * (kind == 0 ? 2.75 : kind == 1 ? 2.2 : 2.6), 0, 0.5, 1, false, kind == 2 ? 0.9 : kind == 1 ? 0.95 : 1); return; }
             glow(r * 0.05, r * 1.0, r * 1.65, r * 0.26, "15,70,30", 0.55);
             if (kind == 0)
             {

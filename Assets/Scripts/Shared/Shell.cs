@@ -24,6 +24,7 @@ namespace Bublinky
         public static void guideBody(double x, double y, double R)
         {
             ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 3) * 0.06);
+            if (Painted.ball) { Painted.bubble(R, guide.jump > 0.02 || t % 7 < 1.2, 1); ctx.restore(); return; }
             foreach (var sd in new[] { -1, 1 }) { ctx.beginPath(); ctx.ellipse(sd * R * 0.42, R * 0.98, R * 0.26, R * 0.14, 0, 0, Math.PI * 2); ctx.fillStyle = "#d63e34"; ctx.fill();}
             foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(sd * R * 0.92, R * 0.15); ctx.rotate(sd * (0.6 + (sd > 0 ? Math.sin(t * 9) * 0.6 : 0))); ctx.beginPath(); ctx.ellipse(0, -R * 0.28, R * 0.16, R * 0.32, 0, 0, Math.PI * 2); ctx.fillStyle = "#ff5a4e"; ctx.fill(); ctx.restore(); }
             drawBuddy("#ff5a4e", "#d63e34", "circle", R, 0.5);
@@ -43,8 +44,7 @@ namespace Bublinky
             double bw = lines.Max(l => ctx.measureText(l).width) + fs * 1.5, lh = fs * 1.25, bh = lines.Count * lh + fs * 0.9;
             double bx = x + R + 16, by = Math.max(6, y - bh / 2), ty = Math.min(y, by + bh - fs * 0.9), rr = Math.min(bh / 2, fs * 0.95);
             ctx.fillStyle = "rgba(43,35,64,.15)"; rrect(ctx, bx, by + 5, bw, bh, rr); ctx.fill();
-            ctx.fillStyle = "#fffdf7"; rrect(ctx, bx, by, bw, bh, rr); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(bx + 3, ty - fs * 0.42); ctx.lineTo(bx - 13, ty + 2); ctx.lineTo(bx + 3, ty + fs * 0.42); ctx.fill();
+            foreach (var (o, c) in new[] { (3.0, "#b79ad0"), (0.0, "#fffdf7") }) { ctx.fillStyle = c; rrect(ctx, bx - o, by - o, bw + o * 2, bh + o * 2, rr + o); ctx.fill(); ctx.beginPath(); ctx.moveTo(bx + 3, ty - fs * 0.42 - o); ctx.lineTo(bx - 13 - o * 1.6, ty + 2); ctx.lineTo(bx + 3, ty + fs * 0.42 + o); ctx.fill(); }
             ctx.fillStyle = "#2b2340"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
             for (int i = 0; i < lines.Count; i++) ctx.fillText(lines[i], bx + fs * 0.75, by + fs * 0.45 + (i + 0.5) * lh);
             ctx.globalAlpha = 1;
@@ -145,7 +145,7 @@ namespace Bublinky
         public static void startGame(string name)
         {
             if (!games.ContainsKey(name)) { App.Toast("Tahle hra ještě není hotová"); return; }
-            particles.Clear(); ripples.Clear();
+            particles.Clear(); ripples.Clear(); Painted.freeAnimals();
             Toon.visit++; Toon.style = name == "bus" ? "school" : name == "snowman" ? "winter" : name == "doctor" ? "pyjama" : "day"; current = games[name]; inGame = true; iris = 0.001; guide.until = 0;
             current.enter(false);
             say(GAME_NAMES[name], true);
@@ -154,7 +154,7 @@ namespace Bublinky
         }
         public static void goHome()
         {
-            if (inGame && current != null) current.leave(); Toon.style = "day";
+            if (inGame && current != null) current.leave(); Toon.style = "day"; Painted.freeAnimals();
             inGame = false;
             particles.Clear(); ripples.Clear();
             current = games["bubbles"]; current.enter(true);

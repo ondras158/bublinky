@@ -55,7 +55,7 @@ namespace Bublinky
         /// <summary>A piece for the snowman in a box of size s.</summary>
         void piece(string slot, double x, double y, double s, double rot = 0)
         {
-            const double L = 0.03; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+            const double L = 0.03; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); if (Painted.snowPiece(slot)) { ctx.restore(); return; }
             switch (slot)
             {
                 case "nose":
@@ -73,12 +73,12 @@ namespace Bublinky
         }
         void twig(double x, double y, double len, double rot, int sd)
         {
-            ctx.save(); ctx.translate(x, y); ctx.scale(sd, 1); ctx.rotate(rot); foreach (var (c, w) in new[] { ("#5f3d24", 0.13), ("#8f6038", 0.085) }) { line(c, len * w, 0, 0, len * 0.55, -len * 0.06, len, 0); line(c, len * w * 0.75, len * 0.68, -len * 0.045, len * 0.86, -len * 0.26); line(c, len * w * 0.75, len * 0.74, -len * 0.04, len * 0.95, len * 0.18); } ctx.restore();
+            ctx.save(); ctx.translate(x, y); ctx.scale(sd, 1); ctx.rotate(rot); if (Painted.prop("p_twig", 0, 0, len * 1.15, 0.55, 0.06, 0.92)) { ctx.restore(); return; } foreach (var (c, w) in new[] { ("#5f3d24", 0.13), ("#8f6038", 0.085) }) { line(c, len * w, 0, 0, len * 0.55, -len * 0.06, len, 0); line(c, len * w * 0.75, len * 0.68, -len * 0.045, len * 0.86, -len * 0.26); line(c, len * w * 0.75, len * 0.74, -len * 0.04, len * 0.95, len * 0.18); } ctx.restore();
         }
         void snowball(int i)
         {
             var p = ballPos(i); double k = roll[i], e = 1 - Math.pow(1 - k, 3), fromX = i % 2 == 1 ? W + p.r * 2 : -p.r * 2, x = fromX + (p.x - fromX) * e, y = p.y - (i > 0 ? Math.sin(k * Math.PI) * B * 0.3 : 0), r = p.r * (0.55 + 0.45 * e);
-            ctx.save(); ctx.translate(x, y); var g = ctx.createRadialGradient(-r * 0.3, -r * 0.4, r * 0.1, 0, 0, r * 1.05); g.addColorStop(0, "#ffffff"); g.addColorStop(0.6, "#f7fbff"); g.addColorStop(1, "#c9e0f6"); ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.96, 0, 0, TAU); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = Math.max(2.5, B * 0.03); ctx.strokeStyle = "#8fb6dc"; ctx.stroke(); flat(-r * 0.34, -r * 0.42, r * 0.28, r * 0.15, "rgba(255,255,255,.95)", -0.5);
+            ctx.save(); ctx.translate(x, y); if (Painted.prop("p_snow", 0, 0, r * 2.04, k < 1 ? (x - p.x) / Math.max(1, r) : 0)) { ctx.restore(); return; } var g = ctx.createRadialGradient(-r * 0.3, -r * 0.4, r * 0.1, 0, 0, r * 1.05); g.addColorStop(0, "#ffffff"); g.addColorStop(0.6, "#f7fbff"); g.addColorStop(1, "#c9e0f6"); ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.96, 0, 0, TAU); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = Math.max(2.5, B * 0.03); ctx.strokeStyle = "#8fb6dc"; ctx.stroke(); flat(-r * 0.34, -r * 0.42, r * 0.28, r * 0.15, "rgba(255,255,255,.95)", -0.5);
             if (k < 1) { ctx.rotate((x - p.x) / Math.max(1, r)); for (int j = 0; j < 4; j++) flat(Math.cos(j * 1.6) * r * 0.55, Math.sin(j * 1.6) * r * 0.55, r * 0.12, r * 0.07, "rgba(160,195,230,.55)"); }
             ctx.restore();
         }
@@ -89,7 +89,7 @@ namespace Bublinky
             ctx.save(); ctx.translate(bx, by + B + jy); ctx.rotate(Math.sin(t * 1.6) * 0.02 + wave * 0.08); ctx.translate(-bx, -by - B);
             if (whole) { twig(m.x - m.r * 0.8, m.y - m.r * 0.2, m.r * 1.05, alive ? -0.9 + wave : -0.25, -1); if (placed.TryGetValue("arm", out var ka)) { var p = slotPos("arm"); piece("arm", p.x, p.y, p.s * easeBack(ka), 0.12 + wave * 0.5); } twig(m.x + m.r * 0.8, m.y - m.r * 0.1, m.r * 0.95, -0.35 + wave * 0.3, 1); }
             for (int i = 0; i < balls; i++) snowball(i);
-            if (balls > 1 && roll[1] >= 1) for (int b = 0; b < 3; b++) { flat(m.x, m.y + m.r * (0.08 + b * 0.28), m.r * 0.085, m.r * 0.085, "#4a4560"); flat(m.x - m.r * 0.02, m.y + m.r * (0.055 + b * 0.28), m.r * 0.025, m.r * 0.02, "#fff"); }
+            if (balls > 1 && roll[1] >= 1) for (int b = 0; b < 3; b++) { if (Painted.prop("p_coal", m.x, m.y + m.r * (0.08 + b * 0.28), m.r * 0.24, b * 0.8)) continue; flat(m.x, m.y + m.r * (0.08 + b * 0.28), m.r * 0.085, m.r * 0.085, "#4a4560"); flat(m.x - m.r * 0.02, m.y + m.r * (0.055 + b * 0.28), m.r * 0.025, m.r * 0.02, "#fff"); }
             if (whole)
             {
                 bool blink = t % 3.7 < 0.12; double r = h.r; foreach (var sd in new[] { -1, 1 })
@@ -105,7 +105,7 @@ namespace Bublinky
         }
         public override void draw()
         {
-            double gy = by - B * 0.05; cachedLayer("scene", "winter|" + gy, () => winter(gy)); double kk = Math.min(W, H), sx = W * (W > H ? 0.17 : 0.16) + kk * 0.058, sy = gy - kk * 0.19; for (int i = 0; i < 4; i++) { double p = (t * 0.22 + i * 0.25) % 1; flat(sx + Math.sin(p * 5) * 8 + p * 20, sy - p * kk * 0.13, kk * (0.01 + p * 0.017), kk * (0.01 + p * 0.017), $"rgba(255,255,255,{0.8 * (1 - p)})"); }
+            double gy = by - B * 0.05; cachedLayer("scene", "winter|" + gy, () => winter(gy)); double kk = Math.min(W, H), sx = W * (W > H ? 0.17 : 0.16) + kk * 0.058, sy = gy - kk * 0.19; if (!Painted.hasPlace("winter")) for (int i = 0; i < 4; i++) { double p = (t * 0.22 + i * 0.25) % 1; flat(sx + Math.sin(p * 5) * 8 + p * 20, sy - p * kk * 0.13, kk * (0.01 + p * 0.017), kk * (0.01 + p * 0.017), $"rgba(255,255,255,{0.8 * (1 - p)})"); }
             double fs = Math.min(B * 1.35, W * 0.2), fx = Math.min(B * 2.7, W / 2 - fs * 0.5); for (int i = 0; i < friends.Count; i++) { double x = bx + (i == 0 ? -1 : 1) * fx, hy = Math.abs(Math.sin(cheer[i] * Math.PI * 2)) * Math.min(1, cheer[i]) * fs * 0.2; flat(x, by + B * 0.78, fs * 0.32, fs * 0.06, "rgba(120,165,210,.35)"); critter(friends[i], x, by + B * 0.78 - fs * 0.4 - hy, fs, Math.min(1, cheer[i])); }
             drawSnowman(); foreach (var b in thrown) soft(b.x, b.y, B * 0.13, B * 0.13, "#ffffff", 2);
             ctx.fillStyle = "#ffffff"; foreach (var f in flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill(); }

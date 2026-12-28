@@ -41,7 +41,7 @@ namespace Bublinky
         protected virtual Entry[] SITES => BUILDING;
         protected virtual string PREF => "bublinky-build";
         protected virtual string ask => "Co budeme stavět?";
-        protected virtual void paintYard() => BuildArt.yard(wide);
+        protected virtual void paintYard() => CookArt.buildYard(wide);
         protected virtual void paintIcon(string id) => BuildArt.icon(id);
         /// <summary>One of the games is open, not the choice.</summary>
         public bool playing => site != null;
@@ -50,7 +50,7 @@ namespace Bublinky
             E("crane", "Jeřáb", () => new CraneSite()), E("wreck", "Bourání", () => new WreckSite()), E("blocks", "Kostky", () => new BlockSite()), E("rocket", "Raketa", () => new RocketSite()),
             E("trace", "Obkresli", () => new TraceSite()), E("fix", "Dílna", () => new FixSite()), E("road", "Silnice", () => new RoadSite()), E("dig", "Bagr", () => new DigSite()) };
 
-        Site site; protected int cur = -1, stars, last = -1; readonly int[] rounds = new int[8]; int N => SITES.Length; protected double pop, pressK; protected int pressed = -1; bool demo;
+        protected Site site; protected int cur = -1, stars, last = -1; readonly int[] rounds = new int[8]; int N => SITES.Length; protected double pop, pressK; protected int pressed = -1; bool demo;
 
         // ---------- common places on the screen ----------
         /// <summary>The space for building and the shelf with the parts, on the right or (on a phone held upright) at the bottom.</summary>
@@ -106,29 +106,34 @@ namespace Bublinky
             var s = site; if (!demo) setTimeout(() => { if (here && site == s) reward(); }, s.show * 1000 - 2600);
         }
         public override void resize() { places(); if (site != null) { dropPics(); site.layout(); } }
-        public override void debug(string arg) { var p = arg.Split(new[] { '-' }, 2); int i = Array.FindIndex(SITES, e => e.id == p[0]); if (i < 0) return; if (p.Length > 1 && p[1].Length > 0 && char.IsDigit(p[1][0])) { rounds[i] = p[1][0] - '0'; p[1] = p[1].Substring(1); } open(i); iris = 0; guide.until = 0; if (p.Length > 1) site.debug(p[1]); }
+        public override void debug(string arg) { Painted.blinkTest = arg == "none-blink"; var p = arg.Split(new[] { '-' }, 2); int i = Array.FindIndex(SITES, e => e.id == p[0]); if (i < 0) return; if (p.Length > 1 && p[1].Length > 0 && char.IsDigit(p[1][0])) { rounds[i] = p[1][0] - '0'; p[1] = p[1].Substring(1); } open(i); iris = 0; guide.until = 0; if (p.Length > 1) site.debug(p[1]); }
 
         // ---------- the yard ----------
-        protected virtual Rc cell(int i)
-        {
-            int cols = N > 4 ? (wide ? (N == 6 ? 3 : 4) : 2) : wide ? N : 1, rows = (N + cols - 1) / cols; double top = TOP + 6, h = (H - top - 12 - SAFE_B) / rows, m = wide ? Math.max(12, W * 0.02) : 8, w = (W - m * 2) / cols;
-            return new Rc(m + w * (i % cols), top + h * (i / cols), w, h);
-        }
+        static readonly string[] WORKERS = { "🦊", "🐰", "🐼", "🐵", "🐱", "🐷", "🐭", "🐶" }, BOARDS = { "#f08a1f", "#e2584a", "#3d8bff", "#8a5ce0", "#2f9fe0", "#d9602a", "#3aa856", "#e09a14" };
+        int Cols => N == 3 ? (wide ? 3 : 1) : wide ? 4 : 2;
+        protected virtual Rc cell(int i) { var (x, y, s) = CookArt.yardSpot(i, wide, Cols, N); double w = Math.min(W / Cols, 300 * s); return new Rc(x - w / 2, y - 190 * s, w, 240 * s); }
         protected virtual void yard()
         {
-            cachedLayer("scene", "yard" + id, paintYard);
+            cachedLayer("scene", "yard" + id, paintYard); bool site = N == 8;
             for (int i = 0; i < N; i++)
             {
-                var c = cell(i); double fs = Math.min(N > 4 ? 26 : 34, Math.max(15, Math.min(c.w * 0.12, c.h * 0.13))), s = Math.min((c.w - 10) / 220, (c.h - fs * 1.6) / 190), bob = i == pressed ? -pressK * 0.08 : 0;
-                ctx.save(); ctx.translate(c.cx, c.y + (c.h - fs * 1.5) / 2 + 95 * s); ctx.scale(s * (1 + bob), s * (1 + bob));
-                int n = i; put(pic("icon" + i, 220, 190, s, () => paintIcon(SITES[n].id)), 0, -95, 220, 190);
-                bool has = (stars >> i & 1) == 1; double k = i == last ? 1 + Math.sin(Math.min(1, pop) * Math.PI) * 0.6 : 1;
-                if (has) { starPath(84, -160 + Math.sin(t * 2 + i) * 3, 19 * k); ctx.lineJoin = "round"; ctx.lineWidth = 13; ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.lineWidth = 5; ctx.fillStyle = ctx.strokeStyle = "#ffc21a"; ctx.stroke(); ctx.fill(); }
-                ctx.restore();
-                ctx.font = $"800 {Math.round(fs)}px \"Baloo 2\""; double tw = ctx.measureText(SITES[i].name).width + fs * 1.2, ly = c.y + c.h - fs * 0.95;
-                rrect(ctx, c.cx - tw / 2, ly - fs * 0.72 + 3, tw, fs * 1.44, fs * 0.72); ctx.fillStyle = "rgba(120,70,10,.25)"; ctx.fill(); rrect(ctx, c.cx - tw / 2, ly - fs * 0.72, tw, fs * 1.44, fs * 0.72); ctx.fillStyle = "#ffffff"; ctx.fill();
-                ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(SITES[i].name, c.cx, ly + fs * 0.08);
+                var (x, y, s) = CookArt.yardSpot(i, wide, Cols, N); int n = i; double b = i == pressed ? pressK * 0.07 : 0, side = site ? (wide || i % 2 == 0 ? 104 : -104) : i % 2 == 0 ? 108 : -108, big = site ? 1 : 1.25;
+                ctx.save(); ctx.translate(x - (site ? side * 0.14 : 0), y); ctx.scale(s * big * (1 + b), s * big * (1 - b)); put(pic("icon" + i, 220, 190, s * big, () => paintIcon(SITES[n].id)), 0, -78, 220, 190); ctx.restore();
+                ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+                if (site)
+                {   // a little builder in front of every place
+                    double hop = i == pressed ? Math.sin(pressK * Math.PI) * 12 : 0, sway = Math.sin(t * 2 + i * 1.7); flat(side, 17, 26, 6, "rgba(90,50,100,.28)"); ctx.save(); ctx.translate(side, 18 - hop); ctx.rotate(sway * 0.03); ctx.scale(1, 1 + sway * 0.012);
+                    put(pic("worker" + i, 110, 140, s, () => { string was = Toon.style; double now = t; t = 1; Toon.style = "work"; Toon.animal(WORKERS[n], 0, 23, 92, 0.5); Toon.style = was; t = now; if (!Painted.can(WORKERS[n])) BuildArt.hat(0, 8, 66); }), 0, -70, 110, 140); ctx.restore();
+                }
+                if ((stars >> i & 1) == 1) { double k = i == last ? 1 + Math.sin(Math.min(1, pop) * Math.PI) * 0.6 : 1; starPath(-side * 0.98, -138 + Math.sin(t * 2 + i) * 3, 15 * k); ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#b8702a"; ctx.stroke(); ctx.lineWidth = 8; ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.fillStyle = "#ffc21a"; ctx.fill(); }
+                ctx.restore(); board(SITES[i].name, x, y + 34 * s, Math.max(13, (site ? 17 : 21) * s), site ? BOARDS[i] : new[] { "#e2584a", "#8a5ce0", "#2f8fe0" }[i % 3]);
             }
+        }
+        /// <summary>A coloured name board with a darker edge.</summary>
+        protected static void board(string name, double x, double y, double fs, string col)
+        {
+            ctx.font = $"800 {Math.round(fs)}px \"Baloo 2\""; double tw = ctx.measureText(name).width + fs * 1.4; rrect(ctx, x - tw / 2 - 2.5, y - fs * 0.7 - 2.5, tw + 5, fs * 1.4 + 7, fs * 0.8); ctx.fillStyle = Toon.deep(col, 0.35); ctx.fill(); rrect(ctx, x - tw / 2, y - fs * 0.7, tw, fs * 1.4, fs * 0.7); ctx.fillStyle = col; ctx.fill(); rrect(ctx, x - tw / 2 + fs * 0.5, y - fs * 0.58, tw - fs, fs * 0.2, fs * 0.1); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill();
+            ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(name, x, y + fs * 0.08);
         }
 
         // ---------- playing ----------

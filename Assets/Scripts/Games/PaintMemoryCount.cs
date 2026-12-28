@@ -211,9 +211,10 @@ namespace Bublinky
                 c.glow = Math.max(0, c.glow - dt * 0.8); c.shake = Math.max(0, c.shake - dt * 2.5); c.@in = Math.min(1, c.@in + dt * 2);
             }
         }
+        static void flatCard(double s, bool won) { ctx.fillStyle = won ? "#fff0b8" : "#fffdf7"; rrect(ctx, -s * 0.41, -s * 0.41, s * 0.82, s * 0.82, s * 0.09); ctx.fill(); }
         public override void draw()
         {
-            cachedLayer("scene", "memory", () => { tabletop("#e9c08b"); double m = Math.min(W, H) * 0.03; box(m, TOP - 14, W - m * 2, H - TOP + 14 - m, 30, "#5fd3a0", 3); ctx.setLineDash(new double[] { 12, 10 }); rrect(ctx, m + 10, TOP - 4, W - m * 2 - 20, H - TOP - 6 - m, 24); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.stroke(); ctx.setLineDash(new double[0]); });
+            cachedLayer("scene", "memory", () => { tabletop("#e9c08b"); double m = Math.min(W, H) * 0.03; if (Painted.nine("y_mat", 0.15, m, TOP - 14, W - m * 2, H - TOP + 14 - m, 46)) return; box(m, TOP - 14, W - m * 2, H - TOP + 14 - m, 30, "#5fd3a0", 3); ctx.setLineDash(new double[] { 12, 10 }); rrect(ctx, m + 10, TOP - 4, W - m * 2 - 20, H - TOP - 6 - m, 24); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.stroke(); ctx.setLineDash(new double[0]); });
             for (int i = 0; i < cards.Count; i++)
             {
                 var c = cards[i];
@@ -225,11 +226,11 @@ namespace Bublinky
                 ctx.fillStyle = "rgba(43,35,64,.15)"; rrect(ctx, -s / 2, -s / 2 + 5, s, s, r); ctx.fill();
                 if (faceUp)
                 {
-                    ctx.fillStyle = c.matched ? "#fff4c9" : "#fffdf7"; rrect(ctx, -s / 2, -s / 2, s, s, r); ctx.fill();
+                    if (!Painted.plate("#ffffff", -s / 2, -s / 2, s, s, s * 0.2)) { ctx.fillStyle = c.matched ? "#fff4c9" : "#fffdf7"; rrect(ctx, -s / 2, -s / 2, s, s, r); ctx.fill(); } else flatCard(s, c.matched); rrect(ctx, -s / 2, -s / 2, s, s, r);
                     if (c.matched) { ctx.lineWidth = 4; ctx.strokeStyle = "#ffc21a"; ctx.stroke(); }
                     flat(0, s * 0.36, s * 0.3, s * 0.05, "rgba(60,40,90,.1)"); critter(c.a.e, 0, -Math.abs(Math.sin(c.glow * 9)) * s * 0.06, s * 0.76, c.matched ? c.glow > 0 ? 1 : 0.35 : 0);
                 }
-                else
+                else if (!Painted.cardBack(s))
                 {
                     var bg = ctx.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2); bg.addColorStop(0, "#9a86ff"); bg.addColorStop(1, "#6d5be8"); ctx.fillStyle = bg; rrect(ctx, -s / 2, -s / 2, s, s, r); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#ffffff"; ctx.stroke();
                     rrect(ctx, -s * 0.42, -s * 0.42, s * 0.84, s * 0.84, r * 0.7); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.stroke();
@@ -321,7 +322,7 @@ namespace Bublinky
             cachedLayer("scene", "count|" + this.ah, () =>
             {
                 double ax = this.ax - 22, ay = this.ay - 22, aw = this.aw + 44, ah = this.ah + 44;
-                playroom(ay + ah + 26, "#dff0ff"); box(ax - 4, ay - 4, aw + 8, ah + 16, 22, "rgba(60,40,20,.18)"); box(ax, ay, aw, ah, 20, "#c98f58", 3); box(ax + 12, ay + 12, aw - 24, ah - 24, 12, "#1f8a6c", 2); vfill(ax + 16, ay + 16, aw - 32, ah - 32, "#2fb58c", "#1f9474");
+                playroom(ay + ah + 26, "#dff0ff", false); box(ax - 4, ay - 4, aw + 8, ah + 16, 22, "rgba(60,40,20,.18)"); box(ax, ay, aw, ah, 20, "#c98f58", 3); box(ax + 12, ay + 12, aw - 24, ah - 24, 12, "#1f8a6c", 2); vfill(ax + 16, ay + 16, aw - 32, ah - 32, "#2fb58c", "#1f9474");
                 for (int i = 0; i < 9; i++) flat(ax + 40 + (i * 0.37 % 1) * (aw - 80), ay + 40 + (i * 0.61 % 1) * (ah - 80), aw * 0.07, 9, "rgba(255,255,255,.045)", -0.2); box(ax + aw * 0.5 - 90, ay + ah - 5, 180, 12, 5, "#e6b680", 2); foreach (var (u, c) in new[] { (-50, "#ffffff"), (-14, "#ffd23f"), (24, "#ff9ac8") }) box(ax + aw * 0.5 + u, ay + ah - 12, 26, 8, 4, c, 1.5);
             });
             double s = objSize();

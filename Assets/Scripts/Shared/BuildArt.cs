@@ -35,43 +35,16 @@ namespace Bublinky
             ctx.beginPath(); ctx.moveTo(-40, 4); ctx.bezierCurveTo(-42, -46, 42, -46, 40, 4); ctx.closePath(); var g = ctx.createLinearGradient(0, -36, 0, 4); g.addColorStop(0, lt(c, 0.4)); g.addColorStop(1, c); ctx.fillStyle = g; ctx.fill();
             box(-9, -38, 18, 38, 8, lt(c, 0.25)); box(-50, -2, 100, 11, 5.5, dk(c, 0.12)); box(-50, -4, 100, 10, 5, c); flat(-24, -20, 5, 9, "rgba(255,255,255,.55)", 0.5); ctx.restore();
         }
-        public static void builder(string e, double x, double y, double s, string c = "#ffc21a") { string was = Toon.style; Toon.style = "work"; Toon.face(e, x, y, s); Toon.style = was; hat(x, y - s * 0.02, s * 0.9, c); }
+        public static void builder(string e, double x, double y, double s, string c = "#ffc21a") { string was = Toon.style; Toon.style = "work"; Toon.face(e, x, y, s); Toon.style = was; if (!Painted.can(e)) hat(x, y - s * 0.02, s * 0.9, c); }
         static void bolt(double x, double y, double r = 3.5) { flat(x, y + 1, r, r, "rgba(43,35,64,.25)"); flat(x, y, r, r, "rgba(255,255,255,.75)"); }
 
         // ---------- places ----------
-        static void city(double gy, double k)
-        {
-            var cs = new[] { "#b9e2fb", "#a9d8f7", "#c3e9fd" };
-            for (int i = 0; i < 13; i++) { double w = Math.max(W / 14, k * 0.12) * (1 + i * 37 % 5 * 0.09), h = k * (0.16 + i * 53 % 7 * 0.045), x = W * i / 12.0 - w / 2 - W * 0.01; box(x, gy - h, w, h + 30, 8, cs[i % 3]); for (int j = 0; j < 6; j++) box(x + w * (0.2 + j % 2 * 0.36), gy - h + k * (0.03 + j / 2 * 0.045), w * 0.22, k * 0.024, 3, "rgba(255,255,255,.5)"); }
-        }
         /// <summary>Sky with a faint town and a sandy or grassy ground from gy down.</summary>
-        public static void place(double gy, bool sand)
-        {
-            double k = Math.min(W, H); vfill(0, 0, W, H, "#5cc3ff", "#dff6ff"); glow(W * 0.8, H * 0.08, k * 0.5, k * 0.4, "255,255,255", 0.6); city(gy, k);
-            cloud(W * 0.24, H * 0.2, k * 0.06); cloud(W * 0.68, H * 0.15, k * 0.075); cloud(W * 0.92, H * 0.32, k * 0.05);
-            foreach (var (u, r) in new[] { (0.02, 0.07), (0.16, 0.05), (0.86, 0.055), (0.98, 0.075) }) bush(u * W, gy - k * r * 0.25, k * r);
-            if (sand) { hill(gy, k * 0.006, 1.2, 0.4, "#ffd98a", "#f0b45c"); for (int i = 0; i < 16; i++) flat((i * 173 + 40) % W, gy + (H - gy) * (0.25 + i * 29 % 60 / 80.0), k * 0.018, k * 0.005, "rgba(190,120,40,.3)"); }
-            else { hill(gy, k * 0.006, 1.2, 0.4, "#9be04f", "#4dbb3c"); for (int i = 0; i < 12; i++) flower((i * 167 + 50) % W, gy + (H - gy) * (0.35 + i * 29 % 50 / 80.0), k * 0.01, new[] { "#ffffff", "#ff7eb6", "#ffc21a" }[i % 3]); }
-        }
+        public static void place(double gy, bool sand) => CookArt.workplace(gy, sand);
         public static void cone(double x, double y, double s)
-        {
+        { if (Painted.prop("m_cone", x, y + s * 0.05, s * 0.95, 0, 0.5, 0.985)) return;
             glow(x, y, s * 0.6, s * 0.14, "120,70,10", 0.4); box(x - s * 0.42, y - s * 0.12, s * 0.84, s * 0.14, s * 0.06, "#e0601a"); shape(lin(x - s * 0.3, 0, x + s * 0.3, 0, "#ffa04a", "#ff7a1f", "#e0601a"), x - s * 0.29, y - s * 0.1, x - s * 0.07, y - s, x + s * 0.07, y - s, x + s * 0.29, y - s * 0.1);
             shape("#ffffff", x - s * 0.215, y - s * 0.36, x - s * 0.148, y - s * 0.66, x + s * 0.148, y - s * 0.66, x + s * 0.215, y - s * 0.36); flat(x, y - s, s * 0.07, s * 0.05, "#ffb570");
-        }
-        static void bricks(double x, double y, double s) { foreach (var (u, v) in new[] { (0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (0, 2) }) chunk(x + (u + v * 0.5) * s, y - (v + 1) * s * 0.5, s * 0.94, s * 0.47, s * 0.08, u % 2 == 0 ? "#f07a55" : "#e8663f", s * 0.06); }
-        static void barrier(double x, double y, double s)
-        {
-            foreach (var u in new[] { 0.15, 0.85 }) box(x + s * u - s * 0.04, y - s * 0.55, s * 0.08, s * 0.55, s * 0.03, "#c9d3e6"); box(x, y - s * 0.58, s, s * 0.24, s * 0.06, "#ffffff"); ctx.save(); rrect(ctx, x, y - s * 0.58, s, s * 0.24, s * 0.06); ctx.clip(); for (int i = 0; i < 5; i++) shape("#ff6b4a", x + s * (i * 0.25 - 0.1), y - s * 0.34, x + s * (i * 0.25 + 0.03), y - s * 0.34, x + s * (i * 0.25 + 0.13), y - s * 0.58, x + s * (i * 0.25), y - s * 0.58); ctx.restore();
-            foreach (var u in new[] { 0.15, 0.85 }) { flat(x + s * u, y - s * 0.66, s * 0.08, s * 0.08, "#ff9a1f"); flat(x + s * u - s * 0.02, y - s * 0.68, s * 0.03, s * 0.03, "#ffe9b0"); }
-        }
-        /// <summary>The site with the eight games: sand, tracks and building things between them.</summary>
-        public static void yard(bool wide)
-        {
-            double k = Math.min(W, H), gy = Math.max(70, H * 0.15); place(gy, true);
-            // two tyre tracks winding through the sand
-            foreach (var d in new[] { -1, 1 }) { ctx.beginPath(); for (double u = 0; u <= 1.001; u += 0.05) ctx.lineTo(W * (u * 1.1 - 0.05), gy + (H - gy) * (wide ? 0.5 : 0.52) + Math.sin(u * 5) * k * 0.03 + d * k * 0.022); ctx.lineWidth = k * 0.018; ctx.lineCap = "round"; ctx.strokeStyle = "rgba(190,120,40,.28)"; ctx.setLineDash(new[] { k * 0.02, k * 0.028 }); ctx.stroke(); } ctx.setLineDash(new double[0]);
-            foreach (var (u, v) in wide ? new[] { (0.26, 0.5), (0.74, 0.52) } : new[] { (0.5, 0.28), (0.5, 0.76) }) cone(W * u, gy + (H - gy) * v, k * 0.07);
-            bricks(wide ? W * 0.475 : W * 0.44, gy + (H - gy) * (wide ? 0.55 : 0.53), k * 0.045); barrier(W * 0.02, H - k * 0.01, k * 0.12); barrier(W * 0.98 - k * 0.12, H - k * 0.01, k * 0.12);
         }
 
         // ---------- windows, doors, walls ----------
@@ -128,12 +101,13 @@ namespace Bublinky
             box(x - s * 1.05, y - s * 0.52, x1 - x + s * 1.05, s * 0.15, s * 0.06, "#e8940c"); box(x - s * 1.05, y - s * 0.55, x1 - x + s * 1.05, s * 0.14, s * 0.06, "#ffc83a"); for (double xx = x + s * 0.7; xx < x1 - s * 0.2; xx += s * 0.3) box(xx, y - s * 0.51, s * 0.17, s * 0.06, s * 0.03, "#f5a714");
             foreach (var i in new[] { 0, 1 }) chunk(x - s * (0.98 - i * 0.24), y - s * 0.6, s * 0.21, s * 0.5, s * 0.06, "#b9c4dc", s * 0.04);
             // cabin
+            if (Painted.prop("m_cabin")) { double cw = s * 1.55, cx0 = x + s * 0.03 - cw * 0.37, cb = y - s * 0.13 + cw * Painted.ratio("m_cabin") * 0.45; machineBody("m_cabin", cx0, cb, cw, e, 0.37, 0.56, 0.37, 0.17, 0.275, 0.6, 0.275, 0.61, 0.8, 0.13, 0.8); return; }
             box(x - s * 0.5, y - s * 0.62, s, s * 1.12, s * 0.16, "#e8940c"); vbox(x - s * 0.5, y - s * 0.65, s, s * 1.1, s * 0.16, "#ffdf70", "#ffb81f"); box(x - s * 0.37, y - s * 0.5, s * 0.8, s * 0.74, s * 0.1, "#e59a14"); vbox(x - s * 0.35, y - s * 0.48, s * 0.76, s * 0.7, s * 0.09, "#a8e4ff", "#e4f8ff");
             ctx.save(); rrect(ctx, x - s * 0.35, y - s * 0.48, s * 0.76, s * 0.7, s * 0.09); ctx.clip(); builder(e, x + s * 0.03, y - s * 0.03 + Math.sin(t * 3) * s * 0.01, s * 0.56, "#ff8a1f"); poly("rgba(255,255,255,.3)", 0, x + s * 0.2, y - s * 0.5, x + s * 0.32, y - s * 0.5, x + s * 0.12, y + s * 0.24, x, y + s * 0.24); ctx.restore();
             box(x - s * 0.42, y + s * 0.3, s * 0.3, s * 0.05, s * 0.02, "#fff0c0");
         }
         public static void hook(double x, double y0, double y, double s)
-        {
+        { if (Painted.prop("m_hook")) { double hw = s * 0.46, hh = hw * Painted.ratio("m_hook"); foreach (var d in new[] { -0.2, 0.2 }) line("#4a4a52", s * 0.045, x + d * hw, y0, x + d * hw, y - hh * 0.8); box(x - s * 0.22, y0 - s * 0.06, s * 0.44, s * 0.16, s * 0.06, "#ff8a1f"); Painted.prop("m_hook", x, y + s * 0.1, hw, 0, 0.5, 1); return; }
             box(x - s * 0.22, y0 - s * 0.06, s * 0.44, s * 0.16, s * 0.06, "#ff8a1f"); line("#7f8ba8", s * 0.04, x, y0, x, y - s * 0.1); flat(x, y - s * 0.1, s * 0.09, s * 0.09, "#ff9a1f"); ctx.beginPath(); ctx.arc(x, y + s * 0.02, s * 0.08, -Math.PI / 2, Math.PI * 0.85); ctx.lineWidth = s * 0.055; ctx.lineCap = "round"; ctx.strokeStyle = "#8f9bb8"; ctx.stroke();
         }
 
@@ -166,7 +140,7 @@ namespace Bublinky
         public static readonly string[] PAINTS = { "#ff5a4e", "#3d8bff", "#3cc46e", "#a066ff" };
         /// <summary>The dog house, 300 x 290 around (0, 0): bare wood (paint = null) or painted.</summary>
         public static void kennel(string paint)
-        {
+        { { int pi = Array.IndexOf(PAINTS, paint); if (Painted.prop(pi < 0 ? "g_kennel" : "g_kennel_" + pi, 0, 145, 288, 0, 0.5, 0.99)) return; }
             string w = paint ?? "#e9b277", r = paint == null ? "#d09455" : paint == "#ff5a4e" ? "#ffc21a" : "#ff6b5c";
             box(-112, -40, 224, 180, 8, dk(w)); vbox(-112, -40, 224, 174, 8, lt(w, 0.2), w); poly(w, 0, -112, -34, 0, -122, 112, -34); for (int i = 1; i < 5; i++) box(-112, -40 + i * 35, 224, 4, 2, dk(w, 0.12));
             if (paint == null) foreach (var (x, y) in new[] { (-88, -18), (70, 20), (-80, 90), (82, 100) }) { flat(x, y, 9, 5, "#cf9458"); flat(x, y, 4, 2, "#b1773e"); }
@@ -179,7 +153,7 @@ namespace Bublinky
         /// <summary>A claw hammer; its face hits at (x, y), swing = 0 raised to 1 down. The handle points right, or left when flipped.</summary>
         public static void hammer(double x, double y, double s, double swing, bool flip = false)
         {
-            ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s); ctx.translate(100, -30); ctx.rotate((1 - swing) * 0.85); ctx.translate(0, 30);
+            ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s); ctx.translate(100, -30); ctx.rotate((1 - swing) * 0.85); ctx.translate(0, 30); if (Painted.prop("m_hammer", -99, 0, 152, -Math.PI / 2, 0.03, 0.2)) { ctx.restore(); return; }
             // wooden handle with a rubber grip
             box(-104, -46, 150, 20, 8, "#b9692f"); vbox(-104, -46, 150, 16, 8, "#f6c184", "#e09a52"); box(-8, -50, 62, 28, 13, "#c93a30"); vbox(-8, -50, 62, 24, 12, "#ff8375", "#ff5a4e"); for (int i = 0; i < 3; i++) box(6 + i * 14, -45, 5, 14, 2.5, "rgba(150,30,25,.35)");
             // the claw: two curved prongs for pulling nails out
@@ -191,7 +165,7 @@ namespace Bublinky
         }
         public static void saw(double x, double y, double s)
         {
-            ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath(); ctx.moveTo(-150, -26); ctx.lineTo(44, -52); ctx.lineTo(44, 6); for (int i = 0; i < 19; i++) { ctx.lineTo(39 - i * 10, 12 - i * 0.6); ctx.lineTo(34 - i * 10, 4 - i * 0.6); } ctx.closePath(); ctx.fillStyle = lin(0, -50, 0, 12, "#f2f6ff", "#a9b7d4"); ctx.fill();
+            ctx.save(); ctx.translate(x, y); ctx.scale(s, s); if (Painted.prop("m_saw", 66, -26, 124, -Math.PI / 2, 0.5, 0.78)) { ctx.restore(); return; } ctx.beginPath(); ctx.moveTo(-150, -26); ctx.lineTo(44, -52); ctx.lineTo(44, 6); for (int i = 0; i < 19; i++) { ctx.lineTo(39 - i * 10, 12 - i * 0.6); ctx.lineTo(34 - i * 10, 4 - i * 0.6); } ctx.closePath(); ctx.fillStyle = lin(0, -50, 0, 12, "#f2f6ff", "#a9b7d4"); ctx.fill();
             box(34, -66, 72, 84, 20, "#d13f34"); vbox(34, -68, 72, 80, 20, "#ff8a7a", "#ff5a4e"); box(54, -46, 32, 42, 13, "#fff3dc"); bolt(43, -56, 4); bolt(43, 4, 4); ctx.restore();
         }
 
@@ -199,23 +173,23 @@ namespace Bublinky
         public static void rocketKit(Kit k, int v)
         {
             string a = new[] { "#ffffff", "#ffe08a", "#d9ccff" }[v % 3], b = new[] { "#ff5a4e", "#3d8bff", "#ff6fa8" }[v % 3], c = new[] { "#3d8bff", "#ff8a1f", "#2fc9a5" }[v % 3];
-            k.add("fl", -92, -112, 92, 150, () => { ctx.beginPath(); ctx.moveTo(44, -72); ctx.quadraticCurveTo(-46, -20, -42, 72); ctx.quadraticCurveTo(0, 34, 44, 36); ctx.closePath(); ctx.fillStyle = lin(-44, 0, 44, 0, lt(b, 0.25), b); ctx.fill(); flat(-22, 22, 6, 22, "rgba(255,255,255,.45)", 0.35); });
-            k.add("fr", 92, -112, 92, 150, () => { ctx.beginPath(); ctx.moveTo(-44, -72); ctx.quadraticCurveTo(46, -20, 42, 72); ctx.quadraticCurveTo(0, 34, -44, 36); ctx.closePath(); ctx.fillStyle = lin(-44, 0, 44, 0, b, dk(b)); ctx.fill(); });
-            k.add("eng", 0, -52, 104, 52, () => { shape(lin(-50, 0, 50, 0, "#a3b0cc", "#dfe6f4", "#6b7898"), -30, -24, 30, -24, 50, 24, -50, 24); box(-40, -26, 80, 13, 6, "#8f9bb8"); box(-50, 14, 100, 11, 5, "#5b6785"); });
-            k.add("low", 0, -140, 132, 124, () => { ctx.beginPath(); ctx.moveTo(-66, -62); ctx.lineTo(66, -62); ctx.quadraticCurveTo(64, 20, 42, 62); ctx.lineTo(-42, 62); ctx.quadraticCurveTo(-64, 20, -66, -62); ctx.closePath(); ctx.fillStyle = lin(-66, 0, 66, 0, lt(a, 0.5), a, dk(a, 0.16)); ctx.fill(); box(-65, -30, 130, 16, 3, c); starPath(0, 22, 22); ctx.fillStyle = "#ffc21a"; ctx.fill(); });
-            k.add("mid", 0, -262, 132, 118, () => { hfill(-66, -59, 132, 118, 6, lt(a, 0.5), a, dk(a, 0.16)); foreach (var d in new[] { -1, 1 }) for (int i = 0; i < 3; i++) bolt(d * 57, -36 + i * 36, 4); });
-            k.add("nose", 0, -374, 136, 104, () => { ctx.beginPath(); ctx.moveTo(-66, 44); ctx.quadraticCurveTo(-54, -26, 0, -50); ctx.quadraticCurveTo(54, -26, 66, 44); ctx.closePath(); ctx.fillStyle = lin(-66, 0, 66, 0, lt(b, 0.3), b, dk(b, 0.15)); ctx.fill(); flat(-28, 4, 7, 22, "rgba(255,255,255,.5)", 0.45); box(-68, 38, 136, 14, 6, c); });
-            k.add("win", 0, -262, 90, 90, () => { flat(0, 2, 44, 43, dk(c)); flat(0, 0, 43, 42, c); flat(0, 0, 32, 31, "#2b4a8a"); flat(0, 1, 31, 30, "#8fdcff"); flat(-11, -12, 10, 6, "#ffffff", -0.6); });
+            k.add("fl", -92, -112, 92, 150, () => { if (rocketPart("fl", v)) return; ctx.beginPath(); ctx.moveTo(44, -72); ctx.quadraticCurveTo(-46, -20, -42, 72); ctx.quadraticCurveTo(0, 34, 44, 36); ctx.closePath(); ctx.fillStyle = lin(-44, 0, 44, 0, lt(b, 0.25), b); ctx.fill(); flat(-22, 22, 6, 22, "rgba(255,255,255,.45)", 0.35); });
+            k.add("fr", 92, -112, 92, 150, () => { if (rocketPart("fr", v)) return; ctx.beginPath(); ctx.moveTo(-44, -72); ctx.quadraticCurveTo(46, -20, 42, 72); ctx.quadraticCurveTo(0, 34, -44, 36); ctx.closePath(); ctx.fillStyle = lin(-44, 0, 44, 0, b, dk(b)); ctx.fill(); });
+            k.add("eng", 0, -52, 104, 52, () => { if (rocketPart("eng", v)) return; shape(lin(-50, 0, 50, 0, "#a3b0cc", "#dfe6f4", "#6b7898"), -30, -24, 30, -24, 50, 24, -50, 24); box(-40, -26, 80, 13, 6, "#8f9bb8"); box(-50, 14, 100, 11, 5, "#5b6785"); });
+            k.add("low", 0, -140, 132, 124, () => { if (rocketPart("low", v)) return; ctx.beginPath(); ctx.moveTo(-66, -62); ctx.lineTo(66, -62); ctx.quadraticCurveTo(64, 20, 42, 62); ctx.lineTo(-42, 62); ctx.quadraticCurveTo(-64, 20, -66, -62); ctx.closePath(); ctx.fillStyle = lin(-66, 0, 66, 0, lt(a, 0.5), a, dk(a, 0.16)); ctx.fill(); box(-65, -30, 130, 16, 3, c); starPath(0, 22, 22); ctx.fillStyle = "#ffc21a"; ctx.fill(); });
+            k.add("mid", 0, -262, 132, 118, () => { if (rocketPart("mid", v)) return; hfill(-66, -59, 132, 118, 6, lt(a, 0.5), a, dk(a, 0.16)); foreach (var d in new[] { -1, 1 }) for (int i = 0; i < 3; i++) bolt(d * 57, -36 + i * 36, 4); });
+            k.add("nose", 0, -374, 136, 104, () => { if (rocketPart("nose", v)) return; ctx.beginPath(); ctx.moveTo(-66, 44); ctx.quadraticCurveTo(-54, -26, 0, -50); ctx.quadraticCurveTo(54, -26, 66, 44); ctx.closePath(); ctx.fillStyle = lin(-66, 0, 66, 0, lt(b, 0.3), b, dk(b, 0.15)); ctx.fill(); flat(-28, 4, 7, 22, "rgba(255,255,255,.5)", 0.45); box(-68, 38, 136, 14, 6, c); });
+            k.add("win", 0, -262, 90, 90, () => { if (rocketPart("win", v)) return; flat(0, 2, 44, 43, dk(c)); flat(0, 0, 43, 42, c); flat(0, 0, 32, 31, "#2b4a8a"); flat(0, 1, 31, 30, "#8fdcff"); flat(-11, -12, 10, 6, "#ffffff", -0.6); });
         }
         public static void flame(double x, double y, double s, double k)
-        {
+        { if (Painted.prop("r_flame")) { double ff = 1 + Math.sin(t * 40) * 0.1; glow(x, y + s * 0.6, s * 1.1, s * 1.3, "255,190,60", 0.7 * k); Painted.prop("r_flame", x, y - s * 0.1, s * 0.95 * (2 - ff), 0, 0.5, 0.05, false, Math.max(0.05, k) * ff); return; }
             double f = 1 + Math.sin(t * 40) * 0.12; glow(x, y + s * 0.6, s * 1.1, s * 1.3, "255,190,60", 0.7 * k); foreach (var (w, h, c) in new[] { (0.44, 1.5, "#ff7a1f"), (0.3, 1.1, "#ffc21a"), (0.17, 0.7, "#fff6c0") }) { ctx.beginPath(); ctx.moveTo(x - s * w, y); ctx.quadraticCurveTo(x - s * w * 1.2, y + s * h * 0.5 * k, x, y + s * h * k * f); ctx.quadraticCurveTo(x + s * w * 1.2, y + s * h * 0.5 * k, x + s * w, y); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); }
         }
 
         // ---------- toy bricks ----------
         public static void brick(IList<(int c, int r)> cells, int cols, int rows, double z, string c)
         {
-            double x0 = -cols * z / 2, y0 = -rows * z / 2; bool Has(int a, int b) => cells.Contains((a, b));
+            if (Painted.brick(cells, cols, rows, z, c)) return; double x0 = -cols * z / 2, y0 = -rows * z / 2; bool Has(int a, int b) => cells.Contains((a, b));
             foreach (var pass in new[] { 0, 1 }) foreach (var (a, b) in cells)
                 {
                     double x = x0 + a * z, y = y0 + b * z, m = 1.5, l = Has(a - 1, b) ? 0 : m, r = Has(a + 1, b) ? 0 : m, u = Has(a, b - 1) ? 0 : m, d = Has(a, b + 1) ? 0 : m;
@@ -236,11 +210,11 @@ namespace Bublinky
         /// <summary>A little car seen from above, looking right, l long.</summary>
         public static void topCar(double x, double y, double l, double rot, string c, string e)
         {
-            ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(l / 100, l / 100); foreach (var a in new[] { -30, 30 }) foreach (var b in new[] { -29, 29 }) box(a - 11, b - 7, 22, 14, 5, "#3a3350"); box(-50, -26, 100, 56, 22, "rgba(43,35,64,.25)"); box(-50, -29, 100, 58, 22, dk(c)); box(-49, -29, 98, 54, 21, c); flat(45, -16, 4, 7, "#fff3b0"); flat(45, 16, 4, 7, "#fff3b0"); box(-34, -22, 58, 42, 15, "#bfeeff"); box(8, -20, 13, 38, 6, "#e8faff"); ctx.rotate(-rot); Toon.face(e, -4 * Math.cos(rot), -4 * Math.sin(rot) - 6, 56); ctx.restore();
+            ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(l / 100, l / 100); if (Painted.prop("r_car", 0, 0, 116)) { ctx.translate(-22, 0); ctx.rotate(-rot); Toon.face(e, 0, 0, 42); ctx.restore(); return; } foreach (var a in new[] { -30, 30 }) foreach (var b in new[] { -29, 29 }) box(a - 11, b - 7, 22, 14, 5, "#3a3350"); box(-50, -26, 100, 56, 22, "rgba(43,35,64,.25)"); box(-50, -29, 100, 58, 22, dk(c)); box(-49, -29, 98, 54, 21, c); flat(45, -16, 4, 7, "#fff3b0"); flat(45, 16, 4, 7, "#fff3b0"); box(-34, -22, 58, 42, 15, "#bfeeff"); box(8, -20, 13, 38, 6, "#e8faff"); ctx.rotate(-rot); Toon.face(e, -4 * Math.cos(rot), -4 * Math.sin(rot) - 6, 56); ctx.restore();
         }
         /// <summary>A small house, z wide, standing at (x, y).</summary>
         public static void cottage(double x, double y, double z, string w, string r, string d)
-        {
+        { if (Painted.prop("t_h0", x, y + z * 0.03, z * 0.98, 0, 0.5, 0.985)) return;
             ctx.save(); ctx.translate(x, y); ctx.scale(z / 200, z / 200); glow(0, 0, 120, 16, "40,60,20", 0.4); ctx.save(); ctx.translate(0, -52); wall(156, 104, w, false); ctx.restore(); ctx.save(); ctx.translate(-34, -40); door(50, 80, d); ctx.restore(); ctx.save(); ctx.translate(36, -54); window("square", 21, d); ctx.restore(); ctx.save(); ctx.translate(0, -134); roof(200, 78, 84, r); ctx.restore(); ctx.restore();
         }
 
@@ -266,7 +240,7 @@ namespace Bublinky
 
         // ---------- treasures from the sand ----------
         public static void treasure(int i, double x, double y, double s)
-        {
+        { if (i % 6 == 1 && Painted.fit("r_gem", x, y, s * 1.05) || i % 6 == 4 && Painted.fit("r_coin", x, y, s * 1.05) || i % 6 == 2 && Painted.fit("p_star", x, y, s * 1.1)) return;
             ctx.save(); ctx.translate(x, y); ctx.scale(s / 50, s / 50);
             switch (i % 6)
             {
@@ -283,7 +257,7 @@ namespace Bublinky
         // ---------- the eight pictures in the yard (220 x 190 around (0, 0)) ----------
         public static void icon(string id)
         {
-            flat(0, 84, 104, 13, "rgba(170,100,20,.28)"); flat(0, 78, 98, 13, "#e6a95a"); flat(0, 75, 96, 12, "#ffe3a8");
+            flat(0, 82, 92, 10, "rgba(110,70,120,.26)");
             switch (id)
             {
                 case "crane": ctx.save(); ctx.translate(38, 34); wall(108, 80, "#bfe9ff"); ctx.translate(-26, -8); window("heart", 17, "#ff6fa8"); ctx.translate(52, 0); window("star", 16, "#ffc21a"); ctx.restore(); crane(-62, -36, 62, 92, 76, "🐻"); hook(40, -64, -34, 60); ctx.save(); ctx.translate(40, -14); ctx.rotate(0.12); window("square", 17, "#3cc46e"); ctx.restore(); break;

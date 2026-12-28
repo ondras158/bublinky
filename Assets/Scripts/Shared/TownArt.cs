@@ -49,7 +49,7 @@ namespace Bublinky
                     break;
             }
         }
-        public static void treeAt(int c, double x, double y, double s) => stand("towntree" + c, 170, 215, x, y, s, () => townTree(c));
+        public static void treeAt(int c, double x, double y, double s) { if (!Painted.standing(T(c == 3 ? "fir" : c == 4 ? "apple" : "tree"), x, y + 2 * s, (c == 3 ? 200 : 186) * s)) stand("towntree" + c, 170, 215, x, y, s, () => townTree(c)); }
         static void crownPink()
         {
             var q = new[] { (-46.0, -88.0, 27.0), (46.0, -86.0, 27.0), (0.0, -80.0, 29.0), (-37.0, -120.0, 31.0), (38.0, -118.0, 31.0), (0.0, -112.0, 36.0), (0.0, -148.0, 33.0) }; foreach (var (x, y, r) in q) flat(x, y + 5, r, r, "#d8609a"); var g = lin(0, -182, 0, -52, "#ffe0ec", "#ffaacb", "#ee82b0"); foreach (var (x, y, r) in q) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = g; ctx.fill(); glow(x - r * 0.18, y - r * 0.26, r * 0.7, r * 0.6, "255,255,255", 0.5); }
@@ -140,17 +140,17 @@ namespace Bublinky
         /// <summary>Everything behind the road. far = where the gardens end, k = pixels per unit, cam = how far the bus went (pixels); no houses closer than gap to clear.</summary>
         public static void town(double far, double k, double cam, double clear = double.NaN, double gap = 0, int seed = 0)
         {
-            for (double w = 480 * k * 1.15, x = -wrapTo(cam * 0.08, w) + w / 2 - w; x < W + w; x += w) stand("townline", 486, 200, x, far - 78 * k, 1.15 * k, skyline);
+            if (!painted) for (double w = 480 * k * 1.15, x = -wrapTo(cam * 0.08, w) + w / 2 - w; x < W + w; x += w) stand("townline", 486, 200, x, far - 78 * k, 1.15 * k, skyline);
             for (int p = 0; p < 2; p++)
             {
-                double amp = (22 - p * 6) * k, y0 = far - (74 - p * 36) * k, s = 0.14 + p * 0.14; if (p == 1) for (double w = 450 * k, x = -wrapTo(cam * 0.2, w) + w / 2 - w; x < W + w; x += w) stand("townwood", 480, 90, x, y0 + 4 * k, k, farWood);
+                double amp = (22 - p * 6) * k, y0 = far - (74 - p * 36) * k, s = 0.14 + p * 0.14; if (p == 1 && painted) paintedWood(k, cam, s, u => { double v = (u + cam * s) / (150 * k); return y0 - Math.sin(v * 0.75) * amp - Math.sin(v * 0.47 + 2) * amp * 0.7; }); else if (p == 1) for (double w = 450 * k, x = -wrapTo(cam * 0.2, w) + w / 2 - w; x < W + w; x += w) stand("townwood", 480, 90, x, y0 + 4 * k, k, farWood);
                 ctx.beginPath(); ctx.moveTo(0, H); for (double x = 0; x <= W + 24; x += 24) { double u = (x + cam * s) / (150 * k); ctx.lineTo(x, y0 - Math.sin(u * (1 - p * 0.25)) * amp - Math.sin(u * 0.47 + 1 + p) * amp * 0.7); } ctx.lineTo(W + 24, H); ctx.closePath(); ctx.fillStyle = p == 0 ? lin(0, y0 - amp * 2, 0, far, S3("#d2f3bd", "#f6e3a8", "#ffffff"), S3("#a5e2a4", "#e3bf7c", "#dcecf8")) : lin(0, y0 - amp * 2, 0, far, S3("#b8ec84", "#e6d06a", "#ffffff"), S3("#7fd05a", "#c9a648", "#d3e7f5")); ctx.fill();
             }
             vfill(0, far - 8 * k, W, 32 * k, S3("#93dd5e", "#cdbb52", "#ffffff"), S3("#5cbb45", "#a89a3c", "#dbeaf6"));
-            for (double w = 480 * k, x = -wrapTo(cam * 0.72, w) + w / 2; x < W + w; x += w) stand("townfence", 484, 70, x, far - 2 * k, k, fence);
+            if (!painted) for (double w = 480 * k, x = -wrapTo(cam * 0.72, w) + w / 2; x < W + w; x += w) stand("townfence", 484, 70, x, far - 2 * k, k, fence);
             eachHouse(k, cam, clear, gap, (i, x) =>
             {
-                int n = (int)wrapTo(i * 5 + 2 + seed, 7);
+                if (painted && paintedHouse(i, x, far, k, seed)) return; int n = (int)wrapTo(i * 5 + 2 + seed, 7);
                 if (n == 6) { tree(0, -76, 1.12); tree(1, 4, 1.2); tree(3, 76, 1.05); }
                 else
                 {

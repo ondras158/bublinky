@@ -33,7 +33,7 @@ namespace Bublinky
         {
             var r = road(); double s = size(), side = r.y - s * 0.32;
             var HC = new[] { "#ffb4a2", "#ffd6a5", "#cdeac0", "#bde0fe", "#e9d5ff" }; var RC = new[] { "#d94a3f", "#8a5a35", "#3d8bff", "#3cb46e", "#a066ff" };
-            double x = -20; int i = 0;
+            double x = -20; int i = 0; if (Painted.prop("t_h0")) { for (x = s * 0.5; x < W + s; x += s * 1.6, i++) { Painted.standing(new[] { "t_tree", "t_apple", "t_fir" }[i % 3], x + s * 0.8, side + 2, s * 1.1); Painted.standing("t_h" + i % 4, x, side + 6, s * (1.3 + i % 2 * 0.14)); Painted.standing("t_bush", x + s * 0.72, side + 8, s * 0.3); } x = W + 100; }
             while (x < W + 40)
             {
                 if (i % 3 == 2)

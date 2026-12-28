@@ -62,7 +62,7 @@ namespace Bublinky
         }
         public override void draw()
         {
-            drawSky(); drawRainbow(); for (int i = 0; i < 10; i++) { double p = (t * 0.05 + i * 0.1) % 1, r = 8 + i % 4 * 5, x = W * ((i * 0.37 + 0.05) % 1) + Math.sin(t + i) * 14, y = H * (1.05 - p * 1.1); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.stroke(); flat(x - r * 0.35, y - r * 0.4, r * 0.22, r * 0.12, "rgba(255,255,255,.9)", -0.7); }
+            drawSky(); if (!Painted.prop("meadow")) drawRainbow(); for (int i = 0; i < 10; i++) { double p = (t * 0.05 + i * 0.1) % 1, r = 8 + i % 4 * 5, x = W * ((i * 0.37 + 0.05) % 1) + Math.sin(t + i) * 14, y = H * (1.05 - p * 1.1); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.stroke(); flat(x - r * 0.35, y - r * 0.4, r * 0.22, r * 0.12, "rgba(255,255,255,.9)", -0.7); }
             foreach (var f in fr)
             {
                 double g = f.grow < 1 ? easeBack(f.grow) : 1, wob = Math.sin(t * 3 + f.phase) * 0.04;

@@ -201,6 +201,7 @@ namespace Bublinky
         {
             ctx.lineJoin = "round"; ctx.lineWidth = r * 0.22;
             ctx.save(); ctx.translate(0, r * 0.08);
+            if (!Ctx.lineArt) { double w0 = ctx.lineWidth; ctx.save(); ctx.translate(0, -r * 0.03); ctx.lineWidth = w0 + r * 0.12; shapePath(shape, r); ctx.strokeStyle = Scenes.ink(color, 0.5); ctx.stroke(); ctx.restore(); ctx.lineWidth = w0; }
             shapePath(shape, r); ctx.fillStyle = ctx.strokeStyle = dark; ctx.stroke(); ctx.fill();
             ctx.restore();
             shapePath(shape, r); ctx.fillStyle = ctx.strokeStyle = color; ctx.stroke(); ctx.fill();
@@ -221,7 +222,7 @@ namespace Bublinky
         /// <summary>Emoji drawn as a die-cut sticker (white outline and soft shadow).</summary>
         public static void emoji(string ch, double x, double y, double size)
         {
-            if (size < 4) return;
+            if (size < 4 || Painted.sticker(ch, x, y, size)) return;
             var img = Emoji.Sticker(Emoji.Key(ch));
             if (img == null)
             {
@@ -318,12 +319,9 @@ namespace Bublinky
         {
             cachedLayer("sky", "meadow", () =>
             {
-                double k = Math.min(W, H); Scenes.vfill(0, 0, W, H, "#35b3ff", "#c9f0ff");
-                Scenes.ball(W * 0.86, H * 0.78, k * 0.36, k * 0.36, "#d2f58a", "#8fdc55", "#4fb95a"); Scenes.ball(W * 0.14, H * 0.8, k * 0.3, k * 0.26, "#e4fa9a", "#aee65c", "#66c455");
-                Scenes.hill(H * 0.76, H * 0.03, 1.1, 0.8, "#a6e653"); foreach (var (u, z) in new[] { (0.1, 0.12), (0.2, 0.09), (0.74, 0.1), (0.9, 0.14) }) Scenes.tree(u * W, H * 0.775, z * k, u > 0.5 ? "#35b95c" : "#3fc44f");
-                Scenes.hill(H * 0.83, H * 0.03, 1.4, 2.6, "#84dc3f", "#46b52f"); Scenes.bush(W * 0.03, H * 0.87, k * 0.075); Scenes.bush(W * 0.97, H * 0.89, k * 0.085); Scenes.bush(W * 0.6, H * 0.84, k * 0.05);
-                for (int i = 0; i < 12; i++) { double x = (i * 131 + 60) % W, y = H * 0.89 + (i * 47 % 9) * H * 0.011; Scenes.flower(x, y, k * 0.011, new[] { "#ffffff", "#ff7eb6", "#ffc21a", "#a066ff" }[i % 4]); }
+                if (!Painted.place("meadow", 0.36, H * (W > H ? 0.46 : 0.4))) CookArt.meadow();
             });
+            if (Painted.prop("meadow")) { Painted.clouds(H * 0.05, Math.min(W, H) * 0.2); return; }
             if (!noSun)
             {
                 double sr = Math.min(W, H) * 0.065; Scenes.sunFace(W * (W > H ? 0.34 : 0.5), H * 0.16 + sr * 0.6, sr);

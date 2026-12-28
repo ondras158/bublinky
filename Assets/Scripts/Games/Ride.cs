@@ -139,7 +139,7 @@ namespace Bublinky
         readonly Dictionary<string, (Img img, double w, double h)> sprites = new Dictionary<string, (Img, double, double)>(); double spriteL;
         void clearSprites() { foreach (var s in sprites.Values) (s.img as Layer)?.Release(); sprites.Clear(); }
         void sprite(string n, double x, double y, double k = 1)
-        {
+        { if (Painted.roadside(n, x, y, L * k / 100)) return;
             if (Math.abs(spriteL - L * DPR) > 0.5) { clearSprites(); spriteL = L * DPR; }
             if (!sprites.TryGetValue(n, out var s))
             {
@@ -182,7 +182,7 @@ namespace Bublinky
         // ---------- the land behind the road ----------
         void backdrop(double shift, bool still = false)
         {
-            var l = LANDS[land]; double k = Math.min(W, H);
+            var l = LANDS[land]; double k = Math.min(W, H); if (Painted.panorama(land, shift * 0.3, groundY - L * 0.42, still ? 0 : camH * L * 0.25, L * 0.45)) return;
             cachedLayer("scene", "ride" + land, () => { vfill(0, 0, W, H, l.sky0, l.sky1); if (land != 1 && land != 4) flat(W * 0.84, H * 0.17, k * 0.085, k * 0.085, "rgba(255,240,150,.45)"); flat(W * 0.84, H * 0.17, k * 0.065, k * 0.065, land == 1 ? "#ffffff" : "#ffdd4d"); });
             for (int i = 0; i < 4; i++) { double x = ((i * 0.33 * W - shift * 0.08 - t * 3) % (W * 1.4) + W * 1.4) % (W * 1.4) - W * 0.2; cloud(x, H * (0.14 + (i * 7 % 4) * 0.055), k * (0.042 + (i % 3) * 0.012), land == 1 ? "#fff0f8" : "#ffffff"); }
             void wave(double y0, double amp, double per, double sh, string c) { double low = Math.min(H, groundY + L * 1.1); ctx.beginPath(); ctx.moveTo(0, low); for (double x = 0; x <= W + 24; x += 24) ctx.lineTo(x, y0 + Math.sin((x + sh) / per) * amp + Math.sin((x + sh) / per * 0.43 + 1) * amp * 0.7); ctx.lineTo(W + 24, low); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); }
@@ -218,7 +218,7 @@ namespace Bublinky
                 var (x, y0, r) = landPos(i); double y = y0 + Math.sin(t * 1.4 + i) * r * 0.05; var l = LANDS[i]; int j = i;
                 cloud(x, y + r * 0.95, r * 0.66); flat(x, y + r * 0.06, r * 1.08, r * 1.08, "rgba(20,70,130,.25)"); flat(x, y, r * 1.08, r * 1.08, "#ffffff"); double L0 = L;
                 ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip(); var g = ctx.createLinearGradient(0, y - r, 0, y + r); g.addColorStop(0, l.sky0); g.addColorStop(0.7, l.sky1); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-                flat(x - r * 0.4, y + r * 0.95, r * 0.95, r * 0.75, l.far); flat(x + r * 0.35, y + r * 1.2, r * 1.2, r * 0.85, l.grass); ctx.restore();
+                if (!Painted.landBall(i, x, y, r)) { flat(x - r * 0.4, y + r * 0.95, r * 0.95, r * 0.75, l.far); flat(x + r * 0.35, y + r * 1.2, r * 1.2, r * 0.85, l.grass); } ctx.restore();
                 sprite(l.back[0], x - r * 0.52, y + r * 0.62, r / L0 * 0.75); thing(l.finds[0], x + r * 0.28, y + r * 0.22, r * 1.15);
                 double fs = Math.max(16, r * 0.27); ctx.font = $"800 {fs}px \"Baloo 2\""; double tw = ctx.measureText(l.name).width + fs * 1.3; box(x - tw / 2, y + r * 0.86, tw, fs * 1.65, fs * 0.8, Toon.deep(new[] { "#5fbd2f", "#ff6fa8", "#4f9ff2", "#19b5cf", "#f08a2a" }[i], 0.05)); ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(l.name, x, y + r * 0.86 + fs * 0.86);
                 if (visited[i]) sprite("star", x + r * 0.78, y - r * 0.42, r / L0 * 0.85);
@@ -233,11 +233,7 @@ namespace Bublinky
         {
             double g = garL; cachedLayer("scene", "rideGarage", () =>
             {
-                vfill(0, 0, W, H, "#8f7bea", "#b7a5fb"); double fl = garY + g * 0.12; for (double x = 0; x < W; x += g * 0.34) for (int r = 0; r < 9; r++) if ((r + (int)(x / g * 3)) % 3 == 0) box(x, r * g * 0.16 + 14, g * 0.22, g * 0.08, 6, "rgba(255,255,255,.09)");
-                box(W / 2 - g * 0.78, garY - g * 1.02, g * 1.56, g * 1.2, 18, "#6d5bc4"); for (int i = 0; i < 9; i++) box(W / 2 - g * 0.7, garY - g * 0.94 + i * g * 0.115, g * 1.4, g * 0.075, 5, "#7f6cd6");
-                vfill(0, fl, W, H - fl, "#ffc56b", "#f0a040"); ctx.fillStyle = "#ffd994"; ctx.fillRect(0, fl, W, 8);
-                foreach (var (sd, n) in new[] { (-1, 0), (-1, 1) }) { double tx = W / 2 + sd * g * 1.22 + n * g * 0.17, ty = fl + g * 0.02 - n * g * 0.06; flat(tx, ty, g * 0.15, g * 0.15, "#4d4468"); flat(tx, ty, g * 0.08, g * 0.08, "#c9c2dc"); }
-                box(W / 2 + g * 1.02, fl - g * 0.24, g * 0.32, g * 0.28, 8, "#ff5a5a"); box(W / 2 + g * 1.1, fl - g * 0.31, g * 0.16, g * 0.09, 8, "#d63c46"); box(W / 2 + g * 1.13, fl - g * 0.13, g * 0.1, g * 0.05, 3, "#ffd95a");
+                if (!Painted.place("garage", 0.545, garY - g * 0.14)) CookArt.workshop(g, garY, garY + g * 0.12);
                 poly("rgba(255,255,220,.22)", 0, W / 2 - g * 0.14, garY - g * 0.86, W / 2 + g * 0.14, garY - g * 0.86, W / 2 + g * 0.62, garY, W / 2 - g * 0.62, garY); poly("#5a4aa8", 0, W / 2 - g * 0.09, garY - g * 1.0, W / 2 + g * 0.09, garY - g * 1.0, W / 2 + g * 0.2, garY - g * 0.86, W / 2 - g * 0.2, garY - g * 0.86); flat(W / 2, garY - g * 0.86, g * 0.1, g * 0.03, "#fff6b8");
                 box(W / 2 - g * 0.68, garY + g * 0.03, g * 1.36, g * 0.3, g * 0.1, "#7a6fa3"); flat(W / 2, garY + g * 0.03, g * 0.68, g * 0.12, "#ffb347"); flat(W / 2, garY + g * 0.02, g * 0.63, g * 0.1, "#dfe6f5");
             });
@@ -265,7 +261,7 @@ namespace Bublinky
             strip(-0.02, 0.05, l.rim); strip(0.02, ROAD + 0.01, l.road);
             foreach (var x in Enumerable.Range((int)Math.floor(x0), (int)(x1 - x0) + 2)) { flat(sx(x + 0.2), top(x + 0.2) + u * 0.12, u * 0.035, u * 0.014, l.rim); flat(sx(x + 0.65), top(x + 0.65) + u * 0.29, u * 0.045, u * 0.016, l.rim); }
             strip(ROAD - 0.02, ROAD + 0.05, l.rim); strip(ROAD + 0.02, ROAD + 0.1, l.grass2); strip(ROAD + 0.07, 10, l.grass);
-            if (seen(end, 1)) { double fx = sx(end), fy = top(end); box(fx - u * 0.05, fy - u * 1.55, u * 0.09, u * 1.6, 5, "#ff5a5a"); for (int r = 0; r < 4; r++) for (int c = 0; c < 8; c++) box(fx + u * (0.03 + c * 0.13), fy - u * (1.52 - r * 0.1) + Math.sin(t * 4 + c * 0.6) * u * 0.02, u * 0.131, u * 0.101, 0.5, (r + c) % 2 == 0 ? "#3a3350" : "#ffffff"); }
+            if (seen(end, 2) && Painted.prop("l_flag", sx(end), top(end) + u * 0.04, u * 1.5, 0, 0.07, 1)) { } else if (seen(end, 1)) { double fx = sx(end), fy = top(end); box(fx - u * 0.05, fy - u * 1.55, u * 0.09, u * 1.6, 5, "#ff5a5a"); for (int r = 0; r < 4; r++) for (int c = 0; c < 8; c++) box(fx + u * (0.03 + c * 0.13), fy - u * (1.52 - r * 0.1) + Math.sin(t * 4 + c * 0.6) * u * 0.02, u * 0.131, u * 0.101, 0.5, (r + c) % 2 == 0 ? "#3a3350" : "#ffffff"); }
             foreach (var p in pals) if (seen(p.x, 0.6)) { double hop = p.joy > 0 ? Math.abs(Math.sin(t * 8 + p.x)) * u * 0.12 : 0; Toon.animal(p.e, sx(p.x), top(p.x) - u * 0.2 - hop, u * 0.52, Math.min(1, p.joy)); }
             foreach (var s in spots) if (seen(s.x, 0.6)) { if (s.spring) sprite("spring", sx(s.x), sy(0) + u * 0.05 + (s.joy > 0 ? Math.sin(s.joy * 18) * u * 0.05 : 0), 0.9); else { flat(sx(s.x), sy(0) + u * 0.02, u * 0.36, u * 0.075, "#5bbcf2"); flat(sx(s.x) - u * 0.05, sy(0), u * 0.24, u * 0.04, "#9fdcff"); } }
             foreach (var s in stars) if (!s.got && seen(s.x, 0.3)) sprite("star", sx(s.x), sy(s.y) + u * 0.1 + Math.sin(t * 4 + s.x) * u * 0.02, 0.48);

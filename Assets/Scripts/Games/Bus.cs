@@ -18,7 +18,7 @@ namespace Bublinky
         protected override Entry[] SITES => GAMES;
         protected override string PREF => "bublinky-busgames";
         protected override string ask => "Co podnikneme s autobusem?";
-        protected override void paintYard() => BuildArt.busYard(wide);
+        protected override void paintYard() => CookArt.busStreet(wide);
         protected override void paintIcon(string id) => BuildArt.busIcon(id);
         public override void leave() { hush(); base.leave(); }
         /// <summary>Stops the sung song and lets the background music play again.</summary>
@@ -245,12 +245,12 @@ namespace Bublinky
         public override double show => 6;
         public override void start() { Bus.quiet = true; bus = BusLook.load(); bus.driver = Bus.DRIVERS[(round + 1) % 4]; bus.seats = Bus.crew(5, bus.driver).ToArray(); for (int i = 0; i < 5; i++) bus.pop[i] = 1; foreach (int v in SUNG) clip("v" + v); say("Ťukej na autobus!", true); }
         public override void layout() { S = Math.min(W * 0.93 / 480, (H - TOP) * 0.66 / 262); bx = W * 0.5; gy = Math.min(H - 70 - SAFE_B, H * 0.5 + 160 * S + 20); }
-        (double x, double y) spot(int p) => p == 0 ? (BuildArt.BW0, -37) : p == 1 ? (BuildArt.DOOR, -120) : p == 2 ? (133, -176) : p == 3 ? (184, -100) : p == 4 ? (-188, -246) : (BuildArt.seatX(2), -176);
+        (double x, double y) spot(int p) => p == 0 ? (BuildArt.BW0, -37) : p == 1 ? (BuildArt.DOOR, -120) : p == 2 ? (150, -153) : p == 3 ? (190, -100) : p == 4 ? (-168, -240) : (BuildArt.seatX(2), -154);
         int hit(double x, double y)
         {
             if (y > 25 || y < -290 || Math.abs(x) > 262) return -1;
             if (y < -210) return 4; if (Math.hypot(x - BuildArt.BW0, y + 37) < 56 || Math.hypot(x - BuildArt.BW1, y + 37) < 54) return 0;
-            if (x > 200 && y < -66) return 4; if (x > 109 && y < -142) return 2; if (Math.abs(x - BuildArt.DOOR) < 31) return 1; if (x > 109) return 3; if (y < -140) return 5; return x > -10 && y < -92 ? 1 : 0;
+            if (x > 200 && y < -66) return 4; if (x > 122 && y < -122) return 2; if (Math.abs(x - BuildArt.DOOR) < 31) return 1; if (x > 119) return 3; if (y < -126) return 5; return x > -10 && y < -92 ? 1 : 0;
         }
         void whole() { all = true; T = 0; note = 0; verse = part = -1; begin("all"); say("A teď celá písnička!", true); }
         void finish()

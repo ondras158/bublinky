@@ -52,7 +52,7 @@ namespace Bublinky
         /// <summary>Evening: everything drawn so far gets dark, then windows and lamps shine.</summary>
         public static void nightfall(double far, double k, double cam, double clear, double gap, int seed, double gy, Func<double, bool> free)
         {
-            if (!dark) return; ctx.fillStyle = "rgba(34,30,104,.4)"; ctx.fillRect(0, 0, W, H); eachHouse(k, cam, clear, gap, (i, x) => { int n = (int)wrapTo(i * 5 + 2 + seed, 7); if (n < 6 && panes.ContainsKey(n)) stand("townlights" + n, 240, 300, x, far + 6 * k, 1.06 * k, () => houseLights(n)); });
+            if (!dark) return; ctx.fillStyle = "rgba(34,30,104,.4)"; ctx.fillRect(0, 0, W, H); eachHouse(k, cam, clear, gap, (i, x) => { if (painted) { paintedLights(i, x, far, k, seed); return; } int n = (int)wrapTo(i * 5 + 2 + seed, 7); if (n < 6 && panes.ContainsKey(n)) stand("townlights" + n, 240, 300, x, far + 6 * k, 1.06 * k, () => houseLights(n)); });
         }
         public static void lampGlow(double gy, double k, double off, Func<double, bool> free)
         {
@@ -65,7 +65,7 @@ namespace Bublinky
 
         // ---------- places to go to; foot at y = 0 ----------
         public static void goal(string kind, double x, double y, double s, double joy)
-        {
+        { if (paintedGoal(kind, x, y, s, joy)) return;
             if (kind == "school") { schoolAt(x, y, s); return; }
             if (kind == "zoo") { stand("tripzoo", 540, 400, x, y, s, zoo); return; }
             if (kind == "beach") { stand("tripbeach", 640, 300, x, y, s, beach); return; }

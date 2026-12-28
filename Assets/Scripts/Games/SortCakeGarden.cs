@@ -84,7 +84,7 @@ namespace Bublinky
         /// <summary>Glossy toys, to go with the food pictures.</summary>
         static bool toy(string e, double x, double y, double s)
         {
-            if (e != "⚽" && e != "🪁" && e != "🎈" && e != "blocks" && e != "rings" && e != "bucket") return false;
+            if (Painted.thing(e, x, y, s)) return true; if (e != "⚽" && e != "🪁" && e != "🎈" && e != "blocks" && e != "rings" && e != "bucket") return false;
             ctx.save(); ctx.translate(x, y); ctx.scale(s / 100, s / 100);
             switch (e)
             {
@@ -149,9 +149,8 @@ namespace Bublinky
         // a calm room: nothing behind the things but a light board
         void room(double fl)
         {
-            string wall = mode == "color" ? "#ffe3ec" : "#d8f0ee"; vfill(0, 0, W, fl, shade(wall, 0.45), wall); vfill(0, fl, W, H - fl, "#f6c283", "#e09a52");
-            for (int i = 1; i < 4; i++) { double y = fl + (H - fl) * i / 4; line("rgba(120,70,30,.13)", 2, 0, y, W, y); } box(-4, fl - 9, W + 8, 11, 3, "#ffffff");
-            double m = 12; rrect(ctx, px - m, py - m + 5, pw + 2 * m, ph + 2 * m, 30); ctx.fillStyle = "rgba(60,60,110,.08)"; ctx.fill(); rrect(ctx, px - m, py - m, pw + 2 * m, ph + 2 * m, 30); ctx.fillStyle = "rgba(255,255,255,.72)"; ctx.fill();
+            CookArt.nursery(fl, mode == "color" ? "#ffd9e6" : "#cfeeea", false, mode == "color" ? "#8fd0ff" : "#ffc25a");
+            double m = 12; rrect(ctx, px - m, py - m + 5, pw + 2 * m, ph + 2 * m, 30); ctx.fillStyle = "rgba(60,60,110,.08)"; ctx.fill(); rrect(ctx, px - m, py - m, pw + 2 * m, ph + 2 * m, 30); ctx.fillStyle = "rgba(255,253,248,.92)"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#c9aecf"; ctx.stroke();
         }
         void sign(Box b)
         {
@@ -313,13 +312,14 @@ namespace Bublinky
             foreach (var p in plots)
             {
                 double wet = p.water, px = p.x, py = p.y + 14, w = p.w * 0.46; string soil = $"rgb({Math.round(142 - wet * 46)},{Math.round(94 - wet * 32)},{Math.round(58 - wet * 20)})";
-                flat(px, py + 9, w * 1.06, w * 0.3 + 6, "rgba(40,20,5,.25)"); soft(px, py, w, w * 0.3 + 5, soil, 2.5); for (int i = 0; i < 7; i++) flat(px + Math.cos(i * 2.2) * w * 0.7, py + Math.sin(i * 2.2) * w * 0.17, 4, 3, "rgba(60,30,10,.3)");
-                if (!p.seed) { double q = p == next && idle > 2.5 ? 1 + Math.sin(t * 5) * 0.1 : 1; flat(px, py - 2, w * 0.5 * q, (w * 0.13 + 3) * q, "#5b3a22"); flat(px, py + 1, w * 0.4 * q, w * 0.08 * q, "#442a17"); if (p == next && idle > 2.5) { ctx.setLineDash(new double[] { 9, 9 }); ctx.beginPath(); ctx.ellipse(px, py - 2, w * 0.68, w * 0.2 + 5, 0, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = "#ffe07a"; ctx.stroke(); ctx.setLineDash(new double[0]); seedBag(px + w * 0.35, py - w * 0.75 - Math.abs(Math.sin(t * 4)) * 10, w * 0.8, -0.7); } continue; }
+                bool pic = Painted.prop("l_hole"); if (pic) { string hk = p.seed ? "l_soil" : "l_hole"; double hw = w * 2.15 * (!p.seed && p == next && idle > 2.5 ? 1 + Math.sin(t * 5) * 0.05 : 1); Painted.standing(hk, px, py + w * 0.42, hw * Painted.ratio(hk)); if (wet > 0) { var im = Painted.picture(hk); double ih = hw * Painted.ratio(hk); ctx.globalAlpha = 0.4 * wet; ctx.drawTinted(im, px - hw / 2, py + w * 0.42 - ih * 0.985, hw, ih, "#2a1408"); ctx.globalAlpha = 1; } }
+                else { flat(px, py + 9, w * 1.06, w * 0.3 + 6, "rgba(40,20,5,.25)"); soft(px, py, w, w * 0.3 + 5, soil, 2.5); for (int i = 0; i < 7; i++) flat(px + Math.cos(i * 2.2) * w * 0.7, py + Math.sin(i * 2.2) * w * 0.17, 4, 3, "rgba(60,30,10,.3)"); }
+                if (!p.seed) { double q = p == next && idle > 2.5 ? 1 + Math.sin(t * 5) * 0.1 : 1; if (!pic) { flat(px, py - 2, w * 0.5 * q, (w * 0.13 + 3) * q, "#5b3a22"); flat(px, py + 1, w * 0.4 * q, w * 0.08 * q, "#442a17"); } if (p == next && idle > 2.5) { ctx.setLineDash(new double[] { 9, 9 }); ctx.beginPath(); ctx.ellipse(px, py - 2, w * 0.68, w * 0.2 + 5, 0, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = "#ffe07a"; ctx.stroke(); ctx.setLineDash(new double[0]); seedBag(px + w * 0.35, py - w * 0.75 - Math.abs(Math.sin(t * 4)) * 10, w * 0.8, -0.7); } continue; }
                 if (p.seedDrop > 0) for (int s = 0; s < 3; s++) flat(px + (s - 1) * 12, py - 6 - p.seedDrop * 70, 5, 7, "#c58b4e");
                 if (p.harvested && p.fly >= 1) continue;
                 if (step < 2)
                 {
-                    double g = 0.22 + p.water * 0.78, hg = p.w * 0.5 * g; ctx.save(); ctx.translate(px, py - 4); ctx.rotate(Math.sin(t * 2 + px) * 0.07); line("#2f8f4a", 9 * g + 3, 0, 0, 2, -hg * 0.5, 0, -hg); line("#58c46a", 6 * g + 1.5, 0, 0, 2, -hg * 0.5, 0, -hg);
+                    double g = 0.22 + p.water * 0.78, hg = p.w * 0.5 * g; if (pic) { Painted.standing(p.water > 0.45 ? "l_plant" : "l_sprout", px, py - w * 0.12, p.w * (p.water > 0.45 ? 0.35 + p.water * 0.55 : 0.26 + p.water * 0.5), Math.sin(t * 2 + px) * 0.04); if (step == 1 && p == next && ptr == null && idle > 2.5) wateringCan(px + p.w * 0.55, py - p.w * 0.85 + Math.sin(t * 3) * 6, p.w * 0.8, 0.75); continue; } ctx.save(); ctx.translate(px, py - 4); ctx.rotate(Math.sin(t * 2 + px) * 0.07); line("#2f8f4a", 9 * g + 3, 0, 0, 2, -hg * 0.5, 0, -hg); line("#58c46a", 6 * g + 1.5, 0, 0, 2, -hg * 0.5, 0, -hg);
                     foreach (var (sd, v) in new[] { (-1, 1.0), (1, 1.0), (-1, 0.5), (1, 0.55) }) if (v > 0.9 || p.water > 0.45) soft(sd * hg * 0.26, -hg * v, hg * 0.27, hg * 0.12, "#6fd07a", 2, sd * -0.45); if (p.water >= 1) soft(0, -hg * 1.08, hg * 0.13, hg * 0.17, "#ffd66b", 2);
                     foreach (var sd in new[] { -1, 1 }) flat(sd * 5 * g, -hg * 0.78, 1.8 + g, 2.4 + g, INK); ctx.restore(); // the sprout watches
                     if (step == 1 && p == next && ptr == null && idle > 2.5) wateringCan(px + p.w * 0.55, py - p.w * 0.85 + Math.sin(t * 3) * 6, p.w * 0.8, 0.75);
@@ -344,21 +344,21 @@ namespace Bublinky
             double s = Math.max(110, Math.min(W, H) * 0.21), x = basketX, y = basketY; basket0(x, y, s, true); var got = plots.Where(p => p.harvested && p.fly >= 1).ToList(); for (int i = 0; i < got.Count; i++) itemArt(got[i].plant.e, x + (i - (got.Count - 1) / 2.0) * s * 0.15, y - s * (0.16 + (i % 2) * 0.06), s * 0.42); basket0(x, y, s, false);
         }
         static void basket0(double x, double y, double s, bool back)
-        {
+        { if (Painted.basket(x, y, s, !back)) return;
             if (back) { ctx.beginPath(); ctx.ellipse(x, y - s * 0.08, s * 0.36, s * 0.42, 0, Math.PI, Math.PI * 2); ctx.lineWidth = s * 0.085; ctx.lineCap = "round"; ctx.strokeStyle = "#8a5a30"; ctx.stroke(); ctx.lineWidth = s * 0.05; ctx.strokeStyle = "#c98f58"; ctx.stroke(); flat(x, y - s * 0.08, s * 0.43, s * 0.11, "#7a4e2a"); if (s > 100) return; }
             ctx.beginPath(); ctx.moveTo(x - s * 0.43, y - s * 0.08); ctx.quadraticCurveTo(x, y + s * 0.06, x + s * 0.43, y - s * 0.08); ctx.lineTo(x + s * 0.33, y + s * 0.36); ctx.quadraticCurveTo(x, y + s * 0.44, x - s * 0.33, y + s * 0.36); ctx.closePath(); ctx.fillStyle = "#dba468"; ctx.fill(); edge("#dba468", Math.max(2, s * 0.022)); ctx.save(); ctx.clip(); for (int i = 0; i < 4; i++) for (int j = 0; j < 7; j++) if ((i + j) % 2 == 0) box(x + (j - 3.5) * s * 0.125, y - s * 0.03 + i * s * 0.115, s * 0.125, s * 0.075, s * 0.03, "#c0854a"); ctx.restore();
         }
         static void seedBag(double x, double y, double s, double rot)
-        {
+        { if (Painted.fit("l_seeds", x, y, s * 0.84, rot)) return;
             ctx.save(); ctx.translate(x, y); ctx.rotate(rot); box(-s * 0.28, -s * 0.36, s * 0.56, s * 0.74, s * 0.07, "#fff3d6", Math.max(2, s * 0.03)); box(-s * 0.28, -s * 0.36, s * 0.56, s * 0.15, s * 0.05, "#58c46a", Math.max(1.5, s * 0.025)); flower(0, -s * 0.01, s * 0.075, "#ff8a5c"); line("#3cb46e", s * 0.04, 0, s * 0.1, 0, s * 0.26); soft(s * 0.08, s * 0.2, s * 0.08, s * 0.035, "#58c46a", 0, -0.5); ctx.restore();
         }
         /// <summary>A watering can; rot tips it to the left. The rose ends up near (x - 0.6 s, y).</summary>
         static void wateringCan(double x, double y, double s, double rot)
-        {
+        { if (Painted.prop("l_can", x, y, s * 1.2, -rot * 0.6, 0.55, 0.5)) return;
             double lw = Math.max(2, s * 0.028); const string c = "#4b9df0"; ctx.save(); ctx.translate(x, y); ctx.rotate(-rot * 0.6); ctx.beginPath(); ctx.arc(s * 0.26, 0, s * 0.19, -1.35, 1.35); ctx.lineWidth = s * 0.09; ctx.lineCap = "round"; ctx.strokeStyle = shade(c, -0.4); ctx.stroke(); ctx.lineWidth = s * 0.05; ctx.strokeStyle = c; ctx.stroke();
             poly(c, lw, -s * 0.2, s * 0.14, -s * 0.5, -s * 0.2, -s * 0.44, -s * 0.25, -s * 0.18, -s * 0.03); soft(-s * 0.49, -s * 0.24, s * 0.055, s * 0.11, "#ffd23f", lw, 0.75); box(-s * 0.24, -s * 0.2, s * 0.5, s * 0.46, s * 0.09, c, lw); soft(s * 0.01, -s * 0.2, s * 0.24, s * 0.06, "#2f78c8", lw); ctx.fillStyle = "rgba(255,255,255,.35)"; rrect(ctx, -s * 0.18, -s * 0.08, s * 0.06, s * 0.26, s * 0.03); ctx.fill(); flower(s * 0.06, s * 0.06, s * 0.055, "#ffffff"); ctx.restore();
         }
-        static void garden(double st) => Scenes.vegetableGarden(st);
+        static void garden(double st) { if (!Painted.place("garden", 0.478, st)) Scenes.vegetableGarden(st); }
         /// <summary>Screenshots: "0" holes, "1" watering, "2" grown.</summary>
         public override void debug(string arg) { reset(); step = int.Parse(arg); foreach (var p in plots) { p.seed = step > 0 || p.x < W * 0.4; p.water = step == 2 ? 1 : step == 1 ? plots.IndexOf(p) * 0.3 : 0; p.grown = step == 2 ? 1 : 0; } if (step == 2) { plots[0].harvested = true; plots[0].fly = 1; basket = 1; } }
         public override void down(double x, double y, int id)

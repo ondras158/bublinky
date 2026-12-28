@@ -197,6 +197,10 @@ namespace Bublinky
             else { ctx.beginPath(); ctx.arc(0, 0.4, 0.17, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); }
         }
 
+        void sweat(string mood)
+        {
+            if (mood == "hot" || mood == "sad") for (int i = 0; i < 2; i++) { double p = (t * 0.6 + i * 0.5) % 1, dx = (i == 0 ? -1 : 1) * (Painted.kids ? 1.02 : 0.86), dy = -0.35 + p * 0.8; ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.moveTo(dx, dy - 0.14); ctx.quadraticCurveTo(dx + 0.12, dy + 0.04, dx, dy + 0.09); ctx.quadraticCurveTo(dx - 0.12, dy + 0.04, dx, dy - 0.14); ctx.fillStyle = "#6fc4f2"; ctx.fill(); ctx.globalAlpha = 1; }
+        }
         void drawKid()
         {
             int left = items.Count(q => q.ok && !q.on), all = items.Count(q => q.ok); string body = worn("body"), head = worn("head"), feet = worn("feet"), neck = worn("neck"), eye = worn("eyes"), legs = worn("legs"), hand = worn("hand"); bool trying = items.Any(q => q.trial > 0);
@@ -209,6 +213,11 @@ namespace Bublinky
             double wv = Math.sin(t * 11) * 0.14; (double x, double y) hl = REST_L, hr = REST_R;
             if (mood == "cold") { hl = (-0.36, 1.92); hr = (0.36, 1.8); } else if (done) { hl = (-1.3 + wv, 0.86); hr = (1.3 - wv, 0.86); } else if (drag != null) { hl = (-1.22, 1.56); hr = (1.22, 1.56); }
             if (hand != null) hr = (1.16, 1.62);
+            if (Painted.kids)
+            {
+                Painted.kid(kid.style, mood == "happy" ? Painted.LAUGH : mood == "cold" || mood == "sad" || mood == "hot" ? Painted.SAD : (t + 1) % 3.6 < 0.13 ? Painted.SHUT : Painted.CALM, hl, hr, worn, mood == "cold", lookX * 0.05 + Math.sin(t * 1.5) * 0.02 + (trying ? Math.sin(t * 9) * 0.04 : 0));
+                sweat(mood); ctx.restore(); if (mood == "cold") speechBubble("Brrr!", Kx + Ks * 1.95, Ky - Ks * 0.35, Math.max(16, Ks * 0.26), 1); return;
+            }
             bool hood = body == "raincoat" && head == null;
             hairBack();
             if (hood) { ctx.beginPath(); ctx.ellipse(0, -0.06, 1.2, 1.16, 0, 0, TAU); fillInk("#ffcf33"); flat(0, 0.02, 1.07, 1.03, "#d99e14"); }
@@ -232,24 +241,26 @@ namespace Bublinky
             if (eye != null) glasses(); if (head == "cap") cap(); else if (head == "hat") hat();
             if (hood) { ctx.beginPath(); ctx.ellipse(0, -0.06, 1.13, 1.09, 0, Math.PI * 0.86, Math.PI * 2.14); ctx.lineCap = "round"; ctx.lineWidth = 0.2; ctx.strokeStyle = "#c78f12"; ctx.stroke(); ctx.lineWidth = 0.14; ctx.strokeStyle = "#ffcf33"; ctx.stroke(); }
             if (hand != null) { umbrella(hr); ctx.beginPath(); ctx.arc(hr.x, hr.y, body == "coat" ? 0.23 : 0.19, 0, TAU); fillInk(body == "coat" ? "#4d91ec" : sk); }
-            if (mood == "hot" || mood == "sad") for (int i = 0; i < 2; i++) { double p = (t * 0.6 + i * 0.5) % 1, dx = (i == 0 ? -1 : 1) * 0.86, dy = -0.35 + p * 0.8; ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.moveTo(dx, dy - 0.14); ctx.quadraticCurveTo(dx + 0.12, dy + 0.04, dx, dy + 0.09); ctx.quadraticCurveTo(dx - 0.12, dy + 0.04, dx, dy - 0.14); ctx.fillStyle = "#6fc4f2"; ctx.fill(); ctx.globalAlpha = 1; }
+            sweat(mood);
             ctx.restore();
             if (mood == "cold") speechBubble("Brrr!", Kx + Ks * 1.75, Ky - Ks * 0.35, Math.max(16, Ks * 0.26), 1);
         }
         /// <summary>A piece of clothing on its own, fitted into a circle of radius r.</summary>
         static void drawCloth(Cloth c, double x, double y, double r)
         {
+            if (Painted.cloth(c.id, x, y, r)) return;
             ctx.save(); ctx.translate(x, y); ctx.scale(r / c.half, r / c.half); ctx.translate(-c.cx, -c.cy);
             switch (c.id) { case "umbrella": umbrella((0.62, 1.2)); break; case "raincoat": raincoat(REST_L, REST_R, true); break; case "coat": coat(REST_L, REST_R, true); break; case "gumboots": boots(false); break; case "winterboots": boots(true); break; case "cap": cap(); break; case "hat": hat(); break; case "scarf": scarf(); break; case "glasses": glasses(); break; case "shorts": shorts(); break; }
             ctx.restore();
         }
 
         // ---------- scenery ----------
-        static void cloud(double x, double y, double s, string c) { foreach (var (u, v, r) in new[] { (-0.9, 0.1, 0.5), (-0.3, -0.2, 0.7), (0.45, -0.1, 0.62), (1.0, 0.14, 0.42) }) flat(x + u * s, y + v * s, r * s, r * s, c); ctx.fillStyle = c; rrect(ctx, x - s * 1.35, y + s * 0.05, s * 2.75, s * 0.52, s * 0.26); ctx.fill(); }
+        static void cloud(double x, double y, double s, string c) { if (Painted.prop("cloud", x, y, s * 3.2)) return; foreach (var (u, v, r) in new[] { (-0.9, 0.1, 0.5), (-0.3, -0.2, 0.7), (0.45, -0.1, 0.62), (1.0, 0.14, 0.42) }) flat(x + u * s, y + v * s, r * s, r * s, c); ctx.fillStyle = c; rrect(ctx, x - s * 1.35, y + s * 0.05, s * 2.75, s * 0.52, s * 0.26); ctx.fill(); }
         static void hill(double y0, double amp, double ph, string c) { ctx.beginPath(); ctx.moveTo(0, H); for (double x = 0; x <= W + 24; x += 24) ctx.lineTo(x, y0 + Math.sin(x / Math.max(500, W) * TAU * 1.2 + ph) * amp); ctx.lineTo(W + 24, H); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); }
         void backdrop()
         {
             double gy = groundY - Ks * 0.35, k = Ks; var sky = w == "rain" ? new[] { "#6f9fe0", "#cfe2fb" } : w == "snow" ? new[] { "#4f9ff2", "#cfeaff" } : new[] { "#2fb0ff", "#c4eeff" };
+            if (Painted.place(w == "rain" ? "rain" : w == "snow" ? "winter" : "beach", w == "sun" ? 0.43 : 0.385, gy - k * 1.15)) return;
             var g = ctx.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
             if (w == "rain")
             {

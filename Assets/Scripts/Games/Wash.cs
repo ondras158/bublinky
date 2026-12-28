@@ -262,7 +262,7 @@ namespace Bublinky
         {
             double j = Math.abs(Math.sin(duckHop * Math.PI * 2)) * duckHop * s * 0.7;
             if (shadow) { ctx.fillStyle = "rgba(43,35,64,.2)"; ctx.beginPath(); ctx.ellipse(x, y, s * 0.5, s * 0.1, 0, 0, TAU); ctx.fill(); }
-            ctx.save(); ctx.translate(x, y - j); ctx.rotate(Math.sin(duckHop * 20) * duckHop * 0.2 + Math.sin(t * 1.5) * 0.03);
+            ctx.save(); ctx.translate(x, y - j); ctx.rotate(Math.sin(duckHop * 20) * duckHop * 0.2 + Math.sin(t * 1.5) * 0.03); if (Painted.prop("p_duck", 0, s * 0.03, s * 1.2, 0, 0.5, 1)) { ctx.restore(); return; }
             ctx.fillStyle = "#e0a800"; ctx.beginPath(); ctx.ellipse(0, -s * 0.24, s * 0.5, s * 0.28, 0, 0, TAU); ctx.fill();
             ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.ellipse(0, -s * 0.28, s * 0.49, s * 0.26, 0, 0, TAU); ctx.fill();
             ctx.beginPath(); ctx.moveTo(-s * 0.4, -s * 0.36); ctx.quadraticCurveTo(-s * 0.6, -s * 0.5, -s * 0.58, -s * 0.62); ctx.quadraticCurveTo(-s * 0.4, -s * 0.56, -s * 0.2, -s * 0.44); ctx.fill();

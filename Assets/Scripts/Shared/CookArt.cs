@@ -220,8 +220,16 @@ namespace Bublinky
         /// <summary>The table seen from above.</summary>
         public static void table(string id)
         {
-            var c = LOOKS[id]; ctx.fillStyle = lt(c.cloth, 0.55); ctx.fillRect(0, 0, W, H); double q = Math.min(W, H) * 0.1; ctx.fillStyle = "rgba(255,255,255,.4)"; for (double x = 0; x < W; x += q * 2) ctx.fillRect(x, 0, q, H); for (double y = 0; y < H; y += q * 2) ctx.fillRect(0, y, W, q);
-            glow(W / 2, H / 2, W * 0.7, H * 0.7, "255,255,255", 0.35);
+            // a shiny worktop between two scalloped edges in the colours of the house
+            var (top, dark) = id == "pizza" ? ("#ffd667", "#e8362c") : id == "cakes" ? ("#fff0f4", "#ff6f9f") : id == "ice" ? ("#e2f4ff", "#3fa9f5") : id == "burger" ? ("#ffe2a4", "#ff8a1f") : id == "soup" ? ("#f4f9d2", "#57b03a") : ("#d9bdfb", "#7d3fd0");
+            double q = Math.min(W, H); var g = ctx.createLinearGradient(0, 0, W * 0.25, H); g.addColorStop(0, lt(top, 0.45)); g.addColorStop(0.55, top); g.addColorStop(1, dk(top, 0.07)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+            foreach (var (u, w) in new[] { (0.18, 0.11), (0.34, 0.035), (0.86, 0.07) }) { double x = W * u, z = q * w; shape("rgba(255,255,255,.28)", x, 0, x + z, 0, x + z - H * 0.35, H, x - H * 0.35, H); }
+            int n = (int)Math.max(5, Math.round(W / (q * 0.2)) / 2 * 2 + 1); double sw = W / (double)n, sh = q * 0.085;
+            foreach (var up in new[] { true, false })
+            {
+                double y0 = up ? 0 : H, d = up ? 1 : -1; for (int i = 0; i < n; i++) flat(sw * (i + 0.5), y0 + d * (sh * 0.62 + q * 0.012), sw * 0.52, sw * 0.42, "rgba(70,30,20,.16)");
+                for (int i = 0; i < n; i++) { string c = i % 2 == 0 ? dark : "#fffaf0"; double x = sw * (i + 0.5); flat(x, y0 + d * sh * 0.62, sw * 0.5, sw * 0.4, dk(c, 0.16)); flat(x, y0 + d * sh * 0.5, sw * 0.5, sw * 0.39, c); flat(x - sw * 0.16, y0 + d * (sh * 0.5 + sw * 0.2), sw * 0.13, sw * 0.05, "rgba(255,255,255,.5)", -0.2 * d); }
+            }
         }
         /// <summary>A cutting board, w x h around the middle.</summary>
         public static void board(double w, double h, string c = "#e8b06a") { box(-w / 2 + 3, -h / 2 + 12, w, h, 34, "rgba(80,40,10,.22)"); box(-w / 2, -h / 2 + 6, w, h, 34, dk(c, 0.22)); vbox(-w / 2, -h / 2, w, h, 34, lt(c, 0.4), lt(c, 0.12)); for (int i = 0; i < 5; i++) { double y = -h / 2 + h * (i + 0.7) / 5.4; curve("rgba(150,85,30,.22)", 3, -w / 2 + 26 + i * 13 % 40, y, 0, y + (i % 2 == 0 ? 12 : -12), w / 2 - 30 - i * 17 % 50, y); } flat(w / 2 - 26, -h / 2 + 26, 9, 9, dk(c, 0.25)); }

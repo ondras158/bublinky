@@ -34,6 +34,7 @@ namespace Bublinky
         {
             string dk = Toon.deep(col, 0.2), lt = shade(col, 0.35);
             ctx.save(); ctx.translate(x, ground); ctx.rotate(rot); ctx.scale(L / 100, L / 100);
+            if (Painted.car(kind, Math.max(0, Array.IndexOf(COLORS, col)), driver, spin, lights)) { ctx.restore(); return; }
             double hop = Math.sin(t * 9) * 0.6; string rim = "#ffe07a"; double wr = 11, wa = -28, wb = 29;
             switch (kind)
             {

@@ -180,6 +180,24 @@ namespace Bublinky
             }
             double top = TOP + 34, h = (H - top - SAFE_B - 10) / 3, q = Math.min(W / 2 / 300, h * 0.72 / 232); return (W * (i % 2 == 0 ? 0.255 : 0.745), top + h * (i / 2 + 0.68) + (i % 2 == 0 ? 0 : h * 0.14), q);
         }
+/// <summary>A winding road that goes past every place, and the paved round place under each of them.</summary>
+        static void roads(Func<int, (double x, double y, double s)> spot, int rows, int cols, bool wide, double plate)
+        {
+            double k = Math.min(W, H) / 720;
+            for (int r = 0; r < rows; r++)
+            {
+                var a = spot(r * cols); var b = spot(r * cols + Math.min(1, cols - 1)); bool flatRoad = wide || cols == 1; double period = cols == 1 ? W * 0.9 : wide ? b.x - a.x : W * 0.98, amp = flatRoad ? 13 * k : (b.y - a.y) / 2, mid = flatRoad ? a.y - amp : (a.y + b.y) / 2, half = 33 * a.s, rr = r;
+                double Y(double x) => flatRoad ? mid + amp * Math.cos((x - a.x) / period * TAU) : mid - amp * Math.sin(x / W * TAU);
+                void wave(double off) { ctx.beginPath(); for (int i = 0; i <= 90; i++) { double x = -20 + (W + 40) * i / 90; if (i == 0) ctx.moveTo(x, Y(x) + off); else ctx.lineTo(x, Y(x) + off); } }
+                void band(double h, string c, double off = 0) { wave(off); ctx.lineWidth = h * 2; ctx.lineCap = "butt"; ctx.lineJoin = "round"; ctx.strokeStyle = c; ctx.stroke(); }
+                band(half + 8 * a.s, "rgba(50,120,40,.3)", 7 * a.s); band(half + 6 * a.s, "#a98fb0"); band(half + 4 * a.s, "#f1e6ee"); band(half, "#8f8aa8"); band(half - 2.5 * a.s, "#aaa6c0", 1.5 * a.s); ctx.setLineDash(new[] { 24 * a.s, 20 * a.s }); band(2.2 * a.s, "#e9e5f5"); ctx.setLineDash(Array.Empty<double>());
+                for (int i = 0; i < cols; i++)
+                {   // the paved round place under a house
+                    var p = spot(r * cols + i); double s = p.s; flat(p.x, p.y + 11 * s, 150 * plate * s, 37 * s, "rgba(60,50,90,.28)"); flat(p.x, p.y + 4 * s, 150 * plate * s, 37 * s, "#a98fb0"); flat(p.x, p.y + 2.5 * s, 147 * plate * s, 35 * s, "#d9c9d4"); flat(p.x, p.y - 2 * s, 147 * plate * s, 34 * s, "#fff6ea");
+                    for (int j = 0; j < 22; j++) { double q = j * 2.4, d = 0.55 + j * 7 % 10 * 0.04; flat(p.x + Math.cos(q) * 142 * plate * d * s, p.y - 2 * s + Math.sin(q) * 33 * d * s, (5 + j % 3 * 2) * s, (2 + j % 2) * s, j % 2 == 0 ? "#ecdccf" : "#f3dfe2"); } flat(p.x + 12 * s, p.y + 1 * s, 106 * plate * s, 15 * s, "rgba(120,80,130,.24)");
+                }
+            }
+        }
         public static void streetYard(bool wide)
         {
             double k = Math.min(W, H) / 720, gy = wide ? H * 0.245 : H * 0.15; int rows = wide ? 2 : 3, cols = wide ? 3 : 2; vfill(0, 0, W, gy + 20, "#84dcfa", "#d6f6ff"); glow(W * 0.55, gy, W * 0.5, gy * 0.8, "255,255,255", 0.6);
@@ -191,20 +209,7 @@ namespace Bublinky
             // grass
             vfill(0, gy, W, H - gy, "#a8e45a", "#86d441"); vfill(0, gy, W, 5 * z, "#c4f07a", "#b4ea68"); for (int i = 0; i < 46; i++) { double x = i * 0.618 % 1 * W, y = gy + 24 * z + i * 0.377 % 1 * (H - gy - 24 * z), q = 7 * z; foreach (var d in new[] { -1, 0, 1 }) line(i % 3 == 0 ? "#c0ee74" : "#6cc438", 2.6 * z, x + d * q * 0.4, y, x + d * q, y - q * (d == 0 ? 1.5 : 1)); }
             for (int i = 0; i < 14; i++) flower(i * 0.7548 % 1 * W, gy + 40 * z + i * 0.5698 % 1 * (H - gy - 60 * z), 6.5 * z, new[] { "#ffffff", "#ffd95a", "#ff9ec8" }[i % 3]);
-            // the winding road goes past every house
-            for (int r = 0; r < rows; r++)
-            {
-                var a = spot(r * cols, wide); var b = spot(r * cols + 1, wide); double period = wide ? b.x - a.x : W * 0.98, amp = wide ? 13 * k : (b.y - a.y) / 2, mid = wide ? a.y - amp : (a.y + b.y) / 2, half = 33 * a.s, rr = r;
-                double Y(double x) => wide ? mid + amp * Math.cos((x - a.x) / period * TAU) : mid - amp * Math.sin(x / W * TAU);
-                void wave(double off) { ctx.beginPath(); for (int i = 0; i <= 90; i++) { double x = -20 + (W + 40) * i / 90; if (i == 0) ctx.moveTo(x, Y(x) + off); else ctx.lineTo(x, Y(x) + off); } }
-                void band(double h, string c, double off = 0) { wave(off); ctx.lineWidth = h * 2; ctx.lineCap = "butt"; ctx.lineJoin = "round"; ctx.strokeStyle = c; ctx.stroke(); }
-                band(half + 8 * a.s, "rgba(50,120,40,.3)", 7 * a.s); band(half + 6 * a.s, "#a98fb0"); band(half + 4 * a.s, "#f1e6ee"); band(half, "#8f8aa8"); band(half - 2.5 * a.s, "#aaa6c0", 1.5 * a.s); ctx.setLineDash(new[] { 24 * a.s, 20 * a.s }); band(2.2 * a.s, "#e9e5f5"); ctx.setLineDash(Array.Empty<double>());
-                for (int i = 0; i < cols; i++)
-                {   // the paved round place under a house
-                    var p = spot(r * cols + i, wide); double s = p.s; flat(p.x, p.y + 11 * s, 150 * s, 37 * s, "rgba(60,50,90,.28)"); flat(p.x, p.y + 4 * s, 150 * s, 37 * s, "#a98fb0"); flat(p.x, p.y + 2.5 * s, 147 * s, 35 * s, "#d9c9d4"); flat(p.x, p.y - 2 * s, 147 * s, 34 * s, "#fff6ea");
-                    for (int j = 0; j < 22; j++) { double q = j * 2.4, d = 0.55 + j * 7 % 10 * 0.04; flat(p.x + Math.cos(q) * 142 * d * s, p.y - 2 * s + Math.sin(q) * 33 * d * s, (5 + j % 3 * 2) * s, (2 + j % 2) * s, j % 2 == 0 ? "#ecdccf" : "#f3dfe2"); } flat(p.x + 12 * s, p.y + 1 * s, 106 * s, 15 * s, "rgba(120,80,130,.24)");
-                }
-            }
+            roads(i => spot(i, wide), rows, cols, wide, 1);
             if (wide) { var a = spot(0, true); var b = spot(3, true); double d = spot(1, true).x - a.x; for (int i = 0; i < 3; i++) lantern(a.x + d * (i + 0.5), a.y - 50 * a.s, a.s * 0.95); grassBush(b.x - d * 0.52, b.y - 60 * b.s, b.s * 0.9); grassBush(b.x + d * 1.5, b.y - 56 * b.s, b.s * 0.8); grassBush(b.x + d * 0.5, b.y - 62 * b.s, b.s * 0.95); }
             else for (int r = 0; r < 3; r++) { var a = spot(r * 2, false); lantern(W * 0.5, a.y - 34 * a.s, a.s * 0.95); if (r > 0) grassBush(W * 0.93, spot(r * 2 - 1, false).y + 92 * a.s, a.s * 0.7); grassBush(W * 0.12, a.y + 88 * a.s, a.s * 0.7); }
         }
@@ -288,6 +293,12 @@ namespace Bublinky
         public static void outlined(string key, Action paint, double kk = 2, double w = 104, double h = 104, double o = 1.9)
         {
             if (solid) { paint(); return; } var p = Build.pic("raw" + key, w, h, kk, () => { solid = true; try { paint(); } finally { solid = false; } }); for (int i = 0; i < 12; i++) { double a = i * TAU / 12; Build.put(p, Math.cos(a) * o, Math.sin(a) * o, w, h, "#7a3b52"); } paint();
+            // toy-like volume: a soft shadow along the lower right edge and light along the upper left one
+            if (Painted.ready) for (int i = 0; i < 6; i++)
+                {
+                    double d = o * new[] { 1.3, 2.6, 4.2 }[i % 3] * (i < 3 ? -1 : 1); var e = Build.pic("vol" + i + key, w, h, kk, () => { Build.put(p, 0, 0, w, h, "#ffffff"); ctx.globalCompositeOperation = "destination-out"; Build.put(p, d * 0.6, d, w, h, "#ffffff"); ctx.globalCompositeOperation = "source-over"; });
+                    Build.put(e, 0, 0, w, h, i < 3 ? "rgba(90,20,60,.13)" : "rgba(255,255,255,.2)");
+                }
         }
     }
 }

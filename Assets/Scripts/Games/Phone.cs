@@ -253,16 +253,16 @@ namespace Bublinky
         // ---------- drawing ----------
         static void disc(double x, double y, double r, string c)
         {
-            flat(x, y + r * 0.13, r, r, "rgba(43,35,64,.22)"); flat(x, y + r * 0.07, r, r, Toon.deep(c, 0.2)); var g = ctx.createLinearGradient(0, y - r, 0, y + r); g.addColorStop(0, shade(c, 0.2)); g.addColorStop(1, c); ctx.beginPath(); ctx.arc(x, y, r * 0.97, 0, TAU); ctx.fillStyle = g; ctx.fill();
+            if (Painted.button(x, y, r, c)) return; flat(x, y + r * 0.13, r, r, "rgba(43,35,64,.22)"); flat(x, y + r * 0.07, r, r, Toon.deep(c, 0.2)); var g = ctx.createLinearGradient(0, y - r, 0, y + r); g.addColorStop(0, shade(c, 0.2)); g.addColorStop(1, c); ctx.beginPath(); ctx.arc(x, y, r * 0.97, 0, TAU); ctx.fillStyle = g; ctx.fill();
             flat(x - r * 0.38, y - r * 0.6, r * 0.24, r * 0.1, "rgba(255,255,255,.55)", -0.5);
         }
         public static void handset(double x, double y, double s, string c, double rot)
         {
-            ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); ctx.moveTo(-s * 0.62, s * 0.16); ctx.bezierCurveTo(-s * 0.5, -s * 0.52, s * 0.5, -s * 0.52, s * 0.62, s * 0.16); ctx.lineWidth = s * 0.34; ctx.lineCap = "butt"; ctx.strokeStyle = c; ctx.stroke();
+            if (c == "#ffffff" && Painted.prop("y_hand", x, y, s * 1.95, rot)) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); ctx.moveTo(-s * 0.62, s * 0.16); ctx.bezierCurveTo(-s * 0.5, -s * 0.52, s * 0.5, -s * 0.52, s * 0.62, s * 0.16); ctx.lineWidth = s * 0.34; ctx.lineCap = "butt"; ctx.strokeStyle = c; ctx.stroke();
             foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(sd * s * 0.62, s * 0.2); ctx.rotate(sd * -0.12); box(-s * 0.25, -s * 0.18, s * 0.5, s * 0.42, s * 0.14, c); ctx.restore(); }
             ctx.restore();
         }
-        static void micIcon(double x, double y, double s, string c) { box(x - s * 0.22, y - s * 0.62, s * 0.44, s * 0.78, s * 0.22, c); ctx.beginPath(); ctx.arc(x, y - s * 0.06, s * 0.42, 0.05 * Math.PI, 0.95 * Math.PI); ctx.lineWidth = s * 0.12; ctx.lineCap = "round"; ctx.strokeStyle = c; ctx.stroke(); line(c, s * 0.12, x, y + s * 0.38, x, y + s * 0.6); line(c, s * 0.12, x - s * 0.22, y + s * 0.62, x + s * 0.22, y + s * 0.62); }
+        static void micIcon(double x, double y, double s, string c) { if (Painted.fit("y_mic", x, y, s * 1.75)) return; box(x - s * 0.22, y - s * 0.62, s * 0.44, s * 0.78, s * 0.22, c); ctx.beginPath(); ctx.arc(x, y - s * 0.06, s * 0.42, 0.05 * Math.PI, 0.95 * Math.PI); ctx.lineWidth = s * 0.12; ctx.lineCap = "round"; ctx.strokeStyle = c; ctx.stroke(); line(c, s * 0.12, x, y + s * 0.38, x, y + s * 0.6); line(c, s * 0.12, x - s * 0.22, y + s * 0.62, x + s * 0.22, y + s * 0.62); }
         static void txt(string s, double x, double y, double fs, string c, string rim = null) { ctx.font = $"800 {fs}px \"Baloo 2\""; ctx.textAlign = "center"; ctx.textBaseline = "middle"; if (rim != null) { ctx.lineJoin = "round"; ctx.lineWidth = fs * 0.2; ctx.strokeStyle = rim; ctx.strokeText(s, x, y); } ctx.fillStyle = c; ctx.fillText(s, x, y); }
         void patternOn(Rc a, int p, double u, string c)
         {
@@ -281,11 +281,13 @@ namespace Bublinky
         void still()
         {
             vfill(0, 0, W, H, "#5cc4ff", "#d6f3ff"); for (int i = 0; i < 22; i++) { double r = 14 + (i * 37) % 46; flat((i * 0.271 + 0.05) % 1 * W, (i * 0.417 + 0.1) % 1 * H, r, r, "rgba(255,255,255,.16)"); }
-            string c = COLORS[color]; double rr = bez * 2.4; box(body.x, body.y + 8, body.w, body.h, rr, "rgba(43,35,64,.22)"); box(body.x, body.y + 4, body.w, body.h, rr, Toon.deep(c, 0.25)); box(body.x, body.y, body.w, body.h, rr, c);
+            string c = COLORS[color]; double rr = bez * 2.4; box(body.x, body.y + 8, body.w, body.h, rr, "rgba(43,35,64,.22)"); if (!Painted.plate(c, body.x, body.y, body.w, body.h, rr)) { box(body.x, body.y + 4, body.w, body.h, rr, Toon.deep(c, 0.25)); box(body.x, body.y, body.w, body.h, rr, c); }
             ctx.save(); rrect(ctx, body.x, body.y, body.w, body.h, rr); ctx.clip(); patternOn(body, pattern, Math.max(34, bez * 2.6), "rgba(255,255,255,.3)"); ctx.restore();
             box(pad.x, pad.y, pad.w, pad.h, bez * 1.5, "rgba(255,255,255,.28)"); box(scr.x - 4, scr.y - 4, scr.w + 8, scr.h + 8, bez * 1.6, Toon.deep(c, 0.35));
             bool scene = mode != "dial"; bool jungle = mode == "parrot"; string sky = jungle ? "#a8ecd0" : scene ? who.sky : "#fffdf4", gr = jungle ? "#43b86a" : who.ground; ctx.save(); rrect(ctx, scr.x, scr.y, scr.w, scr.h, bez * 1.4); ctx.clip(); vfill(scr.x, scr.y, scr.w, scr.h, shade(sky, 0.35), sky);
-            if (scene) { double k = Math.min(scr.w, scr.h); cloud(scr.x + scr.w * 0.12, scr.y + scr.h * 0.4, k * 0.07); cloud(scr.x + scr.w * 0.9, scr.y + scr.h * 0.52, k * 0.08); flat(scr.x + scr.w * 0.2, scr.y + scr.h * 1.1, scr.w * 0.6, scr.h * 0.34, shade(gr, 0.18)); flat(scr.x + scr.w * 0.75, scr.y + scr.h * 1.12, scr.w * 0.62, scr.h * 0.33, gr); if (jungle) foreach (var sd in new[] { -1, 1 }) for (int i = 0; i < 5; i++) { double lx = scr.x + (sd < 0 ? 0 : scr.w), ly = scr.y + scr.h * (0.16 + i * 0.17); flat(lx, ly, k * (0.2 - i % 2 * 0.05), k * 0.06, i % 2 == 0 ? "#2fae62" : "#5fd07f", sd * (0.5 - i * 0.12)); } }
+            string at = jungle || "🦊🐻🐰🐿️🦉🦔".Contains(who.e) ? "forest" : who.e == "🐧" ? "winter" : "🐟🐳🐙🐢🐬🦀".Contains(who.e) ? "water" : "🦁🐘🦒🐒🐵🐯🦓🐼🐨".Contains(who.e) ? "zoo" : Painted.hasPlace("farm") ? "farm" : "picnic";
+            if (scene && Painted.window(at, scr.x, scr.y, scr.w, scr.h, at == "picnic" ? 0.36 : at == "water" ? 0.68 : 0.39, at == "water" ? 0.86 : 0.56)) { }
+            else if (scene) { double k = Math.min(scr.w, scr.h); cloud(scr.x + scr.w * 0.12, scr.y + scr.h * 0.4, k * 0.07); cloud(scr.x + scr.w * 0.9, scr.y + scr.h * 0.52, k * 0.08); flat(scr.x + scr.w * 0.2, scr.y + scr.h * 1.1, scr.w * 0.6, scr.h * 0.34, shade(gr, 0.18)); flat(scr.x + scr.w * 0.75, scr.y + scr.h * 1.12, scr.w * 0.62, scr.h * 0.33, gr); if (jungle) foreach (var sd in new[] { -1, 1 }) for (int i = 0; i < 5; i++) { double lx = scr.x + (sd < 0 ? 0 : scr.w), ly = scr.y + scr.h * (0.16 + i * 0.17); flat(lx, ly, k * (0.2 - i % 2 * 0.05), k * 0.06, i % 2 == 0 ? "#2fae62" : "#5fd07f", sd * (0.5 - i * 0.12)); } }
             else patternOn(scr, 1, 46, "rgba(255,190,90,.2)");
             ctx.restore();
         }
@@ -346,11 +348,11 @@ namespace Bublinky
                 case 0: Toon.parrot(x, y + r * 0.34, r * 2, 0, 0, true); return;
                 case 1: Toon.face("🐭", x, y, r * 1.45); return;
                 case 2: Toon.face("🐻", x, y, r * 1.45); return;
-                case 3: line("#6b7890", r * 0.1, x, y - r * 0.5, x, y - r * 0.72); flat(x, y - r * 0.74, r * 0.11, r * 0.11, "#ff453a"); box(x - r * 0.56, y - r * 0.5, r * 1.12, r * 0.98, r * 0.24, "#7f8fab"); box(x - r * 0.44, y - r * 0.36, r * 0.88, r * 0.42, r * 0.16, "#2f3f5c"); foreach (var sd in new[] { -1, 1 }) flat(x + sd * r * 0.2, y - r * 0.15, r * 0.11, r * 0.11, "#8dffb0"); box(x - r * 0.28, y + r * 0.18, r * 0.56, r * 0.14, r * 0.06, "#ffffff"); return;
-                case 4: poly("#8a5a3a", 0, x - r * 0.8, y + r * 0.5, x - r * 0.15, y - r * 0.55, x + r * 0.25, y + r * 0.5); for (int i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x + r * 0.05, y - r * 0.05, r * (0.25 + i * 0.22), -0.7, 0.7); ctx.lineWidth = r * 0.11; ctx.lineCap = "round"; ctx.strokeStyle = "#ffffff"; ctx.stroke(); } return;
+                case 3: if (Painted.fit("y_robot", x, y, r * 1.3)) return; line("#6b7890", r * 0.1, x, y - r * 0.5, x, y - r * 0.72); flat(x, y - r * 0.74, r * 0.11, r * 0.11, "#ff453a"); box(x - r * 0.56, y - r * 0.5, r * 1.12, r * 0.98, r * 0.24, "#7f8fab"); box(x - r * 0.44, y - r * 0.36, r * 0.88, r * 0.42, r * 0.16, "#2f3f5c"); foreach (var sd in new[] { -1, 1 }) flat(x + sd * r * 0.2, y - r * 0.15, r * 0.11, r * 0.11, "#8dffb0"); box(x - r * 0.28, y + r * 0.18, r * 0.56, r * 0.14, r * 0.06, "#ffffff"); return;
+                case 4: if (!Painted.fit("y_hill", x - r * 0.22, y + r * 0.1, r * 1.1)) poly("#8a5a3a", 0, x - r * 0.8, y + r * 0.5, x - r * 0.15, y - r * 0.55, x + r * 0.25, y + r * 0.5); for (int i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x + r * 0.05, y - r * 0.05, r * (0.25 + i * 0.22), -0.7, 0.7); ctx.lineWidth = r * 0.11; ctx.lineCap = "round"; ctx.strokeStyle = "#ffffff"; ctx.stroke(); } return;
                 case 5: Toon.animal("🐟", x, y, r * 1.5); return;
-                case 6: ctx.beginPath(); ctx.arc(x, y + r * 0.05, r * 0.45, -2.4, 1.9); ctx.lineWidth = r * 0.18; ctx.lineCap = "round"; ctx.strokeStyle = "#7a4be0"; ctx.stroke(); poly("#7a4be0", 0, x - r * 0.68, y - r * 0.42, x - r * 0.1, y - r * 0.52, x - r * 0.42, y - r * 0.02); return;
-                default: note(x - r * 0.08, y, r * 0.75, "#ffffff"); return;
+                case 6: if (Painted.fit("y_turn", x, y, r * 1.15)) return; ctx.beginPath(); ctx.arc(x, y + r * 0.05, r * 0.45, -2.4, 1.9); ctx.lineWidth = r * 0.18; ctx.lineCap = "round"; ctx.strokeStyle = "#7a4be0"; ctx.stroke(); poly("#7a4be0", 0, x - r * 0.68, y - r * 0.42, x - r * 0.1, y - r * 0.52, x - r * 0.42, y - r * 0.02); return;
+                default: if (Painted.fit("y_note", x, y, r * 1.2)) return; note(x - r * 0.08, y, r * 0.75, "#ffffff"); return;
             }
         }
         void button(Btn b)
@@ -364,7 +366,7 @@ namespace Bublinky
                 case "mic":
                     if (Mic.On) { double lv = listening ? Math.min(1, Mic.Level * 9) : 0; flat(b.x, b.y, r * (1.12 + lv * 0.3), r * (1.12 + lv * 0.3), "rgba(255,255,255,.55)"); }
                     else if (mode == "parrot") { double p = (t * 0.8) % 1; ctx.beginPath(); ctx.arc(b.x, b.y, r * (1 + p * 0.3), 0, TAU); ctx.lineWidth = r * 0.07; ctx.strokeStyle = $"rgba(255,255,255,{1 - p})"; ctx.stroke(); }
-                    disc(b.x, b.y, r, Mic.On ? listening ? "#ff453a" : "#ff9a3d" : "#9aa7bd"); micIcon(b.x, b.y, r * 0.72, "#ffffff"); if (!Mic.On && mode == "talk") line("#ffffff", r * 0.1, b.x - r * 0.45, b.y - r * 0.5, b.x + r * 0.45, b.y + r * 0.5); return;
+                    disc(b.x, b.y, r, Mic.On ? listening ? "#ff453a" : "#ff9a3d" : Painted.prop("y_btnB") ? "#3d8bff" : "#9aa7bd"); micIcon(b.x, b.y, r * 0.72, "#ffffff"); if (!Mic.On && mode == "talk") line("#ffffff", r * 0.1, b.x - r * 0.45, b.y - r * 0.5, b.x + r * 0.45, b.y + r * 0.5); return;
             }
             switch (b.id[0])
             {
@@ -387,8 +389,8 @@ namespace Bublinky
             string cur = mode == "calling" || mode == "talk" || mode == "ring" ? "dial" : mode; string[] tc = { "#35c759", "#ffb21f", "#3d8bff", "#ff6fa8" };
             for (int i = 0; i < 4; i++)
             {
-                var a = tab(i); bool on = TABS[i] == cur; double q = Math.min(a.w, a.h), x = a.x + a.w / 2, y = a.y + a.h / 2 + (pressed == "t" + i ? pressK * 3 : 0); box(a.x, a.y + 4, a.w, a.h, q * 0.3, Toon.deep(tc[i], 0.25)); box(a.x, a.y, a.w, a.h, q * 0.3, on ? "#ffffff" : tc[i]); if (on) box(a.x + 4, a.y + 4, a.w - 8, a.h - 8, q * 0.26, shade(tc[i], 0.1));
-                if (i == 0) handset(x, y, q * 0.3, "#ffffff", -0.75); else if (i == 1) { Toon.face("🐻", x - q * 0.17, y, q * 0.5); Toon.face("🐰", x + q * 0.2, y + q * 0.06, q * 0.5); } else if (i == 2) micIcon(x, y, q * 0.42, "#ffffff"); else { ctx.save(); ctx.translate(x, y); ctx.rotate(0.6); drawCrayon(0, 0, q * 0.24, q * 0.76, "#ffd12e", false); ctx.restore(); }
+                var a = tab(i); bool on = TABS[i] == cur; double q = Math.min(a.w, a.h), x = a.x + a.w / 2, y = a.y + a.h / 2 + (pressed == "t" + i ? pressK * 3 : 0); bool art = Painted.prop("y_sqR"); if (art) { if (on) box(a.x - 4, a.y - 4, a.w + 8, a.h + 8, q * 0.28, "#ffffff"); Painted.plate(tc[i], a.x, a.y, a.w, a.h, q * 0.34); } else { box(a.x, a.y + 4, a.w, a.h, q * 0.3, Toon.deep(tc[i], 0.25)); box(a.x, a.y, a.w, a.h, q * 0.3, on ? "#ffffff" : tc[i]); } if (on && !art) box(a.x + 4, a.y + 4, a.w - 8, a.h - 8, q * 0.26, shade(tc[i], 0.1));
+                if (i == 0) handset(x, y, q * 0.3, "#ffffff", -0.75); else if (i == 1) { Toon.face("🐻", x - q * 0.17, y, q * 0.5); Toon.face("🐰", x + q * 0.2, y + q * 0.06, q * 0.5); } else if (i == 2) micIcon(x, y, q * 0.42, "#ffffff"); else if (Painted.fit("y_crayon", x, y, q * 0.66)) { } else { ctx.save(); ctx.translate(x, y); ctx.rotate(0.6); drawCrayon(0, 0, q * 0.24, q * 0.76, "#ffd12e", false); ctx.restore(); }
             }
         }
 

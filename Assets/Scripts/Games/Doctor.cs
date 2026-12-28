@@ -48,7 +48,7 @@ namespace Bublinky
         // ---------- tools, drawn to size s around (x, y) ----------
         static void tool(int k, double x, double y, double s, double tilt = 0)
         {
-            ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(s, s); ctx.lineCap = "round"; ctx.lineJoin = "round";
+            ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(s, s); ctx.lineCap = "round"; ctx.lineJoin = "round"; if (k < 4 && Painted.fit(new[] { "p_stetho", "p_thermo", "p_syrup", "p_plaster" }[k], 0, 0, 1.12)) { ctx.restore(); return; }
             switch (k)
             {
                 case 0: // stethoscope
@@ -76,6 +76,10 @@ namespace Bublinky
             double x = Tx + slide * slide * W, y = Ty, s = Ts, lw = Math.max(2.5, s * 0.045); bool glad = joy > 0 || tickle > 0, well = step >= STEPS; string c = pet.c, limb = pet.e == "🐼" ? "#3a3645" : c;
             ctx.save(); ctx.translate(Math.sin(t * 30) * shake * 4, well ? -Math.abs(Math.sin(t * 5)) * s * 0.16 : -Math.abs(Math.sin(joy * Math.PI * 2)) * Math.min(1, joy) * s * 0.12);
             double br = 1 + Math.sin(t * (fever ? 3.4 : 2.2)) * 0.013; ctx.translate(x, bedY); ctx.scale(1 / br, br); ctx.translate(-x, -bedY);
+            bool painted = Painted.can(pet.e);
+            if (painted) Painted.sitting(pet.e, x, y, s, new Painted.Pose { face = glad || well || listen > 0 || gulp > 0 ? Painted.LAUGH : fever ? Painted.SAD : (t + 1) % 3.9 < 0.14 ? Painted.SHUT : Painted.CALM, lift = well ? 1 : fever ? -0.42 : 0, tilt = lookX * 0.05 + (well ? 0 : Math.sin(t * 40) * shake * 0.03), hat = well ? "bow" : fever ? "icebag" : null,
+                hold = !well ? null : () => { ctx.translate(0, -18); ctx.rotate(2.45); if (Painted.prop("p_lolly", 0, 16, 150, 0, 0.5, 0.95)) return; ctx.strokeStyle = "#ffffff"; ctx.lineCap = "round"; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -120); ctx.stroke(); foreach (var (r, q) in new[] { (58.0, "#d92f63"), (52.0, "#ff5a8c") }) flat(0, -160, r, r, q); ctx.strokeStyle = "#ffd6e3"; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(0, -160, 30, 0, 4.4); ctx.stroke(); flat(-20, -182, 13, 9, "rgba(255,255,255,.85)", -0.6); } });
+            else {
             tail(pet, x, y + s * 0.55, s, glad);
             Toon.plump(x, y + s * 1.5, s * 0.98, s * 0.9, c); Toon.plump(x, y + s * 1.62, s * 0.62, s * 0.62, pet.light); Toon.petShirt(pet.e, x, y, s, y + s * 1.5, s * 0.98, s * 0.9); Toon.glow(x, y + s * 0.92, s * 0.8, s * 0.3, "60,20,70", 0.28);
             // legs stretched towards us, with round soles
@@ -86,15 +90,16 @@ namespace Bublinky
             // arms: on the tummy when poorly, up in the air when well
             double up = well ? 1 : 0, wv = Math.sin(t * 10) * 0.15 * up;
             foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(x + sd * s * 0.82, y + s * 1.18); ctx.rotate(sd * (up > 0 ? -2.25 + wv : fever ? 0.75 : 0.1)); Toon.plump(0, s * 0.36, s * 0.23, s * 0.46, limb); if (Toon.sleeveOf(pet.e) is string sl) Toon.plump(0, s * 0.27, s * 0.25, s * 0.38, sl); if (well && sd > 0) { ctx.translate(0, s * 0.78); ctx.rotate(Math.PI + 0.2); ctx.strokeStyle = "#ffffff"; ctx.lineCap = "round"; ctx.lineWidth = s * 0.055; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s * 0.5); ctx.stroke(); soft(0, -s * 0.66, s * 0.22, s * 0.22, "#ff5a8c", lw * 0.7); ctx.strokeStyle = "#ffd6e3"; ctx.lineWidth = s * 0.05; ctx.beginPath(); ctx.arc(0, -s * 0.66, s * 0.11, 0.3, 4.9); ctx.stroke(); } ctx.restore(); }
+            }
             // the sore knee, later with the plaster
-            double kx = x - s * 0.78, ky = y + s * 2.08;
+            double kx = x - s * 0.78, ky = y + s * (painted ? 1.72 : 2.08);
             if (!plaster) { flat(kx, ky, s * 0.17, s * 0.13, "rgba(255,70,80,.45)"); ctx.strokeStyle = "#d8323c"; ctx.lineWidth = s * 0.035; ctx.lineCap = "round"; for (int i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(kx - s * 0.09, ky + i * s * 0.055 + s * 0.02); ctx.lineTo(kx + s * 0.09, ky + i * s * 0.055 - s * 0.02); ctx.stroke(); } }
             else tool(3, kx, ky, s * 0.52, 0.35);
-            head(pet, x, y, s, new PetFace { mood = glad || listen > 0 || gulp > 0 ? "glad" : fever ? "sad" : "normal", lookX = lookX, lookY = lookY, shake = well ? 0 : shake * 0.4, bow = well, trunkUp = well });
+            if (!painted) head(pet, x, y, s, new PetFace { mood = glad || listen > 0 || gulp > 0 ? "glad" : fever ? "sad" : "normal", lookX = lookX, lookY = lookY, shake = well ? 0 : shake * 0.4, bow = well, trunkUp = well });
             if (fever)
             {
                 // an ice bag on the head, and drops of sweat
-                ctx.save(); ctx.translate(x - s * 0.05, y - s * 0.93); ctx.rotate(-0.08 + Math.sin(t * 2) * 0.02); soft(0, 0, s * 0.46, s * 0.27, "#8fc9f5", lw * 0.9); for (int i = 0; i < 3; i++) { ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.save(); ctx.translate((i - 1) * s * 0.22, s * 0.05 * (i % 2)); ctx.rotate(i * 0.7); ctx.fillRect(-s * 0.06, -s * 0.06, s * 0.12, s * 0.12); ctx.restore(); } soft(0, -s * 0.27, s * 0.13, s * 0.08, "#ff5a6e", lw * 0.7); ctx.restore();
+                if (!painted) { ctx.save(); ctx.translate(x - s * 0.05, y - s * 0.93); ctx.rotate(-0.08 + Math.sin(t * 2) * 0.02); soft(0, 0, s * 0.46, s * 0.27, "#8fc9f5", lw * 0.9); for (int i = 0; i < 3; i++) { ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.save(); ctx.translate((i - 1) * s * 0.22, s * 0.05 * (i % 2)); ctx.rotate(i * 0.7); ctx.fillRect(-s * 0.06, -s * 0.06, s * 0.12, s * 0.12); ctx.restore(); } soft(0, -s * 0.27, s * 0.13, s * 0.08, "#ff5a6e", lw * 0.7); ctx.restore(); }
                 for (int i = 0; i < 2; i++) { double p = (t * 0.5 + i * 0.5) % 1, dx = x + (i == 0 ? -0.84 : 0.84) * s, dy = y + (-0.4 + p * 0.7) * s; ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.moveTo(dx, dy - s * 0.12); ctx.quadraticCurveTo(dx + s * 0.1, dy + s * 0.03, dx, dy + s * 0.07); ctx.quadraticCurveTo(dx - s * 0.1, dy + s * 0.03, dx, dy - s * 0.12); ctx.fillStyle = "#6fc4f2"; ctx.fill(); ctx.globalAlpha = 1; }
             }
             if (listen > 0)
@@ -104,7 +109,7 @@ namespace Bublinky
             if (therm > 0)
             {
                 // the thermometer in the mouth: the red column climbs
-                var m = target(1); double k = Math.min(1, (3 - therm) / 1.4), L = s * 0.95; ctx.save(); ctx.translate(m.x + slide * slide * W, m.y); ctx.rotate(-0.55); ctx.fillStyle = "#8fb4d6"; rrect(ctx, 0, -s * 0.095, L, s * 0.19, s * 0.095); ctx.fill(); ctx.fillStyle = "#ffffff"; rrect(ctx, s * 0.02, -s * 0.07, L - s * 0.04, s * 0.14, s * 0.07); ctx.fill(); ctx.fillStyle = "#ff4d4d"; rrect(ctx, s * 0.05, -s * 0.03, s * 0.1 + (L - s * 0.25) * k, s * 0.06, s * 0.03); ctx.fill(); ctx.restore();
+                var m = target(1); double k = Math.min(1, (3 - therm) / 1.4), L = s * 0.95; ctx.save(); ctx.translate(m.x + slide * slide * W, m.y); ctx.rotate(-0.55); if (Painted.prop("p_thermo", 0, 0, s * 1.05, 0.55 - 0.1, 0.04, 0.95)) { ctx.restore(); ctx.restore(); if (therm < 1.7) speechBubble("38,5 °C", x + s * 1.35, y - s * 0.35, Math.max(18, s * 0.24), Math.min(1, therm * 2)); return; } ctx.fillStyle = "#8fb4d6"; rrect(ctx, 0, -s * 0.095, L, s * 0.19, s * 0.095); ctx.fill(); ctx.fillStyle = "#ffffff"; rrect(ctx, s * 0.02, -s * 0.07, L - s * 0.04, s * 0.14, s * 0.07); ctx.fill(); ctx.fillStyle = "#ff4d4d"; rrect(ctx, s * 0.05, -s * 0.03, s * 0.1 + (L - s * 0.25) * k, s * 0.06, s * 0.03); ctx.fill(); ctx.restore();
             }
             ctx.restore();
             if (therm > 0 && therm < 1.7) speechBubble("38,5 °C", x + s * 1.35, y - s * 0.35, Math.max(18, s * 0.24), Math.min(1, therm * 2));
@@ -113,7 +118,7 @@ namespace Bublinky
         // ---------- the surgery ----------
         void backdrop()
         {
-            double fl = bedY + Ts * 1.1, s = Ts; var g = ctx.createLinearGradient(0, 0, 0, fl); g.addColorStop(0, "#e9faf4"); g.addColorStop(1, "#c4ecdf"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, fl);
+            double fl = bedY + Ts * 1.1, s = Ts; if (Painted.place("doctor", 0.636, fl, 0.48, 0.6)) return; var g = ctx.createLinearGradient(0, 0, 0, fl); g.addColorStop(0, "#e9faf4"); g.addColorStop(1, "#c4ecdf"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, fl);
             ctx.fillStyle = "rgba(255,255,255,.45)"; for (double x = 0; x < W; x += 56) ctx.fillRect(x, 0, 28, fl); double wy = bedY - s * 0.55; ctx.fillStyle = "#8ed3bd"; ctx.fillRect(0, wy, W, fl - wy); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, wy - 6, W, 10); ctx.fillStyle = "rgba(255,255,255,.2)"; for (double x = 10; x < W; x += 84) { rrect(ctx, x, wy + 16, 64, fl - wy - 32, 8); ctx.fill(); }
             var f = ctx.createLinearGradient(0, fl, 0, H); f.addColorStop(0, "#e6d3bb"); f.addColorStop(1, "#d3b995"); ctx.fillStyle = f; ctx.fillRect(0, fl, W, H - fl); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, fl - 8, W, 10); ctx.fillStyle = "rgba(43,35,64,.1)"; ctx.fillRect(0, fl + 2, W, 4);
             // cabinet with the red cross on the left, an animal eye chart below it when there is room
@@ -129,7 +134,7 @@ namespace Bublinky
         double bedW => Math.min(W * 0.94, Ts * 4.6);
         void drawBed()
         {
-            double w = bedW, x = Tx - w / 2, y = bedY, s = Ts; ctx.fillStyle = "rgba(43,35,64,.14)"; ctx.beginPath(); ctx.ellipse(Tx, y + s * 1.18, w * 0.52, s * 0.12, 0, 0, TAU); ctx.fill();
+            double w = bedW, x = Tx - w / 2, y = bedY, s = Ts; ctx.fillStyle = "rgba(43,35,64,.14)"; ctx.beginPath(); ctx.ellipse(Tx, y + s * 1.18, w * 0.52, s * 0.12, 0, 0, TAU); ctx.fill(); if (Painted.bed(Tx, y - s * 0.06, w, s * 1.28)) return;
             foreach (var u in new[] { 0.1, 0.9 }) { ctx.fillStyle = "#9fb0c2"; ctx.fillRect(x + w * u - s * 0.05, y + s * 0.3, s * 0.1, s * 0.72); flat(x + w * u, y + s * 1.07, s * 0.12, s * 0.12, "#4a4458"); flat(x + w * u, y + s * 1.07, s * 0.05, s * 0.05, "#c9d3de"); }
             ctx.fillStyle = "#7ea9d8"; rrect(ctx, x, y + s * 0.26, w, s * 0.26, s * 0.1); ctx.fill(); ctx.fillStyle = "#ffffff"; rrect(ctx, x - s * 0.03, y, w + s * 0.06, s * 0.34, s * 0.14); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#a9bfd6"; ctx.stroke();
             ctx.fillStyle = "#ffd6e3"; ctx.beginPath(); ctx.moveTo(x + w * 0.2, y + s * 0.02); ctx.lineTo(x + w * 0.8, y + s * 0.02); ctx.lineTo(x + w * 0.8, y + s * 0.62); for (int i = 0; i < 8; i++) { double u0 = x + w * (0.8 - i * 0.075), u1 = u0 - w * 0.075; ctx.quadraticCurveTo((u0 + u1) / 2, y + s * 0.76, u1, y + s * 0.62); } ctx.closePath(); ctx.fill(); for (int i = 0; i < 6; i++) tool(4, x + w * (0.26 + i * 0.096), y + s * (0.3 + (i % 2) * 0.13), s * 0.13);
@@ -138,10 +143,12 @@ namespace Bublinky
         void drawMonitor()
         {
             // heart monitor: quick and jagged while the animal is ill, calm with a smile when it is well
-            var (x, y, w) = monitor(); double h = w * 0.74; ctx.fillStyle = "#9fb0c2"; ctx.fillRect(x + w * 0.46, y + h, w * 0.08, bedY + Ts * 1.05 - y - h); ctx.fillStyle = "#7d8fa3"; rrect(ctx, x + w * 0.18, bedY + Ts * 1.02, w * 0.64, Ts * 0.09, 5); ctx.fill();
-            ctx.fillStyle = "#eef3f8"; rrect(ctx, x, y, w, h, w * 0.1); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#9fb0c2"; ctx.stroke(); double ix = x + w * 0.08, iy = y + h * 0.11, iw = w * 0.84, ih = h * 0.64; ctx.fillStyle = "#1f3b46"; rrect(ctx, ix, iy, iw, ih, w * 0.05); ctx.fill();
+            var (x, y, w) = monitor(); double h = w * 0.74, ix = x + w * 0.08, iy = y + h * 0.11, iw = w * 0.84, ih = h * 0.64; bool painted = Painted.prop("p_monitor");
+            if (painted) { double mw = w * 1.22, mh = mw * 1.418, mx = x - w * 0.11, my = bedY + Ts * 1.12 - mh; Painted.prop("p_monitor", mx, my, mw, 0, 0, 0); ix = mx + mw * 0.165; iy = my + mh * 0.105; iw = mw * 0.68; ih = mh * 0.32; }
+            else { ctx.fillStyle = "#9fb0c2"; ctx.fillRect(x + w * 0.46, y + h, w * 0.08, bedY + Ts * 1.05 - y - h); ctx.fillStyle = "#7d8fa3"; rrect(ctx, x + w * 0.18, bedY + Ts * 1.02, w * 0.64, Ts * 0.09, 5); ctx.fill();
+            ctx.fillStyle = "#eef3f8"; rrect(ctx, x, y, w, h, w * 0.1); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#9fb0c2"; ctx.stroke(); ctx.fillStyle = "#1f3b46"; rrect(ctx, ix, iy, iw, ih, w * 0.05); ctx.fill(); }
             ctx.strokeStyle = fever ? "#ff8a7a" : "#6ff0a8"; ctx.lineWidth = Math.max(2, w * 0.03); ctx.lineJoin = "round"; ctx.beginPath(); double per = fever ? 0.36 : 0.62;
-            for (int i = 0; i <= 40; i++) { double u = i / 40.0, q = ((u + t * (fever ? 0.55 : 0.3)) % per) / per, v = q < 0.08 ? q / 0.08 * 0.3 : q < 0.16 ? 0.3 - (q - 0.08) / 0.08 * 1.1 : q < 0.24 ? -0.8 + (q - 0.16) / 0.08 * 0.8 : 0; double px = ix + u * iw, py = iy + ih * (0.58 + v * 0.45); if (i == 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); } ctx.stroke();
+            for (int i = 0; i <= 40; i++) { double u = i / 40.0, q = ((u + t * (fever ? 0.55 : 0.3)) % per) / per, v = q < 0.08 ? q / 0.08 * 0.3 : q < 0.16 ? 0.3 - (q - 0.08) / 0.08 * 1.1 : q < 0.24 ? -0.8 + (q - 0.16) / 0.08 * 0.8 : 0; double px = ix + u * iw, py = iy + ih * (0.58 + v * 0.45); if (i == 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); } ctx.stroke(); if (painted) return;
             for (int i = 0; i < 3; i++) flat(x + w * (0.2 + i * 0.16), y + h * 0.88, w * 0.045, w * 0.045, i == 0 && beepT > 0 ? "#ffffff" : new[] { "#ff5a4e", "#ffc21a", "#3cc46e" }[i]); tool(4, x + w * 0.82, y + h * 0.88, w * 0.13);
         }
 
