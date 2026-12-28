@@ -50,7 +50,7 @@ namespace Bublinky
             E("crane", "Jeřáb", () => new CraneSite()), E("wreck", "Bourání", () => new WreckSite()), E("blocks", "Kostky", () => new BlockSite()), E("rocket", "Raketa", () => new RocketSite()),
             E("trace", "Obkresli", () => new TraceSite()), E("fix", "Dílna", () => new FixSite()), E("road", "Silnice", () => new RoadSite()), E("dig", "Bagr", () => new DigSite()) };
 
-        Site site; int cur = -1, stars, last = -1; readonly int[] rounds = new int[8]; int N => SITES.Length; double pop, pressK; int pressed = -1; bool demo;
+        Site site; protected int cur = -1, stars, last = -1; readonly int[] rounds = new int[8]; int N => SITES.Length; protected double pop, pressK; protected int pressed = -1; bool demo;
 
         // ---------- common places on the screen ----------
         /// <summary>The space for building and the shelf with the parts, on the right or (on a phone held upright) at the bottom.</summary>
@@ -109,12 +109,12 @@ namespace Bublinky
         public override void debug(string arg) { var p = arg.Split(new[] { '-' }, 2); int i = Array.FindIndex(SITES, e => e.id == p[0]); if (i < 0) return; if (p.Length > 1 && p[1].Length > 0 && char.IsDigit(p[1][0])) { rounds[i] = p[1][0] - '0'; p[1] = p[1].Substring(1); } open(i); iris = 0; guide.until = 0; if (p.Length > 1) site.debug(p[1]); }
 
         // ---------- the yard ----------
-        Rc cell(int i)
+        protected virtual Rc cell(int i)
         {
             int cols = N > 4 ? (wide ? (N == 6 ? 3 : 4) : 2) : wide ? N : 1, rows = (N + cols - 1) / cols; double top = TOP + 6, h = (H - top - 12 - SAFE_B) / rows, m = wide ? Math.max(12, W * 0.02) : 8, w = (W - m * 2) / cols;
             return new Rc(m + w * (i % cols), top + h * (i / cols), w, h);
         }
-        void yard()
+        protected virtual void yard()
         {
             cachedLayer("scene", "yard" + id, paintYard);
             for (int i = 0; i < N; i++)

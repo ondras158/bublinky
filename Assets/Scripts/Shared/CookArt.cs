@@ -7,7 +7,7 @@ using static Bublinky.Scenes;
 namespace Bublinky
 {
     /// <summary>Everything drawn for the cooking games: food, tools, kitchens and the street with houses. Soft colour areas, no outlines.</summary>
-    public static class CookArt
+    public static partial class CookArt
     {
         const double TAU = Math.PI * 2;
         static string dk(string c, double k = 0.18) => Toon.deep(c, k);
@@ -24,8 +24,7 @@ namespace Bublinky
         public static readonly Dictionary<string, string> POUR = new Dictionary<string, string> { { "flour", "#fffaf0" }, { "sugar", "#ffffff" }, { "salt", "#ffffff" }, { "water", "#7fd0ff" }, { "oil", "#ffd23f" }, { "🥛", "#ffffff" }, { "cocoa", "#8a5230" }, { "p_red", "#ff4b5e" }, { "p_yellow", "#ffd12e" }, { "p_blue", "#3d8bff" }, { "p_white", "#ffffff" }, { "p_pink", "#ff8fc8" }, { "p_green", "#4fd06a" } };
         public static void food(string id, double x, double y, double s)
         {
-            if (id.Length > 1 && char.IsSurrogate(id[0])) { foodArt(id, x, y, s); return; }
-            double k = Math.max(0.5, Math.ceil(s / 100 * 2) / 2); ctx.save(); ctx.translate(x, y); ctx.scale(s / 100, s / 100); Build.put(Build.pic("cf" + id, 104, 104, k, () => paint(id)), 0, 0, 104, 104); ctx.restore();
+            double k = Math.max(0.5, Math.ceil(s / 100 * 2) / 2); ctx.save(); ctx.translate(x, y); ctx.scale(s / 100, s / 100); Build.put(Build.pic("cf" + id, 104, 104, k, () => outlined("cf" + id, () => { if (id.Length > 1 && char.IsSurrogate(id[0])) foodArt(id, 0, 0, 96); else paint(id); }, k)), 0, 0, 104, 104); ctx.restore();
         }
         static void bag(string label) { vbox(-31, -34, 62, 80, 10, "#fff8ea", "#ecd9b4"); shape("#f7e8c8", -31, -26, -25, -44, 25, -44, 31, -26); for (int i = -2; i <= 2; i++) line("rgba(160,120,60,.25)", 2, i * 11, -42, i * 12, -28); box(-24, -14, 48, 46, 10, label); shine(-22, 8, 3, 26, 0.6, 0); }
         static void bottle(string c)
@@ -103,13 +102,13 @@ namespace Bublinky
         }
 
         // ---------- tools ----------
-        public static void whisk(double x, double y, double s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); foreach (var u in new[] { -20.0, -8.0, 8.0, 20.0 }) { ctx.beginPath(); ctx.moveTo(0, -58); ctx.bezierCurveTo(u * 1.6, -36, u * 1.5, 0, 0, 2); ctx.lineWidth = 4; ctx.strokeStyle = u < 0 ? "#dfe8f5" : "#aab8d2"; ctx.stroke(); } vbox(-8, -132, 16, 78, 8, "#ff8a6b", "#e2482f"); shine(-3, -106, 2, 16, 0.6, 0); ctx.restore(); }
-        public static void spoon(double x, double y, double s, string filled) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); vbox(-6, -128, 12, 112, 6, "#eebf82", "#c98a48"); O(0, -4, 21, 26, "#d9a05a"); flat(0, -4, 15, 19, filled ?? "#b87a3c"); ctx.restore(); }
-        public static void pin(double x, double y, double s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); flat(4, 30, 120, 12, "rgba(60,30,10,.18)"); foreach (var sd in new[] { -1, 1 }) vbox(sd * 122 - 24, -11, 48, 22, 11, "#ff8a6b", "#d9402e"); vbox(-106, -26, 212, 52, 20, "#ffe0b0", "#e8b06a", "#c98a48"); shine(-20, -13, 70, 4, 0.55, 0); ctx.restore(); }
+        static void whisk0(double x, double y, double s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); foreach (var u in new[] { -20.0, -8.0, 8.0, 20.0 }) { ctx.beginPath(); ctx.moveTo(0, -58); ctx.bezierCurveTo(u * 1.6, -36, u * 1.5, 0, 0, 2); ctx.lineWidth = 4; ctx.strokeStyle = u < 0 ? "#dfe8f5" : "#aab8d2"; ctx.stroke(); } vbox(-8, -132, 16, 78, 8, "#ff8a6b", "#e2482f"); shine(-3, -106, 2, 16, 0.6, 0); ctx.restore(); }
+        static void spoon0(double x, double y, double s, string filled) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); vbox(-6, -128, 12, 112, 6, "#eebf82", "#c98a48"); O(0, -4, 21, 26, "#d9a05a"); flat(0, -4, 15, 19, filled ?? "#b87a3c"); ctx.restore(); }
+        static void pin0(double x, double y, double s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); flat(4, 30, 120, 12, "rgba(60,30,10,.18)"); foreach (var sd in new[] { -1, 1 }) vbox(sd * 122 - 24, -11, 48, 22, 11, "#ff8a6b", "#d9402e"); vbox(-106, -26, 212, 52, 20, "#ffe0b0", "#e8b06a", "#c98a48"); shine(-20, -13, 70, 4, 0.55, 0); ctx.restore(); }
         public static void cutter(double x, double y, double s, double a) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); line("#ff6b4a", 13, 8, -8, 34, -38); line("#ff9d80", 5, 10, -12, 32, -38); O(0, 0, 22, 22, "#dfe8f5"); ctx.save(); ctx.rotate(a); for (int i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); flat(12, 0, 3.4, 3.4, "#a9b7d6"); } ctx.restore(); flat(0, 0, 6, 6, "#ff6b4a"); ctx.restore(); }
-        public static void knife(double x, double y, double s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-10, -88); ctx.lineTo(16, -88); ctx.quadraticCurveTo(20, -20, -10, 0); ctx.closePath(); ctx.fillStyle = lin(-10, 0, 18, 0, "#ffffff", "#dbe5f3", "#a9b7d6"); ctx.fill(); vbox(-12, -144, 26, 60, 10, "#6fc4f2", "#2f7dd0"); flat(1, -126, 3, 3, "#ffffff"); flat(1, -104, 3, 3, "#ffffff"); ctx.restore(); }
-        public static void peeler(double x, double y, double s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); box(-26, -7, 52, 12, 6, "#dfe8f5"); box(-20, -3, 40, 4, 2, "#8794b4"); line("#a9b7d6", 6, -24, -4, -10, -24, 10, -24, 24, -4); vbox(-8, -84, 16, 62, 8, "#7ee08c", "#2fa85a"); ctx.restore(); }
-        public static void flame(double x, double y, double h, bool eyes = true)
+        static void knife0(double x, double y, double s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-10, -88); ctx.lineTo(16, -88); ctx.quadraticCurveTo(20, -20, -10, 0); ctx.closePath(); ctx.fillStyle = lin(-10, 0, 18, 0, "#ffffff", "#dbe5f3", "#a9b7d6"); ctx.fill(); vbox(-12, -144, 26, 60, 10, "#6fc4f2", "#2f7dd0"); flat(1, -126, 3, 3, "#ffffff"); flat(1, -104, 3, 3, "#ffffff"); ctx.restore(); }
+        static void peeler0(double x, double y, double s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); box(-26, -7, 52, 12, 6, "#dfe8f5"); box(-20, -3, 40, 4, 2, "#8794b4"); line("#a9b7d6", 6, -24, -4, -10, -24, 10, -24, 24, -4); vbox(-8, -84, 16, 62, 8, "#7ee08c", "#2fa85a"); ctx.restore(); }
+        static void flame0(double x, double y, double h, bool eyes)
         {
             void drop(string c, double k) { double w = h * 0.42 * k, q = h * k; ctx.beginPath(); ctx.moveTo(x + w * 0.1, y - q); ctx.bezierCurveTo(x + w * 0.3, y - q * 0.7, x + w, y - q * 0.55, x + w, y - q * 0.28); ctx.bezierCurveTo(x + w, y + q * 0.04, x - w, y + q * 0.04, x - w, y - q * 0.28); ctx.bezierCurveTo(x - w, y - q * 0.5, x - w * 0.25, y - q * 0.55, x + w * 0.1, y - q); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); }
             drop("#ff6a1f", 1); drop("#ffa52a", 0.78); drop("#ffe45c", 0.5); if (eyes) face(x, y - h * 0.3, h * 0.0085);
@@ -218,22 +217,6 @@ namespace Bublinky
             { "pizza", new Look { wall = "#ffe0b0", tile = "#ffd08a", wood = "#e08a4a", cloth = "#ff8a6b", accent = "#e2482f" } }, { "cakes", new Look { wall = "#ffdceb", tile = "#ffc4dc", wood = "#f59ac0", cloth = "#ff9dc4", accent = "#e2568f" } },
             { "ice", new Look { wall = "#c9f0ff", tile = "#a8e2fa", wood = "#6fc4ea", cloth = "#7fd0f5", accent = "#2f8fd8" } }, { "burger", new Look { wall = "#fff0b8", tile = "#ffe08a", wood = "#e8a83a", cloth = "#ffc84a", accent = "#d9602a" } },
             { "soup", new Look { wall = "#d9f5c8", tile = "#c0eaa8", wood = "#7fc05a", cloth = "#8fd46a", accent = "#3f9a42" } }, { "magic", new Look { wall = "#7a5cc8", tile = "#8a6cd8", wood = "#54409a", cloth = "#9a7ae8", accent = "#ffd12e" } } };
-        /// <summary>The kitchen seen from the front; gy = where the worktop begins.</summary>
-        public static void kitchen(string id, double gy)
-        {
-            var c = LOOKS[id]; double k = Math.min(W, H) / 720, q = 86 * k; vfill(0, 0, W, gy, lt(c.wall, 0.25), c.wall); bool magic = id == "magic";
-            if (magic) { for (int i = 0; i < 40; i++) { double x = i * 0.618 % 1 * W, y = i * 0.377 % 1 * gy; if (i % 5 == 0) { starPath(x, y, 9 * k); ctx.fillStyle = "rgba(255,226,120,.8)"; ctx.fill(); } else flat(x, y, 2.6 * k, 2.6 * k, "rgba(255,255,255,.55)"); } flat(W * 0.86, gy * 0.42, 62 * k, 62 * k, "#ffe9a0"); flat(W * 0.86 + 24 * k, gy * 0.42 - 12 * k, 54 * k, 54 * k, "#8064cc"); }
-            else for (int r = 0; gy - r * q > -q; r++) for (double x = r % 2 * q / 2 - q; x < W; x += q) box(x + 2, gy - (r + 1) * q + 2, q - 4, q - 4, 9 * k, (int)(x / q + r * 2 + 40) % 5 == 0 ? c.tile : "rgba(255,255,255,.38)");
-            // shelves with jars left and right
-            if (W > H) foreach (var sd in new[] { -1, 1 })
-                {
-                    double x = W / 2 + sd * W * 0.36, y = gy * 0.66, w = 190 * k; box(x - w / 2, y + 5 * k, w, 12 * k, 5, dk(c.wood, 0.2)); box(x - w / 2, y, w, 12 * k, 5, c.wood);
-                    for (int i = 0; i < 3; i++) { double u = x + (i - 1) * 58 * k; string jc = new[] { "#ff7a6b", "#ffd12e", "#5cc8ff", "#7ed957", "#ff9dc4", "#b48cff" }[(i + (sd > 0 ? 3 : 0)) % 6]; if (magic) { ctx.save(); ctx.translate(u, y - 40 * k); ctx.scale(k * 0.85, k * 0.85); bottle(jc); ctx.restore(); } else { vbox(u - 20 * k, y - 50 * k, 40 * k, 50 * k, 9 * k, "rgba(255,255,255,.95)", "rgba(225,238,250,.95)"); box(u - 16 * k, y - 32 * k, 32 * k, 29 * k, 6 * k, jc); box(u - 22 * k, y - 60 * k, 44 * k, 13 * k, 5 * k, c.accent); } }
-                }
-            // worktop
-            vfill(0, gy, W, H - gy, lt(c.wood, 0.42), lt(c.wood, 0.12)); vfill(0, gy, W, 12 * k, "rgba(255,255,255,.75)", "rgba(255,255,255,.35)"); double th = Math.min(H - gy, 150 * k); vfill(0, gy + th, W, Math.max(0, H - gy - th), c.wood, dk(c.wood, 0.15)); vfill(0, gy + th, W, 14 * k, "rgba(60,20,20,.25)", "rgba(60,20,20,0)");
-            for (double x = 40 * k; x < W; x += 250 * k) { box(x, gy + th + 26 * k, 210 * k, H, 14 * k, lt(c.wood, 0.14)); box(x + 85 * k, gy + th + 44 * k, 40 * k, 9 * k, 4 * k, "#ffffff"); }
-        }
         /// <summary>The table seen from above.</summary>
         public static void table(string id)
         {
@@ -243,35 +226,5 @@ namespace Bublinky
         /// <summary>A cutting board, w x h around the middle.</summary>
         public static void board(double w, double h, string c = "#e8b06a") { box(-w / 2 + 3, -h / 2 + 12, w, h, 34, "rgba(80,40,10,.22)"); box(-w / 2, -h / 2 + 6, w, h, 34, dk(c, 0.22)); vbox(-w / 2, -h / 2, w, h, 34, lt(c, 0.4), lt(c, 0.12)); for (int i = 0; i < 5; i++) { double y = -h / 2 + h * (i + 0.7) / 5.4; curve("rgba(150,85,30,.22)", 3, -w / 2 + 26 + i * 13 % 40, y, 0, y + (i % 2 == 0 ? 12 : -12), w / 2 - 30 - i * 17 % 50, y); } flat(w / 2 - 26, -h / 2 + 26, 9, 9, dk(c, 0.25)); }
 
-        // ---------- the street ----------
-        public static void streetYard(bool wide)
-        {
-            double k = Math.min(W, H) / 720, gy = Math.max(70, H * 0.17); BuildArt.season = BuildArt.SPRING; BuildArt.place(gy, false); int rows = wide ? 2 : 3; double top = TOP + 6, h = (H - top - 12 - SAFE_B) / rows, rw = 46 * k;
-            for (int i = 0; i < rows; i++) { double y = top + h * (i + 1) - Math.min(h * 0.26, 74 * k); vfill(0, y - 7 * k, W, rw + 14 * k, "#fff6e2", "#e8d3ae"); vfill(0, y, W, rw, "#ffe2ae", "#f3c98a"); for (double x = (i % 2) * 40 * k; x < W; x += 84 * k) flat(x, y + rw * 0.5, 26 * k, 8 * k, "rgba(255,255,255,.5)"); }
-        }
-        static void door(double x, double y, string c, double s = 1) { box(x - 17 * s, y - 50 * s, 34 * s, 50 * s, 15 * s, "#ffffff"); vbox(x - 13 * s, y - 46 * s, 26 * s, 46 * s, 12 * s, lt(c, 0.25), c); flat(x + 7 * s, y - 20 * s, 2.6 * s, 2.6 * s, "#ffe27a"); }
-        static void window(double x, double y, double r) { flat(x, y, r + 5, r + 5, "#ffffff"); flat(x, y, r, r, "#8fdcff"); shine(x - r * 0.3, y - r * 0.3, r * 0.35, r * 0.2, 0.8); }
-        static void awning(double x, double y, double w, string c) { int n = 6; double q = w / n; for (int i = 0; i < n; i++) { string f = i % 2 == 0 ? c : "#ffffff"; box(x - w / 2 + i * q, y, q + 0.5, 20, 0, f); flat(x - w / 2 + (i + 0.5) * q, y + 20, q / 2, 7, f); } }
-        /// <summary>A house in 220 x 190, standing on y = 82.</summary>
-        public static void house(string id)
-        {
-            flat(0, 82, 100, 12, "rgba(60,40,20,.22)");
-            switch (id)
-            {
-                case "pizza":
-                    vbox(-70, -8, 140, 90, 14, "#fff0d2", "#ffcf96"); door(0, 82, "#e2482f"); window(-44, 34, 13); window(44, 34, 13);
-                    ctx.beginPath(); ctx.moveTo(-104, 2); ctx.quadraticCurveTo(0, 30, 104, 2); ctx.lineTo(6, -92); ctx.quadraticCurveTo(0, -97, -6, -92); ctx.closePath(); ctx.fillStyle = lin(0, -92, 0, 14, "#ffe27a", "#ffc02e"); ctx.fill(); ctx.lineWidth = 17; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-100, 0); ctx.quadraticCurveTo(0, 30, 100, 0); ctx.strokeStyle = "#c8752a"; ctx.stroke(); ctx.lineWidth = 11; ctx.strokeStyle = "#f0a850"; ctx.stroke(); foreach (var (u, v) in new[] { (-38.0, -12.0), (4.0, -46.0), (36.0, -14.0) }) { O(u, v, 14, 14, "#ef5a42"); flat(u - 4, v - 3, 3, 2.4, "#ffc9b4"); flat(u + 5, v + 4, 3, 2.4, "#ffc9b4"); } flat(-6, -14, 9, 5, "#46b550", 0.5); flat(18, -28, 8, 4.6, "#46b550", -0.6); break;
-                case "cakes":
-                    vbox(-84, 12, 168, 70, 16, "#ffe6a7", "#eec070"); vbox(-60, -44, 120, 60, 14, "#ffd9e6", "#ff9dc4"); foreach (var (x0, w, y, c) in new[] { (-88.0, 176.0, 6.0, "#ff7eb6"), (-64.0, 128.0, -52.0, "#fffaf4") }) { box(x0, y, w, 20, 10, c); int n = (int)(w / 22); for (int i = 0; i < n; i++) box(x0 + 5 + i * (w - 10) / n, y + 6, (w - 10) / n - 3, 18 + i * 5 % 3 * 6, 7, c); } door(0, 82, "#e2568f"); window(-50, 52, 11); window(50, 52, 11); foreach (var (u, c) in new[] { (-32.0, "#3d8bff"), (0.0, "#ffc21a"), (32.0, "#3cc46e") }) { box(u - 5, -82, 10, 32, 4, c); flame(u, -80, 18, false); } window(0, -16, 12); break;
-                case "ice":
-                    waffle(0, -6, 128, 104); vbox(-52, 10, 104, 72, 14, "#eafaff", "#a8e2fa"); awning(0, 6, 124, "#ff7eb6"); door(-20, 82, "#2f8fd8"); window(26, 54, 13); scoop(-34, -22, 38, "#ff9dc4", 0); scoop(34, -22, 38, "#8fe0b8", 0); scoop(0, -54, 38, "#fff0c0", 0); O(4, -88, 10, 10, "#f0303c"); break;
-                case "burger":
-                    vbox(-86, 24, 172, 58, 20, "#ffcf87", "#d98a3a"); ctx.save(); ctx.translate(0, 18); ctx.scale(0.92, 1); layer("lettuce"); ctx.translate(0, -18); layer("patty"); ctx.translate(0, -18); layer("cheese"); ctx.translate(0, -20); ctx.scale(1, 1.15); layer("top"); ctx.restore(); door(0, 84, "#d9602a", 0.92); window(-52, 56, 11); window(52, 56, 11); face(0, -46, 1); break;
-                case "soup":
-                    foreach (var sd in new[] { -1, 1 }) box(sd * 92 - 15, 6, 30, 18, 8, "#2f8a3c"); vbox(-82, -26, 164, 108, 26, "#8fe07c", "#3fa84a"); shine(-66, 22, 5, 30, 0.5, 0); door(0, 82, "#ff8a1f"); window(-46, 34, 13); window(46, 34, 13); box(-92, -38, 184, 18, 9, "#eef4fb"); ctx.beginPath(); ctx.moveTo(-84, -36); ctx.bezierCurveTo(-70, -78, 70, -78, 84, -36); ctx.closePath(); ctx.fillStyle = lin(0, -72, 0, -36, "#c8f5b4", "#58bf5a"); ctx.fill(); flat(0, -72, 12, 9, "#ff8a1f"); foreach (var u in new[] { -30, 30 }) curve("rgba(255,255,255,.85)", 7, u, -76, u - 12, -84, u, -92); break;
-                case "magic":
-                    ctx.beginPath(); ctx.moveTo(-62, 0); ctx.bezierCurveTo(-104, 40, -80, 82, -56, 82); ctx.lineTo(56, 82); ctx.bezierCurveTo(80, 82, 104, 40, 62, 0); ctx.closePath(); ctx.fillStyle = lin(0, 0, 0, 82, "#8a7ac8", "#4e4490"); ctx.fill(); door(0, 82, "#3cc46e"); window(-46, 42, 12); window(46, 42, 12); ctx.beginPath(); ctx.moveTo(-72, -2); ctx.quadraticCurveTo(-24, -40, -6, -78); ctx.quadraticCurveTo(8, -96, 34, -84); ctx.quadraticCurveTo(22, -76, 28, -52); ctx.quadraticCurveTo(38, -20, 72, -2); ctx.closePath(); ctx.fillStyle = lin(-70, 0, 70, 0, "#a57cf5", "#6a3fd0"); ctx.fill(); flat(0, 0, 100, 15, "#5a34b8"); flat(0, -3, 98, 12, "#8b5cf6"); box(-54, -20, 108, 13, 5, "#ffd12e"); foreach (var (u, v, r) in new[] { (0.0, -44.0, 13.0), (-28.0, -28.0, 7.0), (24.0, -30.0, 6.0) }) { starPath(u, v, r); ctx.fillStyle = "#ffe45c"; ctx.fill(); } foreach (var (u, v, r) in new[] { (76.0, -36.0, 10.0), (90.0, -58.0, 7.0), (-80.0, -34.0, 8.0) }) BuildArt.bubble(u, v, r); break;
-            }
-        }
     }
 }
