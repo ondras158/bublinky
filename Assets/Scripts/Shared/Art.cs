@@ -134,7 +134,7 @@ namespace Bublinky
 
         /// <summary>Any thing by its emoji: a drawn animal, vehicle or object, the emoji only as a last resort.</summary>
         public static void itemArt(string e, double x, double y, double s)
-        {
+        { if (Painted.thing(e, x, y, s)) return;
             if (ART_BY_EMOJI.ContainsKey(e)) { animalArt(e, x, y, s); return; }
             if (VEHICLE_BY_EMOJI.TryGetValue(e, out var v)) { drawVehicle(v.k, x, y + s * 0.3, s * 1.05, new VOpt { face = 1, col = v.c, air = v.k == "plane" || v.k == "heli" }); return; }
             if (PIC_BY_EMOJI.TryGetValue(e, out var pic) && drawlearn != null && drawlearn.art(pic, x, y, s)) return;
@@ -173,7 +173,7 @@ namespace Bublinky
         }
 
         public static void foodArt(string e, double x, double y, double s)
-        {
+        { if (Painted.thing(e, x, y, s)) return;
             var pic = Emoji.Food(Emoji.Key(e));
             if (pic != null) { if (!CookArt.solid && !Ctx.lineArt && s > 24 && e != "🥛" && !(inGame && current is Cook)) { double o = Math.max(1, Math.min(2.6, s * 0.014)); for (int i = 0; i < 8; i++) { double a = i * Math.PI / 4; ctx.drawTinted(pic, x - s * 0.52 + Math.cos(a) * o, y - s * 0.52 + Math.sin(a) * o, s * 1.04, s * 1.04, "#7a3b52"); } } ctx.drawImage(pic, x - s * 0.52, y - s * 0.52, s * 1.04, s * 1.04); return; }
             double lw = Math.max(2.5, s * 0.035);

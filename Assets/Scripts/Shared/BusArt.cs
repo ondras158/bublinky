@@ -33,8 +33,8 @@ namespace Bublinky
     {
         public static readonly string[] BUS_COLORS = { "#ffc21a", "#ff5a4e", "#3d8bff", "#3cc46e", "#ff7eb6", "#a066ff" };
         /// <summary>Places on the bus: the middles of its wheels, of the door, of the front window.</summary>
-        public const double BW0 = -132, BW1 = 152, DOOR = 78, WR = 37;
-        public static double seatX(int i) => -187 + i * 51;
+        public const double BW0 = -132, BW1 = 152, WR = 37; public static double DOOR => painted ? 88.5 : 78;
+        public static double seatX(int i) => painted ? PX(102.5 + i * 110.4) : -187 + i * 51;
         const double WY = -176;
 
         static void busBody(string c)
@@ -84,7 +84,7 @@ namespace Bublinky
 
         /// <summary>The whole bus with its wheels at (x, y); s = pixels per unit.</summary>
         public static void bus(BusLook b, double x, double y, double s)
-        {
+        { if (painted) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); paintedBus(b, s); ctx.restore(); return; }
             ctx.save(); ctx.translate(x, y); ctx.scale(s, s); glow(0, 2, 250, 16, "30,30,60", 0.45); double drop = (2 - b.air[0] - b.air[1]) * 4;
             ctx.save(); ctx.translate(0, drop - b.hop); ctx.rotate(b.tilt + (b.air[0] - b.air[1]) * -0.018);
             void body(string c) => Build.put(Build.pic("bus" + c, 480, 262, s, () => { ctx.translate(0, 122); busBody(c); }), 0, -122, 480, 262);
@@ -122,7 +122,7 @@ namespace Bublinky
         // ---------- the town ----------
         /// <summary>The school, its foot at y = 0; 520 units wide, 392 high with the flag.</summary>
         public static void school()
-        {
+        { if (Painted.standing(T("school"), 0, 4, 392)) return;
             const string C = "#ffb08a", R = "#d8503f"; glow(0, 2, 250, 11, "20,60,40", 0.45);
             wall(-230, -196, 460, C, false); for (int i = 0; i < 22; i++) box(-214 + i * 97 % 405, -178 + i * 53 % 150, 18, 6, 2, "rgba(200,80,55,.2)");
             foreach (var d in new[] { -1, 1 }) { ctx.save(); ctx.translate(d * 152, 0); roof(R, -238, -188, -96, -188, -76, -238, 76, -238, 96, -188); box(-97, -192, 194, 9, 4, "#ffffff"); box(-97, -185, 194, 3, 1.5, "#d9b8ac"); ctx.restore(); }
@@ -137,14 +137,15 @@ namespace Bublinky
             for (int i = 0; i < 3; i++) box(-74 + i * 8, -7 - i * 7, 148 - i * 16, 9, 2, new[] { "#aeb6c8", "#c9d0de", "#e6eaf2" }[i]); box(-49, -136, 98, 116, 8, "#ffffff"); foreach (var x in new[] { -43.0, 2.0 }) { vbox(x, -130, 41, 110, 5, "#5bb8f5", "#2f7fd6"); vbox(x + 6, -123, 29, 48, 4, "#c4eaff", "#f2fbff"); shape("rgba(255,255,255,.7)", x + 10, -80, x + 18, -80, x + 32, -118, x + 24, -118); flat(x < 0 ? -7 : 7, -64, 3.6, 3.6, "#ffe08a"); }
             foreach (var d in new[] { -1, 1 }) { ctx.save(); ctx.translate(d * 150, 2); hedge(); ctx.restore(); }
         }
-        public static void schoolAt(double x, double y, double s) => stand("busschool", 540, 420, x, y, s, school);
+        public static void schoolAt(double x, double y, double s) { if (!paintedGoal("school", x, y, s, 0)) stand("busschool", 540, 420, x, y, s, school); }
         static void busSign(double x, double y, double k = 1)
         {
             ctx.save(); ctx.translate(x, y); ctx.scale(k, k); glow(0, 0, 24, 6, "40,40,70", 0.4); box(-4, -150, 8, 150, 4, "#8794b4"); box(-31, -204, 62, 66, 14, "#ffffff"); box(-27, -200, 54, 58, 11, "#3d8bff");
             box(-19, -188, 38, 27, 7, "#ffc21a"); for (int i = 0; i < 3; i++) box(-15 + i * 11, -183, 8, 9, 2, "#e8f6ff"); foreach (var d in new[] { -10.0, 10.0 }) flat(d, -160, 5, 5, "#2f2a44"); ctx.restore();
         }
         /// <summary>A bus stop on the near pavement: a glass shelter with a bench and a picture of the bus, its foot at (x, y).</summary>
-        public static void busStop(double x, double y, double s) => stand("busstop", 240, 236, x, y, s, () =>
+        public static void busStop(double x, double y, double s) { if (!Painted.prop(T("stop"), x + 34 * s, y + 6 * s, 316 * s, 0, 0.5, 0.985)) busStop0(x, y, s); }
+        static void busStop0(double x, double y, double s) => stand("busstop", 240, 236, x, y, s, () =>
         {
             glow(0, 2, 112, 9, "70,50,30", 0.4); vbox(-90, -168, 180, 160, 6, "rgba(200,236,255,.5)", "rgba(225,245,255,.62)"); shape("rgba(255,255,255,.45)", -62, -14, -34, -14, 14, -164, -14, -164); shape("rgba(255,255,255,.35)", -22, -14, -12, -14, 36, -164, 26, -164);
             box(34, -138, 44, 62, 5, "#ffffff"); vbox(38, -134, 36, 54, 3, "#8fd6ff", "#c9f0a8"); box(41, -108, 30, 15, 4, "#ffc21a"); for (int i = 0; i < 3; i++) box(44 + i * 9, -105, 6.5, 6, 1.5, "#e8f6ff"); flat(48, -93, 3.6, 3.6, "#2f2a44"); flat(64, -93, 3.6, 3.6, "#2f2a44");
@@ -152,9 +153,9 @@ namespace Bublinky
             foreach (var u in new[] { -62.0, 48.0 }) box(u, -34, 9, 33, 3, "#4f6fb8"); box(-76, -46, 146, 13, 5, "#b36f3c"); box(-76, -48, 146, 9, 4, "#e5a266"); box(-76, -72, 100, 9, 4, "#e5a266"); box(-76, -65, 100, 3, 1.5, "#b36f3c");
             box(-112, -190, 224, 28, 13, "#c43c36"); vbox(-112, -194, 224, 25, 12, "#ff8d7c", "#f2594c"); box(-98, -190, 196, 5, 2.5, "rgba(255,255,255,.5)"); for (int i = 0; i < 11; i++) { ctx.beginPath(); ctx.arc(-100 + i * 20, -169, 10, 0, Math.PI); ctx.closePath(); ctx.fillStyle = i % 2 == 0 ? "#ffffff" : "#f2594c"; ctx.fill(); }
         });
-        public static void busStopSign(double x, double y, double k) => busSign(x, y, k);
+        public static void busStopSign(double x, double y, double k) { if (!Painted.prop("t_stop")) busSign(x, y, k); }
         public static void trafficLight(double x, double y, double k, int on)
-        {
+        { if (paintedLight(x, y, k, on)) return;
             ctx.save(); ctx.translate(x, y); ctx.scale(k, k); glow(0, 0, 26, 6, "40,40,70", 0.4); box(-5, -150, 10, 150, 4, "#6b7899"); box(-28, -272, 56, 138, 18, "#2f2a44"); box(-25, -270, 50, 130, 16, "#4d4468");
             for (int i = 0; i < 3; i++) { string c = new[] { "#ff453a", "#ffb82e", "#3ed05a" }[i]; double y0 = -248 + i * 43; flat(0, y0, 18, 18, "#2f2a44"); flat(0, y0, 15.5, 15.5, i == on ? c : dk(c, 0.62)); if (i == on) glow(0, y0, 48, 48, i == 0 ? "255,70,60" : i == 1 ? "255,190,50" : "70,220,100", 0.7); flat(-5, y0 - 6, 5, 3, "rgba(255,255,255,.55)", -0.5); } ctx.restore();
         }
@@ -169,7 +170,7 @@ namespace Bublinky
             if (a <= 0.01) return; ctx.globalAlpha = a * 0.7; var c = new[] { "#ff6b5c", "#ffa04a", "#ffe04a", "#6fd86a", "#55b1f0", "#a56cf5" }; for (int i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(x, y, r * (1 - i * 0.055), Math.PI, TAU); ctx.lineWidth = r * 0.058; ctx.strokeStyle = c[i]; ctx.stroke(); } ctx.globalAlpha = 1;
         }
         public static void garage(double gy)
-        {
+        { if (Painted.place("garage", 0.545, gy)) return;
             double k = Math.min(W, H) / 720; vfill(0, 0, W, gy, "#8fd3f0", "#cdeefb"); for (double x = 0; x < W; x += 92 * k) line("rgba(255,255,255,.35)", 3, x, 0, x, gy); for (double y = gy; y > 0; y -= 58 * k) line("rgba(255,255,255,.35)", 3, 0, y, W, y);
             vfill(0, gy - 74 * k, W, 74 * k, "#ffb84a", "#ff9a2e"); box(0, gy - 80 * k, W, 9 * k, 4, "#ffffff"); vfill(0, gy, W, H - gy, "#aab4cf", "#8b96b8"); for (int i = 0; i < 9; i++) shape("rgba(255,255,255,.1)", W * i / 8 - 30 * k, gy, W * i / 8 + 30 * k, gy, W * i / 8 - 10 * k, H, W * i / 8 - 110 * k, H);
             CookArt.busWorkshop(gy, k);
@@ -199,6 +200,6 @@ namespace Bublinky
         public static void sponge(double x, double y, double s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(-0.12); box(-46, -24, 92, 58, 16, "#e59a1c"); vbox(-46, -28, 92, 54, 16, "#ffe27a", "#ffc83a"); foreach (var (u, v, r) in new[] { (-26.0, -8.0, 6.0), (-4.0, 6.0, 5.0), (16.0, -10.0, 7.0), (30.0, 10.0, 5.0), (-30.0, 12.0, 4.0) }) flat(u, v, r, r * 0.8, "#eba72a"); foreach (var (u, v, r) in new[] { (-40.0, -26.0, 13.0), (-20.0, -33.0, 16.0), (6.0, -31.0, 15.0), (30.0, -28.0, 14.0) }) bubble(u, v, r); ctx.restore(); }
         public static void pump(double x, double y, double s, double press) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); box(-44, 44, 88, 16, 7, "#4a5472"); box(-6, -52 + press * 42, 12, 60, 4, "#c9d3e6"); box(-38, -66 + press * 42, 76, 18, 9, "#c23a34"); box(-38, -69 + press * 42, 76, 16, 8, "#ff6b5c"); vbox(-20, -8, 40, 54, 9, "#7db8ff", "#3d8bff"); box(-14, -2, 7, 40, 3, "rgba(255,255,255,.5)"); flat(26, 20, 13, 13, "#ffffff"); line("#ff5a4e", 3.5, 26, 20, 26 + Math.cos(-2.2 + press * 2) * 9, 20 + Math.sin(-2.2 + press * 2) * 9); ctx.restore(); }
         public static void nozzle(double x, double y, double s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); line("#8794b4", 11, -42, 0, -14, 0); line("#c9d3e6", 5, -42, -2, -14, -2); box(-18, -17, 56, 34, 11, "#259a52"); vbox(-18, -19, 56, 32, 11, "#74e08a", "#3cc46e"); box(18, 2, 20, 48, 9, "#259a52"); box(18, 0, 18, 46, 9, "#3cc46e"); ctx.beginPath(); ctx.moveTo(-6, 13); ctx.quadraticCurveTo(-4, 40, 20, 38); ctx.lineWidth = 6; ctx.strokeStyle = "#4a5472"; ctx.stroke(); ctx.restore(); }
-        public static void pot(double x, double y, double s, string c) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); flat(0, 34, 34, 8, "rgba(43,35,64,.18)"); vbox(-31, -20, 62, 54, 11, "#c3cfe8", "#8f9fc4"); vbox(-31, -5, 62, 27, 0, lt(c, 0.2), c); flat(0, -20, 32, 12, "#a9b7d6"); flat(0, -20, 27, 9, dk(c, 0.1)); flat(-3, -21, 21, 6, lt(c, 0.25)); box(12, -20, 10, 28, 5, dk(c, 0.1)); ctx.restore(); }
+        public static void pot(double x, double y, double s, string c) { if (paintPot(x, y + 6 * s, 78 * s, c)) return; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); flat(0, 34, 34, 8, "rgba(43,35,64,.18)"); vbox(-31, -20, 62, 54, 11, "#c3cfe8", "#8f9fc4"); vbox(-31, -5, 62, 27, 0, lt(c, 0.2), c); flat(0, -20, 32, 12, "#a9b7d6"); flat(0, -20, 27, 9, dk(c, 0.1)); flat(-3, -21, 21, 6, lt(c, 0.25)); box(12, -20, 10, 28, 5, dk(c, 0.1)); ctx.restore(); }
     }
 }

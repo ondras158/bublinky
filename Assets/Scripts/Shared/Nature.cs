@@ -62,7 +62,7 @@ namespace Bublinky
             ctx.beginPath(); for (double x = -12; x <= W + 12; x += 12) ctx.lineTo(x, y0 + Math.sin(x / W * TAU * waves + ph) * amp); ctx.lineWidth = Math.max(1.2, k * 0.0034); ctx.lineJoin = "round"; ctx.strokeStyle = green ? mix(c, "#0f5a4a", 0.5) : ink(c, 0.3); ctx.stroke();
         }
         public static void tree(double x, double y, double z, string c = "#3fc44f")
-        {
+        { if (Painted.prop("t_tree")) { glow(x, y + z * 0.02, z * 0.5, z * 0.09, "15,70,30", 0.35); Painted.standing((int)(Math.abs(x) + Math.abs(y)) % 3 == 1 ? "t_apple" : "t_tree", x, y + z * 0.05, z * 1.72); return; }
             string l = leafLight(c), d = mix(c, "#0a6a5a", 0.42), rim = mix(c, "#123f4a", 0.62), bark = "#b4764a", br = ink(bark, 0.5); double lw = Math.max(1, Math.min(3, z * 0.017)); glow(x + z * 0.06, y + z * 0.03, z * 0.62, z * 0.11, "15,70,30", 0.4);
             // trunk with a flared foot, a dark side and two branches
             void trunk(double o) { ctx.beginPath(); ctx.moveTo(x - z * 0.2, y + z * 0.04); ctx.quadraticCurveTo(x - z * 0.08, y - z * 0.06, x - z * 0.09, y - z * 0.9); ctx.lineTo(x + z * 0.09 + o, y - z * 0.9); ctx.quadraticCurveTo(x + z * 0.08 + o, y - z * 0.06, x + z * 0.2 + o, y + z * 0.04); ctx.quadraticCurveTo(x, y - z * 0.02, x - z * 0.2, y + z * 0.04); ctx.closePath(); }

@@ -52,7 +52,7 @@ namespace Bublinky
         // ---------- bulldozer ----------
         /// <summary>A bulldozer looking left, about 260 wide; its blade is at x - 140, the ground at y.</summary>
         public static void dozer(double x, double y, double s, double spin, string e)
-        {
+        { if (painted) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); paintedDozer(spin, e); ctx.restore(); return; }
             const string C = "#ff9a2a"; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); double bob = Math.sin(spin * 4) * 1.3;
             // ripper behind
             line("#4a5472", 12, 84, -44, 118, -48, 122, -14); poly(STEEL2, 0, 115, -18, 129, -18, 114, 4);
@@ -77,7 +77,7 @@ namespace Bublinky
         }
         /// <summary>A dump truck looking left, about 250 wide. load = 0 to 1 sand in the back.</summary>
         public static void truck(double x, double y, double s, double spin, double load, string e, string c = "#3d8bff")
-        {
+        { if (painted) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); paintedTruck(spin, load, e); ctx.restore(); return; }
             ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.save(); ctx.translate(0, Math.sin(spin * 4) * 1.2); box(-118, -50, 240, 16, 6, "#4a5472"); box(-22, -40, 32, 18, 6, STEEL2); box(-22, -40, 32, 6, 3, STEEL);
             if (load > 0) { ctx.save(); ctx.beginPath(); ctx.rect(-40, -200, 170, 160); ctx.clip(); Scenes.ball(44, -92, 74, 14 + load * 46, "#ffe6a8", "#ffc96a", "#e0a045"); Scenes.ball(16, -92, 42, 10 + load * 30, "#ffe6a8", "#ffd07a", "#e6ab52"); ctx.restore(); }
             shape(lin(0, -104, 0, -44, "#ffe07a", "#ffae1f"), -38, -104, 128, -104, 112, -44, -28, -44); poly("rgba(190,110,0,.22)", 0, -30, -56, 115, -56, 112, -44, -28, -44); for (int i = 0; i < 4; i++) { box(-16 + i * 34, -98, 11, 52, 4, "#e8940c"); box(-16 + i * 34, -98, 4, 50, 2, "#ffcf5a"); } box(-46, -112, 182, 15, 7, "#e8940c"); box(-46, -114, 182, 13, 6.5, "#ffe58a"); hazard(100, -62, 14, 14, 3);
@@ -89,7 +89,7 @@ namespace Bublinky
         // ---------- excavator ----------
         /// <summary>An excavator looking left: the bucket is at (bx, by) in its own units, the ground at y.</summary>
         public static void digger(double x, double y, double s, double bx, double by, bool full, string e, double curl = 0)
-        {
+        { if (painted) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); paintedDigger(bx, by, full, e, curl); ctx.restore(); return; }
             const string C = "#ffbe2e"; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); tracks(-80, 0, 172, 50, 0, C); ctx.translate(0, Math.sin(t * 24) * 0.5); box(-30, -66, 64, 20, 7, "#4a5472"); box(-22, -66, 48, 7, 3, "#7e8bab");
             // two-part arm: solve the elbow from the bucket's position
             double sx = -40, sy = -92, dx = bx - sx, dy = by - 26 - sy, L1 = 150, L2 = 130, d = Math.min(L1 + L2 - 4, Math.max(40, Math.hypot(dx, dy))), a0 = Math.atan2(dy, dx), a1 = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
@@ -119,6 +119,7 @@ namespace Bublinky
             line("#e8940c", 8, 0, 17, L, 8); line("#ffc83a", 5, 0, 16, L, 7); line("#e8940c", 8, 0, -17, L, -8); line("#ffe07a", 5, 0, -18, L, -9); flat(L, 0, 15, 15, "#4a5472"); flat(L, 0, 10, 10, STEEL2); flat(L, 0, 4, 4, "#4a5472"); ctx.restore();
             // the rope that holds the boom
             line("#5b6785", 3 * s, x + 68 * s, y - 164 * s, tx, ty);
+            if (painted) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); paintedWrecker(e, spin); ctx.restore(); return; }
             ctx.save(); ctx.translate(x, y); ctx.scale(s, s); tracks(-84, 0, 178, 50, spin, "#ffc83a"); ctx.translate(0, Math.sin(t * 22) * 0.4); box(-28, -64, 62, 18, 6, "#4a5472"); box(-70, -136, 170, 76, 20, dk(C, 0.2)); vbox(-70, -136, 170, 68, 20, "#ff9a8c", C); box(-70, -82, 170, 9, 2, "#ffffff"); smoke(38, -160, 11); box(32, -160, 12, 32, 4, "#4a5472"); box(29, -163, 18, 8, 3, "#7e8bab"); line("#4a5472", 7, 50, -132, 68, -130 - 34, 84, -132); pin(68, -164, 7);
             box(64, -134, 40, 74, 16, "#4a5472"); vbox(64, -134, 40, 67, 16, "#aab6d2", "#6b7898"); hazard(71, -80, 27, 15, 3); flat(46, -106, 15, 15, "#4a5472"); flat(46, -106, 10, 10, STEEL2); for (int i = 0; i < 3; i++) { double a = spin + i * TAU / 3; line("#4a5472", 3, 46, -106, 46 + Math.cos(a) * 9, -106 + Math.sin(a) * 9); }
             cabin(-68, -182, 88, 108, e, C); ctx.restore();
@@ -130,7 +131,7 @@ namespace Bublinky
         }
         /// <summary>The iron ball with a warning belt; rot tilts it with its chain.</summary>
         public static void wreckBall(double x, double y, double r, double rot)
-        {
+        { if (Painted.prop("m_ball", x, y, r * 2.05, rot, 0.5, 0.61)) return;
             ctx.save(); ctx.translate(x, y); ctx.rotate(rot); box(-r * 0.24, -r * 1.24, r * 0.48, r * 0.42, r * 0.1, "#4a5472"); ctx.beginPath(); ctx.arc(0, -r * 1.3, r * 0.17, 0, TAU); ctx.lineWidth = r * 0.12; ctx.strokeStyle = "#7e8bab"; ctx.stroke(); flat(0, 0, r, r, "#363f5c");
             var g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.05, -r * 0.1, -r * 0.1, r * 1.1); g.addColorStop(0, "#c3cde4"); g.addColorStop(0.35, "#7a87a8"); g.addColorStop(1, "#3a4362"); ctx.beginPath(); ctx.arc(0, 0, r * 0.985, 0, TAU); ctx.fillStyle = g; ctx.fill();
             ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.985, 0, TAU); ctx.clip(); void belt(double o, double w, string c) { ctx.beginPath(); ctx.moveTo(-r * 1.1, -r * 0.08 + o); ctx.quadraticCurveTo(0, r * 0.36 + o, r * 1.1, -r * 0.08 + o); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); } belt(0, r * 0.42, "#2f3650"); belt(0, r * 0.32, "#ffc83a"); for (int i = -3; i <= 3; i++) { double u = i * r * 0.32, v = r * (0.14 - 0.2 * (u / r) * (u / r)); poly("#3a3350", 0, u - r * 0.13, v + r * 0.17, u + r * 0.01, v + r * 0.17, u + r * 0.15, v - r * 0.17, u + r * 0.01, v - r * 0.17); }
@@ -154,7 +155,7 @@ namespace Bublinky
         }
         /// <summary>The house nobody lives in any more, 400 x 380 around (0, 0).</summary>
         public static void oldHouse()
-        {
+        { if (Painted.prop("g_old", 0, 190, 352, 0, 0.5, 0.985)) return;
             // crooked chimney
             ctx.save(); ctx.translate(108, -140); ctx.rotate(0.07); box(-22, -34, 46, 92, 5, "#a35a40"); vbox(-22, -34, 42, 92, 5, "#d58a66", "#bb6c4b"); for (int r = 0; r < 5; r++) for (int i = 0; i < 2; i++) box(-18 + i * 20 + r % 2 * 6, -24 + r * 14, 14, 8, 2.5, "#a85c40"); box(-28, -46, 56, 16, 5, "#8a4a35"); box(-28, -47, 56, 11, 5, "#e09a78"); ctx.restore();
             // plaster wall with a shadow under the eaves and stones at the bottom

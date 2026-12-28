@@ -279,9 +279,9 @@ namespace Bublinky
             double q = Ease.S(rise), gy = kit.oy + rise * rise * H * 1.3; cachedLayer("scene", "rocket", () => BuildArt.place(kit.oy - 14, true));
             if (phase >= 2)
             {
-                ctx.save(); vfill(0, 0, W, H, "#3a2f8f", "#1f1a5c"); ctx.globalAlpha = 1 - q; ctx.translate(0, gy - kit.oy); cachedLayer("scene", "rocket", () => BuildArt.place(kit.oy - 14, true)); ctx.restore();
+                ctx.save(); bool cosmos = Painted.place("space", 0.5, H * 0.5); if (!cosmos) vfill(0, 0, W, H, "#3a2f8f", "#1f1a5c"); ctx.globalAlpha = 1 - q; ctx.translate(0, gy - kit.oy); cachedLayer("scene", "rocket", () => BuildArt.place(kit.oy - 14, true)); ctx.restore();
                 foreach (var s in stars) { double y = (s.y * H + T * s.v * 260) % (H + 20) - 10; ctx.globalAlpha = q; starPath(s.x * W, y, s.r * (1 + Math.sin(t * 5 + s.x * 9) * 0.25)); ctx.fillStyle = s.r > 5 ? "#ffe07a" : "#ffffff"; ctx.fill(); }
-                double py = (T * 60) % (H * 1.6) - H * 0.3, pr = Math.min(W, H) * 0.1; ctx.globalAlpha = q; Scenes.ball(W * 0.16, py, pr, pr, "#ffd2a0", "#ff9a5c", "#d1605a"); flat(W * 0.16, py, pr * 1.6, pr * 0.22, "rgba(255,240,190,.8)", -0.3); double my = (T * 45 + H * 0.5) % (H * 1.6) - H * 0.3; Scenes.ball(W * 0.86, my, pr * 0.8, pr * 0.8, "#fffbe0", "#ffe68a", "#e0b040"); ctx.globalAlpha = 1;
+                double py = (T * 60) % (H * 1.6) - H * 0.3, pr = Math.min(W, H) * 0.1; ctx.globalAlpha = cosmos ? 0 : q; if (!cosmos) Scenes.ball(W * 0.16, py, pr, pr, "#ffd2a0", "#ff9a5c", "#d1605a"); if (!cosmos) flat(W * 0.16, py, pr * 1.6, pr * 0.22, "rgba(255,240,190,.8)", -0.3); double my = (T * 45 + H * 0.5) % (H * 1.6) - H * 0.3; if (!cosmos) Scenes.ball(W * 0.86, my, pr * 0.8, pr * 0.8, "#fffbe0", "#ffe68a", "#e0b040"); ctx.globalAlpha = 1;
             }
             ctx.save(); double sh = phase == 2 && rise < 0.6 ? Math.sin(t * 60) * 3 : Math.sin(t * 2) * 6 * q; ctx.translate(sh, -Math.sin(rise * Math.PI) * area.h * 0.05 - q * area.h * 0.06); if (phase >= 2) ctx.rotate(0);
             if (phase < 2) { flat(kit.ox, kit.oy + 2, 150 * S, 16 * S, "#8f9bb8"); flat(kit.ox, kit.oy - 3, 146 * S, 14 * S, "#cbd5ea"); }
@@ -391,7 +391,7 @@ namespace Bublinky
             if (phase == 2)
             {
                 var r = Build.tray; rrect(ctx, r.x, r.y + 5, r.w, r.h, 24); ctx.fillStyle = "rgba(43,35,64,.18)"; ctx.fill(); rrect(ctx, r.x, r.y, r.w, r.h, 24); ctx.fillStyle = "rgba(255,253,247,.94)"; ctx.fill();
-                for (int j = 0; j < 4; j++) { var q = pot(j); double z = Math.min(q.w, q.h) * (j == colour ? 0.43 : 0.34); string c = BuildArt.PAINTS[j]; box(q.cx - z, q.cy - z * 0.55, z * 2, z * 1.5, z * 0.3, "#a3b0cc"); vbox(q.cx - z, q.cy - z * 0.6, z * 2, z * 1.45, z * 0.3, "#eef3fd", "#c3cee4"); flat(q.cx, q.cy - z * 0.55, z, z * 0.36, "#dfe6f4"); flat(q.cx, q.cy - z * 0.55, z * 0.86, z * 0.27, c); rrect(ctx, q.cx - z * 0.62, q.cy - z * 0.5, z * 0.34, z * 0.72, z * 0.17); ctx.fillStyle = c; ctx.fill(); if (j == colour) { starPath(q.cx + z * 0.25, q.cy + z * 0.3, z * 0.26); ctx.fillStyle = "#ffc21a"; ctx.fill(); } }
+                for (int j = 0; j < 4; j++) { var q = pot(j); double z = Math.min(q.w, q.h) * (j == colour ? 0.43 : 0.34); string c = BuildArt.PAINTS[j]; if (BuildArt.paintPot(q.cx, q.cy, z * 2.2, c)) continue; box(q.cx - z, q.cy - z * 0.55, z * 2, z * 1.5, z * 0.3, "#a3b0cc"); vbox(q.cx - z, q.cy - z * 0.6, z * 2, z * 1.45, z * 0.3, "#eef3fd", "#c3cee4"); flat(q.cx, q.cy - z * 0.55, z, z * 0.36, "#dfe6f4"); flat(q.cx, q.cy - z * 0.55, z * 0.86, z * 0.27, c); rrect(ctx, q.cx - z * 0.62, q.cy - z * 0.5, z * 0.34, z * 0.72, z * 0.17); ctx.fillStyle = c; ctx.fill(); if (j == colour) { starPath(q.cx + z * 0.25, q.cy + z * 0.3, z * 0.26); ctx.fillStyle = "#ffc21a"; ctx.fill(); } }
                 double bx = held ? px : ox + Math.sin(t * 2) * 60 * S, by = held ? py : oy + 20 * S; if (held || idle > 0.8) brush(bx, by, S * 0.9, BuildArt.PAINTS[colour]);
                 if (idle > 4) { var m = cov.miss(ox, oy); if (m != null) BuildArt.hand(m.Value.x + Math.sin(t * 5) * 20, m.Value.y); }
             }
@@ -405,7 +405,7 @@ namespace Bublinky
             if (fall < 0) { line("#ffffff", 5, 46, -44, 46, 44); ctx.setLineDash(new[] { 9.0, 9.0 }); line("#ff5a4e", 4, 46, -44, 46, 44); ctx.setLineDash(new double[0]); if (cut > 0) line("#6f4326", 6, 46, -36, 46, -36 + cut * 72); ctx.save(); ctx.translate(46, -36 + cut * 60 + sy * 0.9 + 20); ctx.rotate(Math.PI / 2 * 0.86); BuildArt.saw(40, 0, 0.95); ctx.restore(); }
             ctx.restore(); if (idle > 3 && fall < 0) BuildArt.hand(ox + 60 * S, oy + 90 * S + Math.sin(t * 5) * 34 * S);
         }
-        static void brush(double x, double y, double s, string c) { ctx.save(); ctx.translate(x, y); ctx.rotate(0.6); ctx.scale(s, s); box(-7, 40, 14, 74, 7, "#d98f4a"); box(-8, 46, 6, 60, 3, "#f2b877"); box(-24, 18, 48, 28, 6, "#a3b0cc"); box(-24, 18, 48, 14, 6, "#dfe6f4"); box(-24, -18, 48, 40, 9, "#fff0d2"); box(-24, -22, 48, 26, 10, c); ctx.restore(); }
+        static void brush(double x, double y, double s, string c) { ctx.save(); ctx.translate(x, y); ctx.rotate(0.6); ctx.scale(s, s); if (Painted.prop("m_brush", 0, 0, 80, 0, 0.5, 0.15)) { box(-37, -27, 74, 24, 11, Toon.deep(c, 0.12)); box(-37, -29, 74, 22, 10, c); box(-30, -26, 40, 5, 2.5, "rgba(255,255,255,.5)"); ctx.restore(); return; } box(-7, 40, 14, 74, 7, "#d98f4a"); box(-8, 46, 6, 60, 3, "#f2b877"); box(-24, 18, 48, 28, 6, "#a3b0cc"); box(-24, 18, 48, 14, 6, "#dfe6f4"); box(-24, -18, 48, 40, 9, "#fff0d2"); box(-24, -22, 48, 26, 10, c); ctx.restore(); }
         public override void debug(string a) { if (a == "saw") { cut = 0.5; return; } phase = 1; fall = 9; if (a == "nail") { nails[0] = 0; nails[1] = 2; return; } phase = 2; prime(); if (a == "end") { cov = makeCover(0, 0, 10, 10, (x, y) => false, 3); rub(ox, oy, ox, oy); } else rub(ox - 80 * S, oy + 60 * S, ox + 60 * S, oy - 60 * S); }
     }
 
