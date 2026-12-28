@@ -18,7 +18,29 @@ namespace Bublinky
         protected override string PREF => "bublinky-cook";
         protected override string ask => "Co budeme vařit?";
         protected override void paintYard() => CookArt.streetYard(wide);
-        protected override void paintIcon(string id) => CookArt.house(id);
+        protected override void paintIcon(string id) => CookArt.restaurant(id);
+        static readonly string[] COOKS = { "🐻", "🐰", "🐧", "🐶", "🐷", "🐼" };
+        protected override Rc cell(int i) { var (x, y, s) = CookArt.spot(i, wide); return new Rc(x - 135 * s, y - 205 * s, 270 * s, 250 * s); }
+        /// <summary>The street: a house, its cook in front of it and the name on a board.</summary>
+        protected override void yard()
+        {
+            cachedLayer("scene", "yard" + id, paintYard);
+            for (int i = 0; i < 6; i++)
+            {
+                var (x, y, s) = CookArt.spot(i, wide); int n = i; double b = i == pressed ? pressK * 0.07 : 0, side = i % 2 == 0 ? 112 : -112; if (i == 1 || i == 3) side = i == 1 ? 108 : 112; if (i == 5) side = -108;
+                ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.save(); ctx.scale(1 + b, 1 - b); put(pic("home" + i, 300, 270, s, () => { ctx.translate(0, 110); CookArt.restaurant(SITES[n].id); }), 0, -110, 300, 270); ctx.restore();
+                // smoke, steam, bubbles
+                var (sx, sy, sc) = i == 0 ? (69.0, -190.0, "#ffffff") : i == 4 ? (-10.0, -168.0, "#ffffff") : i == 5 ? (76.0, -56.0, "#a5f56a") : (0.0, 0.0, null); if (sc != null) for (int j = 0; j < 3; j++) { double k = (t * 0.28 + j / 3.0) % 1; ctx.globalAlpha = Math.sin(k * Math.PI) * 0.75; flat(sx + Math.sin(k * 5 + j * 2) * 7 + (j - 1) * (i == 0 ? 0 : 12), sy - k * 36, (i == 5 ? 3 : 7) + k * 6, (i == 5 ? 3 : 6.5) + k * 6, sc); } ctx.globalAlpha = 1;
+                // the cook
+                double hop = i == pressed ? Math.sin(pressK * Math.PI) * 12 : 0, sway = Math.sin(t * 2 + i * 1.7); flat(side, 17, 26, 6, "rgba(90,50,100,.28)"); ctx.save(); ctx.translate(side, 18 - hop); ctx.rotate(sway * 0.03); ctx.scale(1, 1 + sway * 0.012);
+                put(pic("cook" + i, 110, 140, s, () => { string was = Toon.style; double now = t; t = 1; Toon.style = "chef"; Toon.animal(COOKS[n], 0, 23, 92, 0.5); Toon.style = was; t = now; }), 0, -70, 110, 140); ctx.restore();
+                if ((stars >> i & 1) == 1) { double k = i == last ? 1 + Math.sin(Math.min(1, pop) * Math.PI) * 0.6 : 1; starPath(-side * 0.92, -150 + Math.sin(t * 2 + i) * 3, 15 * k); ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#b8702a"; ctx.stroke(); ctx.lineWidth = 8; ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.fillStyle = "#ffc21a"; ctx.fill(); }
+                ctx.restore();
+                double fs = Math.max(13, 17 * s); ctx.font = $"800 {Math.round(fs)}px \"Baloo 2\""; double tw = ctx.measureText(SITES[i].name).width + fs * 1.4, ly = y + 34 * s; string col = CookArt.LOOKS[SITES[i].id].accent; if (SITES[i].id == "magic") col = "#7a45d8";
+                rrect(ctx, x - tw / 2 - 2.5, ly - fs * 0.7 - 2.5, tw + 5, fs * 1.4 + 7, fs * 0.8); ctx.fillStyle = Toon.deep(col, 0.35); ctx.fill(); rrect(ctx, x - tw / 2, ly - fs * 0.7, tw, fs * 1.4, fs * 0.7); ctx.fillStyle = col; ctx.fill(); rrect(ctx, x - tw / 2 + fs * 0.5, ly - fs * 0.58, tw - fs, fs * 0.2, fs * 0.1); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill();
+                ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(SITES[i].name, x, ly + fs * 0.08);
+            }
+        }
         /// <summary>The birthday song is played without the background music.</summary>
         public static double songUntil; public static bool quiet => now() < songUntil;
         public override void leave() { songUntil = 0; base.leave(); }
@@ -48,7 +70,7 @@ namespace Bublinky
             if (sip != null || left >= 1) { draw(); return; } if (left <= 0) return;
             double x0 = -165 + 330 * (1 - left); ctx.save(); ctx.beginPath(); ctx.moveTo(400, -260); ctx.lineTo(400, 260); ctx.lineTo(x0, 260); for (double y = 260; y > -260; y -= 52) ctx.quadraticCurveTo(x0 + 34, y - 26, x0, y - 52); ctx.closePath(); ctx.clip(); draw(); ctx.restore();
         }
-        public static Img art(string key, double w, double h, Action paint) => pic("d" + key, w, h, Kitchen.res, paint);
+        public static Img art(string key, double w, double h, Action paint) => pic("d" + key, w, h, Kitchen.res, key == "flaskf" ? paint : () => CookArt.outlined("d" + key, paint, Kitchen.res, w, h, 2.1));
     }
     public sealed class PizzaDish : Dish
     {
@@ -362,9 +384,9 @@ namespace Bublinky
         }
         public static void item(string id, double x, double y, double s)
         {
-            if (id.StartsWith("ic:")) { string c = id.Substring(3); ctx.save(); ctx.translate(x, y); ctx.scale(s / 100, s / 100); put(pic("shb" + c, 104, 104, Math.max(0.5, Math.ceil(s / 50) / 2), () => { ctx.beginPath(); ctx.moveTo(-42, -6); ctx.bezierCurveTo(-36, 46, 36, 46, 42, -6); ctx.closePath(); ctx.fillStyle = "#cfe4f5"; ctx.fill(); flat(0, -8, 44, 17, "#eef6fc"); flat(0, -8, 38, 13, c); flat(0, -16, 22, 11, shade(c, 0.2)); flat(3, -25, 10, 8, shade(c, 0.35)); }), 0, 0, 104, 104); ctx.restore(); }
-            else if (id.StartsWith("sc:")) { string c = id.Substring(3); ctx.save(); ctx.translate(x, y); ctx.scale(s / 100, s / 100); put(pic("shs" + c, 104, 104, Math.max(0.5, Math.ceil(s / 50) / 2), () => { CookArt.scoop(0, -12, 32, c); vbox(-42, 6, 84, 36, 10, "#ffffff", "#cfe0ef"); box(-34, 14, 68, 18, 8, c); }), 0, 0, 104, 104); ctx.restore(); }
-            else if (id.StartsWith("ly:")) { string c = id.Substring(3); ctx.save(); ctx.translate(x, y); ctx.scale(s / 230, s / 230); put(pic("shl" + c, 240, 130, Math.max(0.25, Math.ceil(s / 50) / 5), () => { if (c == "ketchup") { ctx.save(); ctx.rotate(0.3); box(-10, -62, 20, 26, 6, "#ffffff"); vbox(-30, -42, 60, 104, 18, "#ff5a48", "#d9281f"); box(-22, -8, 44, 40, 9, "#ffffff"); flat(0, 12, 12, 13, "#ff5a48"); ctx.restore(); } else { if (c != "patty" && c != "chicken") ctx.scale(1, 1.7); CookArt.layer(c); } }), 0, 0, 240, 130); ctx.restore(); }
+            if (id.StartsWith("ic:")) { string c = id.Substring(3); ctx.save(); ctx.translate(x, y); ctx.scale(s / 100, s / 100); put(pic("shb" + c, 104, 104, Math.max(0.5, Math.ceil(s / 50) / 2), () => CookArt.outlined("shb" + c, () => { ctx.beginPath(); ctx.moveTo(-42, -6); ctx.bezierCurveTo(-36, 46, 36, 46, 42, -6); ctx.closePath(); ctx.fillStyle = "#cfe4f5"; ctx.fill(); flat(0, -8, 44, 17, "#eef6fc"); flat(0, -8, 38, 13, c); flat(0, -16, 22, 11, shade(c, 0.2)); flat(3, -25, 10, 8, shade(c, 0.35)); }, Math.max(0.5, Math.ceil(s / 50) / 2), 104, 104, 1.9)), 0, 0, 104, 104); ctx.restore(); }
+            else if (id.StartsWith("sc:")) { string c = id.Substring(3); ctx.save(); ctx.translate(x, y); ctx.scale(s / 100, s / 100); put(pic("shs" + c, 104, 104, Math.max(0.5, Math.ceil(s / 50) / 2), () => CookArt.outlined("shs" + c, () => { CookArt.scoop(0, -12, 32, c); vbox(-42, 6, 84, 36, 10, "#ffffff", "#cfe0ef"); box(-34, 14, 68, 18, 8, c); }, Math.max(0.5, Math.ceil(s / 50) / 2), 104, 104, 1.9)), 0, 0, 104, 104); ctx.restore(); }
+            else if (id.StartsWith("ly:")) { string c = id.Substring(3); ctx.save(); ctx.translate(x, y); ctx.scale(s / 230, s / 230); put(pic("shl" + c, 240, 130, Math.max(0.25, Math.ceil(s / 50) / 5), () => CookArt.outlined("shl" + c, () => { if (c == "ketchup") { ctx.save(); ctx.rotate(0.3); box(-10, -62, 20, 26, 6, "#ffffff"); vbox(-30, -42, 60, 104, 18, "#ff5a48", "#d9281f"); box(-22, -8, 44, 40, 9, "#ffffff"); flat(0, 12, 12, 13, "#ff5a48"); ctx.restore(); } else { if (c != "patty" && c != "chicken") ctx.scale(1, 1.7); CookArt.layer(c); } }, Math.max(0.25, Math.ceil(s / 50) / 5), 240, 130, 3.2)), 0, 0, 240, 130); ctx.restore(); }
             else CookArt.food(id, x, y, s);
         }
         public void draw(double S)
@@ -408,7 +430,7 @@ namespace Bublinky
         public override void update(double dt) { foreach (var q in k.guests) q.jump = Math.max(0, q.jump - dt * 0.8); }
         public override void draw()
         {
-            double pop = easeBack(Math.min(1, T * 1.8)); ctx.save(); ctx.beginPath(); ctx.rect(-900, -600, 1800, 666); ctx.clip(); foreach (var g in k.guests) k.drawGuest(g, pop); ctx.restore(); double q = Math.min(1, Math.max(0, T * 2 - 0.9)); if (q <= 0) return; q = easeBack(q); bool one = k.guests.Count == 1; double x = one ? 98 : 0, y = one ? -70 : -96, r = (one ? 84 : 60) * q; foreach (var (u, v, z) in one ? new[] { (4.0, -14.0, 9.0), (18.0, -34.0, 13.0) } : new[] { (-44.0, -44.0, 8.0), (44.0, -44.0, 8.0) }) flat(u, v, z * q, z * q, "#ffffff"); flat(x, y + 4, r * 1.06, r, "rgba(43,35,64,.15)"); flat(x, y, r * 1.06, r, "#ffffff");
+            double pop = easeBack(Math.min(1, T * 1.8)); ctx.save(); ctx.beginPath(); ctx.rect(-900, -600, 1800, 666); ctx.clip(); foreach (var g in k.guests) k.drawGuest(g, pop); ctx.restore(); double q = Math.min(1, Math.max(0, T * 2 - 0.9)); if (q <= 0) return; q = easeBack(q); bool one = k.guests.Count == 1; double x = one ? 98 : 0, y = one ? -70 : -96, r = (one ? 84 : 60) * q; foreach (var (u, v, z) in one ? new[] { (4.0, -14.0, 9.0), (18.0, -34.0, 13.0) } : new[] { (-44.0, -44.0, 8.0), (44.0, -44.0, 8.0) }) { flat(u, v, z * q + 2, z * q + 2, "#b79ad0"); flat(u, v, z * q, z * q, "#ffffff"); } flat(x, y + 5, r * 1.06 + 2, r + 2, "rgba(43,35,64,.15)"); flat(x, y, r * 1.06 + 2, r + 2, "#b79ad0"); flat(x, y, r * 1.06, r, "#ffffff");
             ctx.save(); ctx.translate(x, y + Math.sin(t * 3) * 2); ctx.scale(r / 200, r / 200); k.want.draw(); ctx.restore();
         }
         public override void down(double x, double y, int id, double sx, double sy) { }
@@ -547,7 +569,7 @@ namespace Bublinky
         public static void part(Img l, double w, double h, double u0, double v0, double u1, double v1, double x, double y, double z) { double q = l.width / (w + PAD * 2), r = l.height / (h + PAD * 2); if (u1 - u0 < 0.5) return; ctx.drawImage(l, (u0 + w / 2 + PAD) * q, (v0 + h / 2 + PAD) * r, (u1 - u0) * q, (v1 - v0) * r, x + u0 * z, y + v0 * z, (u1 - u0) * z, (v1 - v0) * z); }
         public override void draw()
         {
-            drawPic("boardw", 400, 270, 0, 0, () => CookArt.board(390, 250)); Img a = pic("dwp" + id, 220, 130, Kitchen.res * Z, () => CookArt.whole(id, true)), b = pic("dw" + id, 220, 130, Kitchen.res * Z, () => CookArt.whole(id)); flat(0, 74, 130, 14, "rgba(80,40,10,.2)"); if (p.Any(q => q > 0)) put(a, 0, 0, 220 * Z + (Z - 1) * PAD * 2, 130 * Z + (Z - 1) * PAD * 2);
+            drawPic("boardw", 400, 270, 0, 0, () => CookArt.board(390, 250)); Img a = pic("dwp" + id, 220, 130, Kitchen.res * Z, () => CookArt.outlined("dwp" + id, () => CookArt.whole(id, true), Kitchen.res * Z, 220, 130)), b = pic("dw" + id, 220, 130, Kitchen.res * Z, () => CookArt.outlined("dw" + id, () => CookArt.whole(id), Kitchen.res * Z, 220, 130)); flat(0, 74, 130, 14, "rgba(80,40,10,.2)"); if (p.Any(q => q > 0)) put(a, 0, 0, 220 * Z + (Z - 1) * PAD * 2, 130 * Z + (Z - 1) * PAD * 2);
             for (int i = 0; i < 4; i++) if (p[i] < 1) part(b, 220, 130, p[i] <= 0 ? -115 : -110 + p[i] * 222, i == 0 ? -70 : -60 + i * 30, 115, i == 3 ? 70 : -30 + i * 30, 0, 0, Z); if (!ended) CookArt.peeler(px, py, 1.1); if (hint && !held) { int i = Array.FindIndex(p, q => q < 1); hand(-110 + t * 0.7 % 1 * 220, (-45 + i * 30) * Z); }
         }
         public override void demo() { p[0] = 1; p[1] = 0.6; }
@@ -568,7 +590,7 @@ namespace Bublinky
         public override void draw()
         {
             drawPic("boardw", 400, 270, 0, 0, () => CookArt.board(390, 250)); if (fly > 0.5) { double q = Math.min(1, (fly - 0.5) * 2.5), z = easeBack(q); for (int i = 0; i < 5; i++) CookArt.food(CookArt.SLICE[id], (i - 2) * 68 * z, Math.sin(i * 2.2) * 24, 74 * z); return; }
-            bool bare = k.peeled.Contains(id); Img b = pic((bare ? "dwp" : "dw") + id, 220, 130, Kitchen.res * Z, () => CookArt.whole(id, bare)); double x0 = (1 - easeBack(enter)) * -420; ctx.save(); ctx.translate(x0, 0); flat(0, 70, 132, 14, "rgba(80,40,10,.2)"); double sh = 0; for (int i = 0; i <= N; i++) { double u0 = i == 0 ? -115 : at(i - 1), u1 = i == N ? 115 : at(i); if (i > 0) sh += easeBack(gap[i - 1]) * (gap[i - 1] > 0 ? 9 : 0); PeelStep.part(b, 220, 130, u0, -70, u1, 70, sh - cut * 4.5, 0, Z); }
+            bool bare = k.peeled.Contains(id); Img b = pic((bare ? "dwp" : "dw") + id, 220, 130, Kitchen.res * Z, () => CookArt.outlined((bare ? "dwp" : "dw") + id, () => CookArt.whole(id, bare), Kitchen.res * Z, 220, 130)); double x0 = (1 - easeBack(enter)) * -420; ctx.save(); ctx.translate(x0, 0); flat(0, 70, 132, 14, "rgba(80,40,10,.2)"); double sh = 0; for (int i = 0; i <= N; i++) { double u0 = i == 0 ? -115 : at(i - 1), u1 = i == N ? 115 : at(i); if (i > 0) sh += easeBack(gap[i - 1]) * (gap[i - 1] > 0 ? 9 : 0); PeelStep.part(b, 220, 130, u0, -70, u1, 70, sh - cut * 4.5, 0, Z); }
             if (cut < N) { double x = at(cut) * Z + cut * 4.5; ctx.setLineDash(new[] { 12.0, 10.0 }); line("#ffffff", 9, x, -104, x, 104); line("#e2482f", 4.5, x, -104, x, 104); ctx.setLineDash(new double[0]); double d = knife > 0 ? Math.sin(knife * Math.PI) : 0; if (knife > 0) x = at(cut - 1) * Z; CookArt.knife(x + 4, -62 + d * 130 + (knife > 0 ? 0 : Math.sin(t * 4) * 5), 1.15); if (hint) { double q = Math.abs(Math.sin(t * 3)); hand(x + 8 * q, 20 + 12 * q); } } ctx.restore();
         }
         public override void demo() { enter = 1; for (int i = 0; i < 2; i++) { gap[i] = 1; cut++; } }

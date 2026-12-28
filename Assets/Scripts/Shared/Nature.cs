@@ -22,7 +22,7 @@ namespace Bublinky
         /// <summary>A soft spot of light or shadow fading to nothing; rgb = "255,240,150".</summary>
         public static void glow(double x, double y, double rx, double ry, string rgb, double a, double rot = 0)
         {
-            ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, ry / rx);
+            if (CookArt.solid) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, ry / rx);
             var g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, $"rgba({rgb},{a.ToString(System.Globalization.CultureInfo.InvariantCulture)})"); g.addColorStop(0.45, $"rgba({rgb},{(a * 0.55).ToString(System.Globalization.CultureInfo.InvariantCulture)})"); g.addColorStop(1, $"rgba({rgb},0)");
             ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fillStyle = g; ctx.fill(); ctx.restore();
         }
