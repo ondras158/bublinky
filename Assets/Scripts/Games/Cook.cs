@@ -24,6 +24,7 @@ namespace Bublinky
         /// <summary>The street: a house, its cook in front of it and the name on a board.</summary>
         protected override void yard()
         {
+            if (Painted.ready) { painted(); return; }
             cachedLayer("scene", "yard" + id, paintYard);
             for (int i = 0; i < 6; i++)
             {
@@ -39,6 +40,20 @@ namespace Bublinky
                 string col = CookArt.LOOKS[SITES[i].id].accent; if (SITES[i].id == "magic") col = "#7a45d8"; board(SITES[i].name, x, y + 34 * s, Math.max(13, 17 * s), col);
             }
         }
+        /// <summary>The same street made of painted pictures: everything in it moves a little and one bear walks from house to house.</summary>
+        void painted()
+        {
+            Painted.village();
+            for (int i = 0; i < 6; i++)
+            {
+                var (x, y, s) = CookArt.spot(i, wide); x += Painted.drift(i < (wide ? 3 : 2) ? 0.8 : 1.1); ctx.save(); ctx.translate(x, y); ctx.scale(s, s); Painted.shop(SITES[i].id, i, i == pressed ? pressK * 0.07 : 0, wide ? 0.85 : 1);
+                if ((stars >> i & 1) == 1) { double k = i == last ? 1 + Math.sin(Math.min(1, pop) * Math.PI) * 0.6 : 1; starPath(-106, (wide ? -146 : -176) + Math.sin(t * 2 + i) * 3, 15 * k); ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#b8702a"; ctx.stroke(); ctx.lineWidth = 8; ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.fillStyle = "#ffc21a"; ctx.fill(); }
+                ctx.restore();
+            }
+            for (int i = 0; i < 6; i++) { var (x, y, s) = CookArt.spot(i, wide); string col = CookArt.LOOKS[SITES[i].id].accent; if (SITES[i].id == "magic") col = "#7a45d8"; board(SITES[i].name, x + Painted.drift(i < (wide ? 3 : 2) ? 0.8 : 1.1), y + (wide ? 35 : 40) * s, Math.max(13, 17 * s), col); }
+            Painted.walkingBear(wide, pressed); Painted.butterflies();
+        }
+        public override void down(double x, double y, int id) { if (site == null && Painted.ready && Painted.tapped(x, y)) { popSound(520); return; } base.down(x, y, id); }
         /// <summary>The birthday song is played without the background music.</summary>
         public static double songUntil; public static bool quiet => now() < songUntil;
         public override void leave() { songUntil = 0; base.leave(); }

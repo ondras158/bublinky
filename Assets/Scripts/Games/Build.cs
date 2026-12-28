@@ -50,7 +50,7 @@ namespace Bublinky
             E("crane", "Jeřáb", () => new CraneSite()), E("wreck", "Bourání", () => new WreckSite()), E("blocks", "Kostky", () => new BlockSite()), E("rocket", "Raketa", () => new RocketSite()),
             E("trace", "Obkresli", () => new TraceSite()), E("fix", "Dílna", () => new FixSite()), E("road", "Silnice", () => new RoadSite()), E("dig", "Bagr", () => new DigSite()) };
 
-        Site site; protected int cur = -1, stars, last = -1; readonly int[] rounds = new int[8]; int N => SITES.Length; protected double pop, pressK; protected int pressed = -1; bool demo;
+        protected Site site; protected int cur = -1, stars, last = -1; readonly int[] rounds = new int[8]; int N => SITES.Length; protected double pop, pressK; protected int pressed = -1; bool demo;
 
         // ---------- common places on the screen ----------
         /// <summary>The space for building and the shelf with the parts, on the right or (on a phone held upright) at the bottom.</summary>
