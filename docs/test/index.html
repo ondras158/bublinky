@@ -134,9 +134,9 @@
       var buildUrl = "Build";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/620c8bbb50f1df1bff05114d919f7d6f.data.unityweb",
+        dataUrl: buildUrl + "/c96d52b45a2fb96040a3ae7a101b5028.data.unityweb",
         frameworkUrl: buildUrl + "/78bf72c5421224207b6c27730f3282c1.framework.js.unityweb",
-        codeUrl: buildUrl + "/0bfc9a73ee4132202347b20eeedd369f.wasm.unityweb",
+        codeUrl: buildUrl + "/364dacf5d204e1b1fe37d59e06ed5a7c.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Bublinky",
         productName: "Bublinky",
@@ -182,7 +182,7 @@
         });
       }
       var script = document.createElement("script");
-      script.src = buildUrl + "/2272a87d2f18579802d50718608ac2fc.loader.js";
+      script.src = buildUrl + "/6ee9ff0c49a131caee707a627a1a1865.loader.js";
       script.onerror = function () { loading.fail("skontrolujte internet a skúste to znova."); };
       script.onload = function () {
         takeOver().then(function () { return createUnityInstance(canvas, config, loading.progress); }).then(loading.done).catch(loading.fail);
