@@ -7,7 +7,7 @@ using Rc = Bublinky.Build.Rc;
 namespace Bublinky
 {
     /// <summary>Hand-painted pictures (Resources/Painted) put together and moved: the village street and the bear cook as a paper puppet.</summary>
-    public static class Painted
+    public static partial class Painted
     {
         const double TAU = Math.PI * 2;
         static readonly Dictionary<string, Img> all = new Dictionary<string, Img>();
@@ -150,6 +150,20 @@ namespace Bublinky
             var i = get("k_" + id); if (i == null) return false; double f = EDGE[id], s = Math.max(W, gy / f), x = (W - s) / 2, y = gy - f * s; if (W < H) x = W / 2 - s * 0.485; x = Math.max(W - s, Math.min(0, x));
             ctx.drawImage(i, x, y, s, s); if (y + s < H) ctx.drawImage(i, 0, i.height * 0.985, i.width, i.height * 0.012, x, y + s - 1, s, H - y - s + 2); return true;
         }
+        /// <summary>A painted place "b_…" that covers the whole screen, with the height "line" of the picture (0…1) at y. The plain stripe of the wall from cut0 to cut1 is left out on wide screens, so that the things above it stay in sight.</summary>
+        public static bool place(string id, double line, double y, double cut0 = 0, double cut1 = 0)
+        {
+            var i = id == "meadow" ? get(id) : get("b_" + id); if (i == null || Ctx.lineArt) return false; double s = Math.max(W, Math.max(y / line, (H - y) / (1 - line))), x = (W - s) / 2, top = y - line * s, cut = W > H && top < -0.02 * s ? (cut1 - cut0) * s : 0;
+            if (cut <= 0) { ctx.drawImage(i, x, top, s, s); return true; }
+            double h = i.height; ctx.drawImage(i, 0, 0, i.width, cut0 * h, x, top + cut, s, cut0 * s + 1); ctx.drawImage(i, 0, cut1 * h, i.width, (1 - cut1) * h, x, top + cut1 * s, s, (1 - cut1) * s); return true;
+        }
+        /// <summary>A place seen through a window: the picture height "line" lies at "at" of the window's height.</summary>
+        public static bool window(string id, double x, double y, double w, double h, double line, double at)
+        {
+            var i = get("b_" + id); if (i == null || Ctx.lineArt) return false; double s = Math.max(w, Math.max(h * at / line, h * (1 - at) / (1 - line)));
+            ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.drawImage(i, x + (w - s) / 2, y + h * at - line * s, s, s); ctx.restore(); return true;
+        }
+        public static bool hasPlace(string id) => !Ctx.lineArt && get("b_" + id) != null;
         /// <summary>The menu's meadow with the rainbow.</summary>
         public static bool meadow() { var i = get("meadow"); if (i == null) return false; double s = Math.max(W, H); ctx.drawImage(i, (W - s) / 2, 0, s, s); return true; }
         public static void clouds(double top, double size)
@@ -157,28 +171,6 @@ namespace Bublinky
             var c = get("cloud"); if (c == null) return; for (int i = 0; i < 4; i++) { double w = size * (1 + i % 3 * 0.25), x = -w + ((i * 0.27 + t * (0.0045 + i % 2 * 0.002)) % 1.0) * (W + 2 * w); ctx.globalAlpha = 0.95; ctx.drawImage(c, x, top + i * 0.37 % 1 * size * 1.5, w, w * c.height / c.width); }
             ctx.globalAlpha = 1;
         }
-
-        // ---------- the animals ----------
-        sealed class Look { public string key; public double px, w, hat; }
-        /// <summary>px = width of the head in the pixels of its body, w = its width on the screen in parts of the size, hat = where the top of the head is.</summary>
-        static readonly Dictionary<string, Look> LOOKS = new Dictionary<string, Look>
-        {
-            ["🐶"] = new Look { key = "dog", px = 501, w = 2.75, hat = -0.8 }, ["🐱"] = new Look { key = "cat", px = 464, w = 2.4, hat = -0.72 }, ["🐷"] = new Look { key = "pig", px = 473, w = 2.45, hat = -0.78 }, ["🐻"] = new Look { key = "bob", px = 443, w = 2.35, hat = -0.8 },
-            ["🐼"] = new Look { key = "pan", px = 444, w = 2.3, hat = -0.8 }, ["🐰"] = new Look { key = "bun", px = 409, w = 2.2, hat = -0.55 }, ["🐘"] = new Look { key = "ele", px = 505, w = 2.95, hat = -0.75 }, ["🦁"] = new Look { key = "lio", px = 493, w = 2.65, hat = -1.05 },
-        };
-        public static bool has(string e) => LOOKS.TryGetValue(e, out var l) && get(l.key + "_0") != null;
-        public static double hat(string e) => LOOKS[e].hat;
-        public const int CALM = 0, SHUT = 1, LAUGH = 2, WIDE = 3;
-        /// <summary>An animal with the middle of the face at (0, 0) and the face about 2s wide. face = one of the four heads, lift 0…1 = arms up, tint = colour laid over it.</summary>
-        public static void animal(string e, double s, int face, double lift, double tilt, double squash, string tint = null, double amount = 0.45, bool onlyHead = false)
-        {
-            var l = LOOKS[e]; double z = l.w * s / l.px, chin = 0.98 * s, breath = Math.sin(t * 2.4 + l.px); var hd = get(l.key + "_" + face); var bd = get(l.key + "_b"); var am = get(l.key + "_a"); string c = tint == null ? null : soft(tint, amount);
-            void part(Img i, double x, double y, double w, double h, bool col) { ctx.drawImage(i, x, y, w, h); if (col && c != null) ctx.drawTinted(i, x, y, w, h, c); }
-            double by = chin - 62 * z, bw = bd.width * z, bh = bd.height * z; part(bd, -bw / 2, by - breath * 0.012 * s, bw, bh * (1 + breath * 0.012), !onlyHead);
-            foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(sd * bw * 0.335, by + 62 * z); ctx.scale(sd, 1); ctx.rotate(-0.3 - lift * (2.0 + Math.sin(t * 12) * 0.2)); part(am, -am.width * z / 2, -44 * z, am.width * z, am.height * z, !onlyHead); ctx.restore(); }
-            double w0 = l.w * s, h0 = w0 * hd.height / hd.width; ctx.save(); ctx.translate(0, chin); ctx.rotate(tilt + Math.sin(t * 1.4 + l.px) * 0.025); ctx.scale(1 + squash * 0.5, 1 - squash); part(hd, -w0 / 2, -h0 + breath * 0.01 * s, w0, h0, true); ctx.restore();
-        }
-        static string soft(string c, double a) { var q = Css.Parse(c); return $"rgba({(int)(q.r * 255)},{(int)(q.g * 255)},{(int)(q.b * 255)},{a.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)})"; }
 
         // ---------- the menu ----------
         static double peekJoy; static Rc peekAt = new Rc(0, 0, 0, 0);

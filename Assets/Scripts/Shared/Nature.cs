@@ -32,7 +32,7 @@ namespace Bublinky
 
         // ---------- sky ----------
         public static void cloud(double x, double y, double s, string c = "#ffffff")
-        {
+        { if (Painted.prop("cloud", x, y, s * 3.4)) return;
             var q = new[] { (-1.1, 0.14, 0.46), (1.14, 0.18, 0.42), (-0.5, -0.16, 0.68), (0.5, -0.06, 0.62), (0.02, -0.34, 0.66) };
             if (c.StartsWith("rgba")) { ctx.fillStyle = c; foreach (var (u, v, r) in q) { ctx.beginPath(); ctx.arc(x + u * s, y + v * s, r * s, 0, TAU); ctx.fill(); } rrect(ctx, x - 1.5 * s, y, 3.0 * s, s * 0.6, s * 0.3); ctx.fill(); return; }
             // a flat foot, an edge around the whole cloud, a pale blue belly
@@ -114,7 +114,7 @@ namespace Bublinky
         /// <summary>A white plate with a blue rim lying at (x, y).</summary>
         public static void plate(double x, double y, double rx, double ry)
         {
-            if (rx < 2) return; glow(x + rx * 0.05, y + ry * 0.35, rx * 1.22, ry * 1.3, "90,15,45", 0.42); flat(x, y + ry * 0.13, rx, ry, "#b9cbe2"); ball(x, y, rx, ry, "#ffffff", "#ffffff", "#dce8f6");
+            if (rx < 2) return; if (Painted.prop("p_plate")) { glow(x, y + ry * 0.55, rx * 1.1, ry * 0.9, "90,15,45", 0.4); Painted.prop("p_plate", x, y, rx * 2.1, 0, 0.5, 0.5, false, ry / rx * 1.5); return; } glow(x + rx * 0.05, y + ry * 0.35, rx * 1.22, ry * 1.3, "90,15,45", 0.42); flat(x, y + ry * 0.13, rx, ry, "#b9cbe2"); ball(x, y, rx, ry, "#ffffff", "#ffffff", "#dce8f6");
             ctx.beginPath(); ctx.ellipse(x, y, rx * 0.9, ry * 0.88, 0, 0, TAU); ctx.lineWidth = Math.max(1.5, rx * 0.035); ctx.strokeStyle = "#6fc0ff"; ctx.stroke();
             var g = ctx.createLinearGradient(0, y - ry * 0.65, 0, y + ry * 0.65); g.addColorStop(0, "#c3d6ec"); g.addColorStop(0.55, "#eef5fd"); g.addColorStop(1, "#ffffff"); ctx.beginPath(); ctx.ellipse(x, y, rx * 0.68, ry * 0.64, 0, 0, TAU); ctx.fillStyle = g; ctx.fill();
             glow(x, y + ry * 0.05, rx * 0.5, ry * 0.42, "70,60,110", 0.35);
@@ -149,6 +149,7 @@ namespace Bublinky
         /// <summary>A sunny picnic meadow with a chequered blanket whose middle is at (cx, cy).</summary>
         public static void picnic(double cx, double cy, double rx, double ry)
         {
+            if (Painted.place("picnic", 0.485, cy - ry * 1.02)) return;
             double k = Math.min(W, H), hz = H * 0.42, sx = W * (W > H ? 0.34 : 0.55);
             var sky = ctx.createLinearGradient(0, 0, 0, hz + k * 0.06); sky.addColorStop(0, "#6fcdfb"); sky.addColorStop(0.55, "#b2e6ff"); sky.addColorStop(1, "#eafaf0"); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hz + k * 0.12);
             glow(sx, TOP + 26, k * 0.75, k * 0.6, "255,250,205", 0.6); cloud(W * 0.16, H * 0.27, k * 0.034); cloud(W * 0.44, H * 0.12, k * 0.058); cloud(W * 0.75, H * 0.19, k * 0.05); cloud(W * 0.97, H * 0.09, k * 0.042);

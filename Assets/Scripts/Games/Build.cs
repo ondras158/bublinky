@@ -123,7 +123,7 @@ namespace Bublinky
                 if (site)
                 {   // a little builder in front of every place
                     double hop = i == pressed ? Math.sin(pressK * Math.PI) * 12 : 0, sway = Math.sin(t * 2 + i * 1.7); flat(side, 17, 26, 6, "rgba(90,50,100,.28)"); ctx.save(); ctx.translate(side, 18 - hop); ctx.rotate(sway * 0.03); ctx.scale(1, 1 + sway * 0.012);
-                    put(pic("worker" + i, 110, 140, s, () => { string was = Toon.style; double now = t; t = 1; Toon.style = "work"; Toon.animal(WORKERS[n], 0, 23, 92, 0.5); Toon.style = was; t = now; BuildArt.hat(0, 8, 66); }), 0, -70, 110, 140); ctx.restore();
+                    put(pic("worker" + i, 110, 140, s, () => { string was = Toon.style; double now = t; t = 1; Toon.style = "work"; Toon.animal(WORKERS[n], 0, 23, 92, 0.5); Toon.style = was; t = now; if (!Painted.can(WORKERS[n])) BuildArt.hat(0, 8, 66); }), 0, -70, 110, 140); ctx.restore();
                 }
                 if ((stars >> i & 1) == 1) { double k = i == last ? 1 + Math.sin(Math.min(1, pop) * Math.PI) * 0.6 : 1; starPath(-side * 0.98, -138 + Math.sin(t * 2 + i) * 3, 15 * k); ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#b8702a"; ctx.stroke(); ctx.lineWidth = 8; ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.fillStyle = "#ffc21a"; ctx.fill(); }
                 ctx.restore(); board(SITES[i].name, x, y + 34 * s, Math.max(13, (site ? 17 : 21) * s), site ? BOARDS[i] : new[] { "#e2584a", "#8a5ce0", "#2f8fe0" }[i % 3]);

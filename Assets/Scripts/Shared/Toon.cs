@@ -30,7 +30,7 @@ namespace Bublinky
         };
         static readonly HashSet<string> BIRDS = new HashSet<string> { "🐔", "🦆", "🐥", "🐧", "🦉" };
         static readonly HashSet<string> OTHERS = new HashSet<string> { "🐝", "🐞", "🐟", "🐙", "🐳", "🦀", "🐬", "🦋" };
-        public static bool Has(string e) => LOOKS.ContainsKey(e) || BIRDS.Contains(e) || OTHERS.Contains(e);
+        public static bool Has(string e) => e == "🐨" && Painted.can(e) || LOOKS.ContainsKey(e) || BIRDS.Contains(e) || OTHERS.Contains(e);
 
         // ---------- brushes; u and v are fractions of the size, measured from the middle ----------
         static double X, Y, S;
@@ -191,6 +191,7 @@ namespace Bublinky
         /// <summary>The whole animal in a box of size s around (x, y). wave = 0 to 1 lifts its paws.</summary>
         public static void animal(string e, double x, double y, double s, double wave = 0)
         {
+            if (Painted.can(e)) { Painted.whole(e, x, y, s, wave); return; }
             ctx.save(); at(x, y, s); iris = IRIS.TryGetValue(e, out var ic) ? ic : "#8a5cd6";
             on = wear(e); if (LOOKS.TryGetValue(e, out var k)) { body(k, wave); at(x, y, s); head(k, e.Length + x * 0.01); at(x, y, s); if (girl(on) && k.ears != "frog") lashes(0.142, HY + 0.005); hat(on); if (phone != null) { at(x, y, s); calling(k); } }
             else if (BIRDS.Contains(e)) { bird(e, wave); at(x, y, s); hat(on); } else other(e, wave);
@@ -199,6 +200,7 @@ namespace Bublinky
         /// <summary>Only the head (animals without a separate head are drawn whole), about size wide, centred at (x, y).</summary>
         public static void face(string e, double x, double y, double size)
         {
+            if (Painted.can(e)) { Painted.face(e, x, y, size); return; }
             if (!LOOKS.TryGetValue(e, out var k)) { animal(e, x, y, size); return; }
             double s = size * 1.22; ctx.save(); at(x, y + 0.15 * s, s); iris = IRIS.TryGetValue(e, out var ic) ? ic : "#8a5cd6"; head(k, e.Length + x * 0.01); at(x, y + 0.15 * s, s); on = wear(e); if (girl(on) && k.ears != "frog") lashes(0.142, HY + 0.005); hat(on); ctx.restore();
         }

@@ -145,7 +145,7 @@ namespace Bublinky
         public static void startGame(string name)
         {
             if (!games.ContainsKey(name)) { App.Toast("Tahle hra ještě není hotová"); return; }
-            particles.Clear(); ripples.Clear();
+            particles.Clear(); ripples.Clear(); Painted.freeAnimals();
             Toon.visit++; Toon.style = name == "bus" ? "school" : name == "snowman" ? "winter" : name == "doctor" ? "pyjama" : "day"; current = games[name]; inGame = true; iris = 0.001; guide.until = 0;
             current.enter(false);
             say(GAME_NAMES[name], true);
@@ -154,7 +154,7 @@ namespace Bublinky
         }
         public static void goHome()
         {
-            if (inGame && current != null) current.leave(); Toon.style = "day";
+            if (inGame && current != null) current.leave(); Toon.style = "day"; Painted.freeAnimals();
             inGame = false;
             particles.Clear(); ripples.Clear();
             current = games["bubbles"]; current.enter(true);

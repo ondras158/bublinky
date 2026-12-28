@@ -84,13 +84,13 @@ namespace Bublinky
         /// <summary>The few things in a habitat that move.</summary>
         public static void habitatLife(string h, double hz)
         {
-            double k = Math.min(W, H); if (h != "water") sunFace(W * (W > H ? 0.34 : 0.55), TOP + k * 0.05, k * 0.05);
+            double k = Math.min(W, H); bool painted = Painted.hasPlace(h) || h == "farm" && Painted.prop("meadow"); if (h != "water" && !(painted && h != "zoo")) sunFace(W * (W > H ? 0.34 : 0.55), TOP + k * 0.05, k * 0.05);
             if (h == "water")
             {
-                for (int i = 0; i < 8; i++) { double x = W * (0.12 + i * 0.11), y = H * 0.9, l = k * (0.12 + (i * 5 % 3) * 0.05); if (i == 3) continue; ctx.beginPath(); ctx.moveTo(x, y); for (int j = 1; j <= 5; j++) ctx.lineTo(x + Math.sin(t * 1.4 + i + j * 0.9) * j * k * 0.006, y - l * j / 5); ctx.lineWidth = k * 0.016; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = i % 2 == 0 ? "#3fb58a" : "#5fcf8f"; ctx.stroke(); }
+                if (!painted) for (int i = 0; i < 8; i++) { double x = W * (0.12 + i * 0.11), y = H * 0.9, l = k * (0.12 + (i * 5 % 3) * 0.05); if (i == 3) continue; ctx.beginPath(); ctx.moveTo(x, y); for (int j = 1; j <= 5; j++) ctx.lineTo(x + Math.sin(t * 1.4 + i + j * 0.9) * j * k * 0.006, y - l * j / 5); ctx.lineWidth = k * 0.016; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = i % 2 == 0 ? "#3fb58a" : "#5fcf8f"; ctx.stroke(); }
                 ctx.lineWidth = 2.5; for (int i = 0; i < 9; i++) { double p = (t * 0.09 + i * 0.137) % 1, x = W * ((i * 0.37 + 0.08) % 1) + Math.sin(t * 2 + i) * 8, y = H * (0.95 - p), r = 5 + i % 4 * 3; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.stroke(); }
             }
-            else for (int i = 0; i < 2; i++) { double x = (t * (16 + i * 7) + i * W * 0.5) % (W + 80) - 40, y = hz + k * (0.02 + i * 0.05) + Math.sin(t * 2 + i) * k * 0.03, f = 0.3 + 0.7 * Math.abs(Math.sin(t * 10 + i)), r = k * 0.013; string c = i == 0 ? "#ff8ac0" : "#ffd23f"; flat(x - r * f, y - r * 0.4, r * f, r, c, -0.4); flat(x + r * f, y - r * 0.4, r * f, r, c, 0.4); flat(x, y, r * 0.22, r * 0.9, "#5a4570"); }
+            else for (int i = 0; i < 2; i++) { if (i == 0 && painted && h == "farm") Painted.clouds(H * 0.06, k * 0.2); double x = (t * (16 + i * 7) + i * W * 0.5) % (W + 80) - 40, y = hz + k * (0.02 + i * 0.05) + Math.sin(t * 2 + i) * k * 0.03, f = 0.3 + 0.7 * Math.abs(Math.sin(t * 10 + i)), r = k * 0.013; string c = i == 0 ? "#ff8ac0" : "#ffd23f"; flat(x - r * f, y - r * 0.4, r * f, r, c, -0.4); flat(x + r * f, y - r * 0.4, r * f, r, c, 0.4); flat(x, y, r * 0.22, r * 0.9, "#5a4570"); }
         }
 
         // ---------- rooms and tables ----------
@@ -99,7 +99,7 @@ namespace Bublinky
         {
             CookArt.nursery(fl, wall, true, "#ff9dbd", window);
         }
-        public static void rug(double x, double y, double rx, double ry) { flat(x, y + 5, rx + 3, ry + 3, "rgba(80,40,10,.2)"); flat(x, y, rx + 2.4, ry + 2.4, ink("#ff8fa6")); flat(x, y, rx, ry, "#ff8fa6"); flat(x, y, rx * 0.84, ry * 0.82, "#fff0dc"); flat(x, y, rx * 0.68, ry * 0.66, "#8fd0ee"); flat(x, y, rx * 0.4, ry * 0.38, "#fff0dc"); }
+        public static void rug(double x, double y, double rx, double ry) { if (Painted.hasPlace("room")) return; flat(x, y + 5, rx + 3, ry + 3, "rgba(80,40,10,.2)"); flat(x, y, rx + 2.4, ry + 2.4, ink("#ff8fa6")); flat(x, y, rx, ry, "#ff8fa6"); flat(x, y, rx * 0.84, ry * 0.82, "#fff0dc"); flat(x, y, rx * 0.68, ry * 0.66, "#8fd0ee"); flat(x, y, rx * 0.4, ry * 0.38, "#fff0dc"); }
         /// <summary>A wooden table top seen from above.</summary>
         public static void tabletop(string c = "#f5bd74")
         {

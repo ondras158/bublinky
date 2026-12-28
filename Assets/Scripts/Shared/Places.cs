@@ -128,6 +128,7 @@ namespace Bublinky
         public static void habitat(string h, double hz)
         {
             double k = Math.min(W, H), gh = H - hz, px = W * 0.5;
+            if (h == "water" ? Painted.place(h, 0.68, H * 0.87) : Painted.place(h == "farm" && !Painted.hasPlace("farm") ? "meadow" : h, h == "farm" && !Painted.hasPlace("farm") ? 0.36 : 0.4, hz)) return;
             if (h == "water") { sea(k); return; }
             void sky(params string[] c) { ctx.fillStyle = lin(0, 0, 0, hz + 4, c); ctx.fillRect(0, 0, W, hz + 4); glow(W * (W > H ? 0.34 : 0.55), TOP + k * 0.05, k * 0.7, k * 0.5, h == "zoo" ? "255,245,190" : "255,250,205", 0.55); }
             if (h == "farm") sky("#6fcdfb", "#b2e6ff", "#eafaf0"); else if (h == "forest") sky("#3cbfe0", "#9fe8ea", "#e9fde0"); else sky("#ff8f55", "#ffc27a", "#fff0bd");
@@ -180,6 +181,7 @@ namespace Bublinky
         /// <summary>A snowy evening-blue landscape with a cottage; gy = where the snow in front begins.</summary>
         public static void winter(double gy)
         {
+            if (Painted.place("winter", 0.385, gy)) return;
             double k = Math.min(W, H); ctx.fillStyle = lin(0, 0, 0, gy + 20, "#3a86e4", "#8cc4f8", "#f1f3ff"); ctx.fillRect(0, 0, W, gy + 20); glow(W * 0.55, gy - k * 0.05, W * 0.55, k * 0.4, "255,225,225", 0.55);
             cloud(W * 0.35, H * 0.13, k * 0.06, "#f7fbff"); cloud(W * 0.7, H * 0.2, k * 0.05, "#f7fbff"); mountain(W * 0.47, gy, W * 0.2, k * 0.3); mountain(W * 0.2, gy, W * 0.2, k * 0.42); mountain(W * 0.74, gy, W * 0.23, k * 0.48);
             hill(gy - k * 0.09, k * 0.03, 1.3, 0.8, "#d3e5f7", "#b9d4f0"); for (int i = 0; i < 10; i++) pine(W * (i + 0.2) / 9.5, gy - k * 0.07 + (i % 3) * k * 0.01, k * (0.06 + (i * 3 % 4) * 0.01), true, "#6fb9b4");
@@ -204,6 +206,7 @@ namespace Bublinky
         public static void hideout(int kind, double r) => stamp("hide" + kind, r * 1.75, r * 1.35, r * 1.35, () => paintHideout(kind, r));
         static void paintHideout(int kind, double r)
         {
+            string p = new[] { "p_bush", "p_gift", "p_stump", "p_hay" }[kind]; if (Painted.prop(p)) { glow(0, r * 0.98, r * 1.45, r * 0.2, "15,70,30", 0.5); Painted.prop(p, 0, r * 1.06, r * (kind == 0 ? 2.75 : kind == 1 ? 2.2 : 2.6), 0, 0.5, 1, false, kind == 2 ? 0.9 : kind == 1 ? 0.95 : 1); return; }
             glow(r * 0.05, r * 1.0, r * 1.65, r * 0.26, "15,70,30", 0.55);
             if (kind == 0)
             {

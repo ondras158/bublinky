@@ -115,6 +115,7 @@ namespace Bublinky
         /// <summary>A children's room. middle: the window hangs in the middle, otherwise at both sides.</summary>
         public static void nursery(double fl, string wall, bool middle, string cloth = "#ff9dbd", bool glass = true)
         {
+            if (Painted.place("room", 0.566, fl, 0.355, 0.475)) return;
             double k = Math.min(W, H) / 720; bool wide = W > H; double z = wide ? Math.min(k * 1.15, fl / 470) : k * 1.2; wallpaper(fl, z, wall, "star");
             void window(double x, double y, double s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); bigWindow(0, 0, 200, 170, "#ffffff", false); curtains(0, 0, 200, 170, cloth); ctx.restore(); }
             flags(-10, W + 10, 6 * z, z, "#ff8fb0"); floorBoards(fl, z);

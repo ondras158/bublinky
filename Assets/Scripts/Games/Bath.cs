@@ -73,7 +73,7 @@ namespace Bublinky
         }
         void rub(double x, double y)
         {
-            double R = brushR, n = now(); idle = 0;
+            if (step >= NEED.Length) return; double R = brushR, n = now(); idle = 0;
             if (step == 0)
             {
                 if (!onPet(x, y)) return;
@@ -156,7 +156,7 @@ namespace Bublinky
             bubT -= dt; if (bubT <= 0 && bubs.Count < 5) { bubT = rand(1, 2.2); bubs.Add(new Wash.Bub { x = Dx + rand(-1.5, 1.5) * Ds, y = tubTop, r = rand(7, 17), vy = rand(25, 50), seed = rand(0, 9) }); }
             for (int i = bubs.Count - 1; i >= 0; i--) { var b = bubs[i]; b.y -= b.vy * dt; b.x += Math.sin(t * 2 + b.seed) * 16 * dt; if (b.y < -30) bubs.RemoveAt(i); }
             // the elephant showers itself for joy
-            if (step == 3 && pet.e == "🐘" && !leaving && Math.random() < dt * 40) particles.Add(new Particle { x = Dx + Ds * 0.62, y = Dy - Ds * 0.42, vx = rand(-90, 60), vy = rand(-300, -190), g = 520, life = 1, size = rand(4, 8), color = "#7fd4f7" });
+            if (step == 3 && pet.e == "🐘" && !leaving && Math.random() < dt * 40) particles.Add(new Particle { x = Dx + Ds * (Painted.can(pet.e) ? 0.42 : 0.62), y = Dy + Ds * (Painted.can(pet.e) ? 0.05 : -0.42), vx = rand(-90, 60), vy = rand(-300, -190), g = 520, life = 1, size = rand(4, 8), color = "#7fd4f7" });
         }
 
         // ---------- drawing ----------
@@ -164,15 +164,16 @@ namespace Bublinky
         {
             double x = Dx, y = Dy, s = Ds, lw = Math.max(2.5, s * 0.045); bool glad = rubbing > 0 && step != 1 || happy > 0;
             ctx.save(); ctx.translate(x, y + s); ctx.rotate(shake > 0 ? Math.sin(t * 40) * Math.min(1, shake) * 0.12 : rubbing > 0 ? Math.sin(t * 9) * 0.02 : 0); ctx.translate(-x, -y - s);
+            if (!Painted.can(pet.e) || !Painted.petBody(pet.e, x, y, s)) {
             tail(pet, x, y, s, glad);
-            Toon.plump(x, y + s * 1.25, s * 1.2, s * 0.95, pet.c); Toon.plump(x, y + s * 1.4, s * 0.68, s * 0.62, pet.light); Toon.glow(x, y + s * 0.92, s * 0.85, s * 0.3, "60,20,70", 0.28);
+            Toon.plump(x, y + s * 1.25, s * 1.2, s * 0.95, pet.c); Toon.plump(x, y + s * 1.4, s * 0.68, s * 0.62, pet.light); Toon.glow(x, y + s * 0.92, s * 0.85, s * 0.3, "60,20,70", 0.28); }
             head(pet, x, y, s, new PetFace { mood = step == 1 && rubbing > 0 ? "squint" : glad ? "glad" : "normal", lookX = lookX, lookY = lookY, shake = shake, wind = step == 2 && rubbing > 0 ? 1 : 0, fluff = fluff, bow = step == 3, trunkUp = step == 3 });
             ctx.restore();
         }
 
         void backdrop()
         {
-            double floor = tubTop + Ds * 1.5; var g = ctx.createLinearGradient(0, 0, 0, floor); g.addColorStop(0, "#e2f7f3"); g.addColorStop(1, "#b9e6e6"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, floor);
+            double floor = tubTop + Ds * 1.5; if (Painted.place("bath", 0.627, floor, 0.42, 0.525)) return; var g = ctx.createLinearGradient(0, 0, 0, floor); g.addColorStop(0, "#e2f7f3"); g.addColorStop(1, "#b9e6e6"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, floor);
             double ts = Math.max(36, Ds * 0.5); int row = 0;
             for (double y = floor - ts; y > -ts; y -= ts, row++)
                 for (double x = 0; x < W; x += ts)
@@ -206,16 +207,17 @@ namespace Bublinky
         }
         void drawFaucet()
         {
-            var (x, y) = tapAt(); double s = Ds; ctx.lineCap = "round"; ctx.lineJoin = "round";
+            var (x, y) = tapAt(); double s = Ds; bool painted = Painted.prop("p_tap"); ctx.lineCap = "round"; ctx.lineJoin = "round";
             void pipe() { ctx.beginPath(); ctx.moveTo(x + s * 0.14, tubTop + s * 0.5); ctx.lineTo(x + s * 0.14, y); ctx.quadraticCurveTo(x + s * 0.12, y - s * 0.2, x - s * 0.1, y - s * 0.2); ctx.quadraticCurveTo(x - s * 0.3, y - s * 0.2, x - s * 0.3, y + s * 0.04); }
             if (tap > 0) { double w = s * 0.11 * Math.min(1, tap * 3) * (1 + 0.1 * Math.sin(t * 40)); ctx.fillStyle = "rgba(120,212,248,.9)"; ctx.fillRect(x - s * 0.3 - w / 2, y + s * 0.04, w, tubTop - y - s * 0.04); ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.fillRect(x - s * 0.3 - w * 0.2, y + s * 0.04, w * 0.2, tubTop - y - s * 0.04); }
+            if (painted) { double pw = s * 0.72, ph = pw * 1.65; Painted.prop("p_tap", x - s * 0.3, y + s * 0.06, pw, tap > 0 ? Math.sin(t * 40) * 0.01 : 0, 0.1, 0.48, false, Math.max(1, (tubTop + s * 0.3 - y) / 0.52 / ph)); return; }
             pipe(); ctx.lineWidth = s * 0.19; ctx.strokeStyle = "#a8751a"; ctx.stroke(); pipe(); ctx.lineWidth = s * 0.13; ctx.strokeStyle = "#f5c242"; ctx.stroke(); pipe(); ctx.lineWidth = s * 0.035; ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.stroke();
             ctx.save(); ctx.translate(x + s * 0.14, y - s * 0.02); ctx.rotate(tap > 0 ? tap * 3 : 0); foreach (var r in new[] { 0.0, Math.PI / 2 }) { ctx.save(); ctx.rotate(r); ctx.fillStyle = "#d6453b"; rrect(ctx, -s * 0.17, -s * 0.045, s * 0.34, s * 0.09, s * 0.045); ctx.fill(); ctx.restore(); }
             flat(0, 0, s * 0.07, s * 0.07, "#ff8a80"); ctx.restore();
         }
         void drawTub()
         {
-            double x = Dx, s = Ds, w = TubW, h = s * 1.45;
+            double x = Dx, s = Ds, w = TubW, h = s * 1.45; if (Painted.tub(x, tubTop - s * 0.09, w * 1.09, tubTop + s * 1.72)) return;
             foreach (var sd in new[] { -1, 1 }) { soft(x + sd * w * 0.33, tubTop + h + s * 0.05, s * 0.19, s * 0.17, "#f5c242", Math.max(2, s * 0.035)); }
             void shape() { ctx.beginPath(); ctx.moveTo(x - w / 2, tubTop); ctx.lineTo(x + w / 2, tubTop); ctx.bezierCurveTo(x + w * 0.49, tubTop + h * 0.75, x + w * 0.43, tubTop + h, x + w * 0.29, tubTop + h); ctx.lineTo(x - w * 0.29, tubTop + h); ctx.bezierCurveTo(x - w * 0.43, tubTop + h, x - w * 0.49, tubTop + h * 0.75, x - w / 2, tubTop); ctx.closePath(); }
             var g = ctx.createLinearGradient(0, tubTop, 0, tubTop + h); g.addColorStop(0, "#ffffff"); g.addColorStop(0.6, "#f3f9ff"); g.addColorStop(1, "#c9ddf0"); shape(); ctx.fillStyle = g; ctx.fill();
@@ -242,7 +244,7 @@ namespace Bublinky
         }
         void paws()
         {
-            double s = Ds, lw = Math.max(2.5, s * 0.045), up = (1 - easeBack(Math.min(1, pop))) * s * 0.9; string c = pet.e == "🐼" ? "#3a3645" : pet.c; if (pop < 0.4) return;
+            double s = Ds, lw = Math.max(2.5, s * 0.045), up = (1 - easeBack(Math.min(1, pop))) * s * 0.9; string c = Painted.can(pet.e) ? Painted.fur(pet.e) : pet.e == "🐼" ? "#3a3645" : pet.c; if (pop < 0.4) return;
             foreach (var sd in new[] { -1, 1 })
             {
                 double px = Dx + sd * s * 0.72, py = tubTop - s * 0.02 - (happy > 0 ? Math.abs(Math.sin(t * 9 + sd)) * s * 0.1 : 0) + Math.max(0, up);
@@ -251,7 +253,7 @@ namespace Bublinky
         }
         void drawBoat()
         {
-            var (x, y) = boatAt(); double s = Ds * 0.3; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 2.2) * 0.07 + Math.sin(boat * 14) * boat * 0.2); ctx.lineJoin = "round";
+            var (x, y) = boatAt(); double s = Ds * 0.3; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 2.2) * 0.07 + Math.sin(boat * 14) * boat * 0.2); if (Painted.prop("p_boat", 0, s * 0.12, s * 2.5, 0, 0.5, 1)) { ctx.restore(); return; } ctx.lineJoin = "round";
             ctx.fillStyle = "#ffffff"; ctx.fillRect(-s * 0.4, -s * 1.0, s * 0.75, s * 0.5); ctx.fillStyle = "#ffc21a"; ctx.fillRect(-s * 0.05, -s * 1.4, s * 0.26, s * 0.42); ctx.fillStyle = "#ff5a4e"; ctx.fillRect(-s * 0.05, -s * 1.4, s * 0.26, s * 0.13);
             ctx.beginPath(); ctx.moveTo(-s * 0.95, -s * 0.52); ctx.lineTo(s * 0.98, -s * 0.52); ctx.quadraticCurveTo(s * 0.75, 0, s * 0.45, 0); ctx.lineTo(-s * 0.6, 0); ctx.quadraticCurveTo(-s * 0.85, -s * 0.1, -s * 0.95, -s * 0.52); ctx.closePath(); ctx.fillStyle = "#e5483e"; ctx.fill(); ctx.fillStyle = "#ffffff"; ctx.fillRect(-s * 0.88, -s * 0.42, s * 1.76, s * 0.1);
             foreach (var u in new[] { -0.2, 0.12 }) flat(u * s, -s * 0.76, s * 0.1, s * 0.1, "#5ab4e6"); ctx.restore();
@@ -261,7 +263,7 @@ namespace Bublinky
         {
             double hx = wind ? x + s * 0.95 : x, hy = wind ? y - s * 0.55 : y;
             if (wind) for (int i = 0; i < 6; i++) { double p = (t * 2.2 + i * 0.29) % 1, a = (i - 2.5) / 2.5; ctx.strokeStyle = $"rgba(255,255,255,{0.9 * (1 - p)})"; ctx.lineWidth = 3.5; ctx.lineCap = "round"; double qx = hx - s * 0.5 - p * s * 0.75, qy = hy + s * 0.27 + p * s * 0.38 + a * s * (0.1 + p * 0.22); ctx.beginPath(); ctx.moveTo(qx, qy); ctx.quadraticCurveTo(qx - s * 0.12, qy - s * 0.03, qx - s * 0.22, qy + s * 0.1); ctx.stroke(); }
-            ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.45 + (wind ? Math.sin(t * 30) * 0.02 : 0)); ctx.lineJoin = "round";
+            ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.45 + (wind ? Math.sin(t * 30) * 0.02 : 0)); if (Painted.prop("p_dryer", 0, s * 0.1, s * 1.15)) { ctx.restore(); return; } ctx.lineJoin = "round";
             ctx.fillStyle = "#c43f7a"; rrect(ctx, -s * 0.04, s * 0.08, s * 0.2, s * 0.5, s * 0.08); ctx.fill();
             ctx.fillStyle = "#6b5f86"; ctx.beginPath(); ctx.moveTo(-s * 0.2, -s * 0.15); ctx.lineTo(-s * 0.55, -s * 0.2); ctx.lineTo(-s * 0.55, s * 0.2); ctx.lineTo(-s * 0.2, s * 0.15); ctx.closePath(); ctx.fill();
             soft(s * 0.06, 0, s * 0.33, s * 0.25, "#ff6fa8", Math.max(1.5, s * 0.03)); flat(s * 0.18, 0, s * 0.11, s * 0.13, "#6b5f86"); flat(-s * 0.06, -s * 0.12, s * 0.1, s * 0.04, "rgba(255,255,255,.7)", -0.2); ctx.restore();

@@ -54,8 +54,8 @@ namespace Bublinky
             ["🐧"] = new[] { "vest #ff5a4e #ffffff stripes none #fff #fff none #fff", "vest #ffb52e #ffffff star none #fff #fff cap #ffb52e", "vest #5cc46a #ffffff checks none #fff #fff glasses #ff5a4e" },
             ["🦉"] = new[] { "vest #7a6cf0 #ffd12e checks none #fff #fff none #fff", "vest #3cae8e #ffffff stripes none #fff #fff none #fff", "vest #e2574c #ffffff dots none #fff #fff bow #ffd12e" },
         };
-        public static bool hands(string e) => LOOKS.ContainsKey(e);
-        public static string fur(string e) => LOOKS.TryGetValue(e, out var k) ? k.mark == "panda" ? "#3f3650" : k.c : "#ffd9b0";
+        public static bool hands(string e) => e == "🐨" || LOOKS.ContainsKey(e);
+        public static string fur(string e) => Painted.can(e) ? Painted.fur(e) : LOOKS.TryGetValue(e, out var k) ? k.mark == "panda" ? "#3f3650" : k.c : "#ffd9b0";
         static readonly Dictionary<string, Wear> made = new Dictionary<string, Wear>();
         /// <summary>The clothes of an animal in the current game; null = it wears nothing (fish, bees...).</summary>
         public static Wear wear(string e)
@@ -181,6 +181,7 @@ namespace Bublinky
         /// <summary>The head with dressed shoulders, for windows and cars; the size and place are those of face.</summary>
         public static void bust(string e, double x, double y, double size)
         {
+            if (Painted.can(e)) { Painted.face(e, x, y, size, true); return; }
             if (!LOOKS.TryGetValue(e, out var k)) { animal(e, x, y, size); return; } double s = size * 1.22; ctx.save(); on = wear(e); noFeet = true; at(x, y + 0.15 * s, s); body(k, 0, false); noFeet = false; ctx.restore(); face(e, x, y, size);
         }
         /// <summary>Clothes for the big animals of PetArt: s = the radius of the head at (x, y), the tummy is an ellipse. Drawn between the tummy and the head.</summary>

@@ -222,7 +222,7 @@ namespace Bublinky
         /// <summary>Emoji drawn as a die-cut sticker (white outline and soft shadow).</summary>
         public static void emoji(string ch, double x, double y, double size)
         {
-            if (size < 4) return;
+            if (size < 4 || Painted.sticker(ch, x, y, size)) return;
             var img = Emoji.Sticker(Emoji.Key(ch));
             if (img == null)
             {
@@ -319,8 +319,9 @@ namespace Bublinky
         {
             cachedLayer("sky", "meadow", () =>
             {
-                CookArt.meadow();
+                if (!Painted.place("meadow", 0.36, H * (W > H ? 0.46 : 0.4))) CookArt.meadow();
             });
+            if (Painted.prop("meadow")) { Painted.clouds(H * 0.05, Math.min(W, H) * 0.2); return; }
             if (!noSun)
             {
                 double sr = Math.min(W, H) * 0.065; Scenes.sunFace(W * (W > H ? 0.34 : 0.5), H * 0.16 + sr * 0.6, sr);
