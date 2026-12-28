@@ -14,9 +14,25 @@ namespace Bublinky
         public static Img get(string key)
         {
             if (all.TryGetValue(key, out var i)) return i;
-            Gfx.Flush(); var t = Resources.Load<Texture2D>("Painted/" + key);
-            if (!t) { var b = Resources.Load<TextAsset>("Painted/" + key); if (b) { t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear }; if (!t.LoadImage(b.bytes, true)) t = null; Resources.UnloadAsset(b); } }
+            Gfx.Flush(); Texture2D t = null; var b = Resources.Load<TextAsset>("Painted/" + key);
+            if (b) { t = decode(b.bytes); Resources.UnloadAsset(b); }
             return all[key] = t ? new Img(t) : null;
+        }
+        /// <summary>A plain JPG, or a small packed cut-out: "PA", length of the JPG, the JPG, then runs of see-through values from the top row down.</summary>
+        static Texture2D decode(byte[] b)
+        {
+            bool cut = b.Length > 6 && b[0] == 'P' && b[1] == 'A'; var t = new Texture2D(2, 2, TextureFormat.RGBA32, !cut) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+            if (!cut) return t.LoadImage(b, true) ? t : null;
+            int n = BitConverter.ToInt32(b, 2), p = 6 + n; var j = new byte[n]; Array.Copy(b, 6, j, 0, n); if (!t.LoadImage(j)) return null;
+            int w = t.width, h = t.height, k = 0, size = w * h; var c = t.GetPixels32(); UnityEngine.Object.Destroy(t);
+            while (p + 2 < b.Length && k < size) { byte v = b[p]; int m = b[p + 1] | b[p + 2] << 8; p += 3; for (; m > 0 && k < size; m--, k++) c[(h - 1 - k / w) * w + k % w].a = v; }
+            t = new Texture2D(w, h, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear }; t.SetPixels32(c); t.Apply(true, true); return t;
+        }
+        /// <summary>Forget pictures that are not needed now, to save memory.</summary>
+        public static void free(Func<string, bool> which)
+        {
+            var keys = new List<string>(); foreach (var k in all.Keys) if (which(k)) keys.Add(k); if (keys.Count == 0) return; Gfx.Flush();
+            foreach (var k in keys) { if (all[k] != null) UnityEngine.Object.Destroy(all[k].tex); all.Remove(k); }
         }
         public static bool ready => get("village") != null && get("pizza") != null && get("bear_body") != null;
         /// <summary>A picture of the given height standing on (x, y).</summary>
@@ -112,5 +128,66 @@ namespace Bublinky
             double s = b.s, h = 158 * s; x += drift(1.3); shade(x, y, 36 * s * (1 - up / 90), 9 * s * (1 - up / 90), 0.75); where = new Rc(x - 48 * s, y - h, 96 * s, h);
             ctx.save(); ctx.translate(x, y - up * s); bear(h, wave, happy > 0 ? 1 : 0, lift, lean); ctx.restore();
         }
+
+        // ---------- Bublinka ----------
+        public static bool ball => get("bub_0") != null;
+        /// <summary>Bublinka with the middle at (0, 0) and the radius R; joy = laughing, wave 0…1 = how far the hand is up.</summary>
+        public static void bubble(double R, bool joy, double wave)
+        {
+            var im = get(joy ? "bub_1" : (t + 0.9) % 3.9 < 0.15 ? "bub_2" : "bub_0"); var foot = get("bub_foot"); var arm = get("bub_arm"); double breath = Math.sin(t * 2.6) * 0.012;
+            foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(sd * R * 0.42, R * 0.98); ctx.scale(sd, 1); ctx.drawImage(foot, -R * 0.3, -R * 0.24, R * 0.6, R * 0.45); ctx.restore(); }
+            double ah = R * 0.82, aw = ah * arm.width / arm.height;
+            foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(sd * R * 0.88, R * 0.2); ctx.scale(sd, 1); ctx.rotate(sd < 0 ? 1.75 + Math.sin(t * 2.6) * 0.08 : 1.75 - wave * (1.7 - Math.sin(t * 9) * 0.3)); ctx.drawImage(arm, -aw * 0.2, -ah * 0.86, aw, ah); ctx.restore(); }
+            double w = R * 2.06, h = w * im.height / im.width; ctx.save(); ctx.scale(1 - breath, 1 + breath); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+        }
+
+        // ---------- the kitchens ----------
+        /// <summary>Where the back edge of the worktop is, in parts of the picture.</summary>
+        static readonly Dictionary<string, double> EDGE = new Dictionary<string, double> { ["pizza"] = 0.578, ["cakes"] = 0.577, ["ice"] = 0.555, ["burger"] = 0.544, ["soup"] = 0.577, ["magic"] = 0.577 };
+        /// <summary>The room with the back edge of the worktop at gy.</summary>
+        public static bool kitchen(string id, double gy)
+        {
+            var i = get("k_" + id); if (i == null) return false; double f = EDGE[id], s = Math.max(W, gy / f), x = (W - s) / 2, y = gy - f * s; if (W < H) x = W / 2 - s * 0.485; x = Math.max(W - s, Math.min(0, x));
+            ctx.drawImage(i, x, y, s, s); if (y + s < H) ctx.drawImage(i, 0, i.height * 0.985, i.width, i.height * 0.012, x, y + s - 1, s, H - y - s + 2); return true;
+        }
+        /// <summary>The menu's meadow with the rainbow.</summary>
+        public static bool meadow() { var i = get("meadow"); if (i == null) return false; double s = Math.max(W, H); ctx.drawImage(i, (W - s) / 2, 0, s, s); return true; }
+        public static void clouds(double top, double size)
+        {
+            var c = get("cloud"); if (c == null) return; for (int i = 0; i < 4; i++) { double w = size * (1 + i % 3 * 0.25), x = -w + ((i * 0.27 + t * (0.0045 + i % 2 * 0.002)) % 1.0) * (W + 2 * w); ctx.globalAlpha = 0.95; ctx.drawImage(c, x, top + i * 0.37 % 1 * size * 1.5, w, w * c.height / c.width); }
+            ctx.globalAlpha = 1;
+        }
+
+        // ---------- the animals ----------
+        sealed class Look { public string key; public double px, w, hat; }
+        /// <summary>px = width of the head in the pixels of its body, w = its width on the screen in parts of the size, hat = where the top of the head is.</summary>
+        static readonly Dictionary<string, Look> LOOKS = new Dictionary<string, Look>
+        {
+            ["🐶"] = new Look { key = "dog", px = 501, w = 2.75, hat = -0.8 }, ["🐱"] = new Look { key = "cat", px = 464, w = 2.4, hat = -0.72 }, ["🐷"] = new Look { key = "pig", px = 473, w = 2.45, hat = -0.78 }, ["🐻"] = new Look { key = "bob", px = 443, w = 2.35, hat = -0.8 },
+            ["🐼"] = new Look { key = "pan", px = 444, w = 2.3, hat = -0.8 }, ["🐰"] = new Look { key = "bun", px = 409, w = 2.2, hat = -0.55 }, ["🐘"] = new Look { key = "ele", px = 505, w = 2.95, hat = -0.75 }, ["🦁"] = new Look { key = "lio", px = 493, w = 2.65, hat = -1.05 },
+        };
+        public static bool has(string e) => LOOKS.TryGetValue(e, out var l) && get(l.key + "_0") != null;
+        public static double hat(string e) => LOOKS[e].hat;
+        public const int CALM = 0, SHUT = 1, LAUGH = 2, WIDE = 3;
+        /// <summary>An animal with the middle of the face at (0, 0) and the face about 2s wide. face = one of the four heads, lift 0…1 = arms up, tint = colour laid over it.</summary>
+        public static void animal(string e, double s, int face, double lift, double tilt, double squash, string tint = null, double amount = 0.45, bool onlyHead = false)
+        {
+            var l = LOOKS[e]; double z = l.w * s / l.px, chin = 0.98 * s, breath = Math.sin(t * 2.4 + l.px); var hd = get(l.key + "_" + face); var bd = get(l.key + "_b"); var am = get(l.key + "_a"); string c = tint == null ? null : soft(tint, amount);
+            void part(Img i, double x, double y, double w, double h, bool col) { ctx.drawImage(i, x, y, w, h); if (col && c != null) ctx.drawTinted(i, x, y, w, h, c); }
+            double by = chin - 62 * z, bw = bd.width * z, bh = bd.height * z; part(bd, -bw / 2, by - breath * 0.012 * s, bw, bh * (1 + breath * 0.012), !onlyHead);
+            foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(sd * bw * 0.335, by + 62 * z); ctx.scale(sd, 1); ctx.rotate(-0.3 - lift * (2.0 + Math.sin(t * 12) * 0.2)); part(am, -am.width * z / 2, -44 * z, am.width * z, am.height * z, !onlyHead); ctx.restore(); }
+            double w0 = l.w * s, h0 = w0 * hd.height / hd.width; ctx.save(); ctx.translate(0, chin); ctx.rotate(tilt + Math.sin(t * 1.4 + l.px) * 0.025); ctx.scale(1 + squash * 0.5, 1 - squash); part(hd, -w0 / 2, -h0 + breath * 0.01 * s, w0, h0, true); ctx.restore();
+        }
+        static string soft(string c, double a) { var q = Css.Parse(c); return $"rgba({(int)(q.r * 255)},{(int)(q.g * 255)},{(int)(q.b * 255)},{a.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)})"; }
+
+        // ---------- the menu ----------
+        static double peekJoy; static Rc peekAt = new Rc(0, 0, 0, 0);
+        /// <summary>The cook looks out from behind a card; (x, y) = the middle of the edge that hides him. Drawn before the cards.</summary>
+        public static void peek(double x, double y, double h, double dt)
+        {
+            peekJoy = Math.max(0, peekJoy - dt); double c = (t + 6) % 11, up = Math.max(0, Math.min(1, Math.min(c * 2.2, (7.5 - c) * 2.2))); if (peekJoy > 0) up = 1; peekAt = new Rc(0, 0, 0, 0); if (up <= 0) return;
+            up = up * up * (3 - 2 * up); double hop = peekJoy > 0 ? Math.abs(Math.sin(peekJoy * 7)) * h * 0.05 : 0; ctx.save(); ctx.translate(x, y + h * (0.98 - 0.58 * up) - hop); bear(h, c > 1 && c < 5.5 || peekJoy > 0 ? 1 : 0, peekJoy > 0 ? 1 : 0, 0, 0.04); ctx.restore(); if (up > 0.6) peekAt = new Rc(x - h * 0.24, y - h * 0.6, h * 0.48, h * 0.58);
+        }
+        public static bool peekHit(double x, double y) { if (!peekAt.has(x, y)) return false; peekJoy = 1.8; return true; }
     }
 }

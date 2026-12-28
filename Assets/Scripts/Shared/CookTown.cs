@@ -293,6 +293,12 @@ namespace Bublinky
         public static void outlined(string key, Action paint, double kk = 2, double w = 104, double h = 104, double o = 1.9)
         {
             if (solid) { paint(); return; } var p = Build.pic("raw" + key, w, h, kk, () => { solid = true; try { paint(); } finally { solid = false; } }); for (int i = 0; i < 12; i++) { double a = i * TAU / 12; Build.put(p, Math.cos(a) * o, Math.sin(a) * o, w, h, "#7a3b52"); } paint();
+            // toy-like volume: a soft shadow along the lower right edge and light along the upper left one
+            if (Painted.ready) for (int i = 0; i < 6; i++)
+                {
+                    double d = o * new[] { 1.3, 2.6, 4.2 }[i % 3] * (i < 3 ? -1 : 1); var e = Build.pic("vol" + i + key, w, h, kk, () => { Build.put(p, 0, 0, w, h, "#ffffff"); ctx.globalCompositeOperation = "destination-out"; Build.put(p, d * 0.6, d, w, h, "#ffffff"); ctx.globalCompositeOperation = "source-over"; });
+                    Build.put(e, 0, 0, w, h, i < 3 ? "rgba(90,20,60,.13)" : "rgba(255,255,255,.2)");
+                }
         }
     }
 }

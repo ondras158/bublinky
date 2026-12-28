@@ -24,6 +24,7 @@ namespace Bublinky
         public static void guideBody(double x, double y, double R)
         {
             ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 3) * 0.06);
+            if (Painted.ball) { Painted.bubble(R, guide.jump > 0.02 || t % 7 < 1.2, 1); ctx.restore(); return; }
             foreach (var sd in new[] { -1, 1 }) { ctx.beginPath(); ctx.ellipse(sd * R * 0.42, R * 0.98, R * 0.26, R * 0.14, 0, 0, Math.PI * 2); ctx.fillStyle = "#d63e34"; ctx.fill();}
             foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(sd * R * 0.92, R * 0.15); ctx.rotate(sd * (0.6 + (sd > 0 ? Math.sin(t * 9) * 0.6 : 0))); ctx.beginPath(); ctx.ellipse(0, -R * 0.28, R * 0.16, R * 0.32, 0, 0, Math.PI * 2); ctx.fillStyle = "#ff5a4e"; ctx.fill(); ctx.restore(); }
             drawBuddy("#ff5a4e", "#d63e34", "circle", R, 0.5);

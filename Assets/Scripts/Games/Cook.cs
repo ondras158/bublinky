@@ -216,7 +216,7 @@ namespace Bublinky
         static T of<T>(int n, params T[] a) => a[(n % a.Length + a.Length) % a.Length];
         void plan(int c)
         {
-            n = c; steps.Clear(); at = 0; slide = -1; effect = null; guests = shuffle(PETS.Where(p => p.e != "🐘")).Take(house != "magic" && c % 3 == 2 ? 2 : 1).Select(p => new Guest { pet = p }).ToList();
+            n = c; steps.Clear(); at = 0; slide = -1; effect = null; guests = shuffle(PETS.Where(p => Painted.ready ? p.e != "🐻" : p.e != "🐘")).Take(house != "magic" && c % 3 == 2 ? 2 : 1).Select(p => new Guest { pet = p }).ToList();
             steps.Add(new OrderStep()); Debug.Log("Bublinky: cook " + house + " " + c);
             switch (house)
             {
@@ -283,18 +283,18 @@ namespace Bublinky
         public void end() => win();
         public override void update(double dt)
         {
-            row.update(dt); if (slide >= 0)
+            row.update(dt); happy = Math.max(0, happy - dt); if (slide >= 0)
             {
                 slide += dt * 2.4; if (slide >= 0.5 && !swapped) { swapped = true; if (at < steps.Count - 1) at++; begin(); }
                 if (slide >= 1) slide = -1; return;
             }
             var s = step; s.T += dt; s.idle += dt; foreach (var q in dish.tops) q.k = Math.min(1, q.k + dt * 4); s.update(dt); if (s.ended) { s.wait -= dt; if (s.wait <= 0 && !(s is ServeStep)) done(); }
         }
-        public void backdrop(bool above) { if (above) cachedLayer("scene", "table" + house, () => CookArt.table(house)); else cachedLayer("scene", "kit" + house + Math.round(gy), () => CookArt.kitchen(house, gy)); }
+        public void backdrop(bool above) { if (above) cachedLayer("scene", "table" + house, () => CookArt.table(house)); else cachedLayer("scene", "kit" + house + Math.round(gy), () => { if (Painted.kitchen(house, gy)) { Gfx.Flush(); Painted.free(q => q.StartsWith("k_")); } else CookArt.kitchen(house, gy); }); }
         public override void draw()
         {
             var s = step; backdrop(s.above); double dx = 0; if (slide >= 0) { double k = slide < 0.5 ? slide * 2 : (1 - slide) * 2; dx = (slide < 0.5 ? -1 : 1) * k * k * W * 1.05; }
-            ctx.save(); ctx.translate(ox + dx, oy); ctx.scale(S, S); s.draw(); ctx.restore(); ctx.save(); ctx.translate(Math.abs(dx) * (wide ? 0.5 : 0), Math.abs(dx) * (wide ? 0 : 0.5)); s.over(); ctx.restore();
+            ctx.save(); ctx.translate(ox + dx, oy); ctx.scale(S, S); drawCook(s); s.draw(); ctx.restore(); ctx.save(); ctx.translate(Math.abs(dx) * (wide ? 0.5 : 0), Math.abs(dx) * (wide ? 0 : 0.5)); s.over(); ctx.restore();
             if (slide >= 0) { double a = 1 - Math.abs(slide * 2 - 1); ctx.globalAlpha = a * a * 0.9; ctx.fillStyle = shade(CookArt.LOOKS[house].wall, 0.4); ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
             row.draw(s.ask ?? "", true, s.sign == null ? 0.95 : 0.8, d => { if (s.sign == null) { ctx.scale(d / 165, d / 165); bool st = want.stand; want.stand = false; want.draw(); want.stand = st; } else CookArt.food(s.sign, 0, 0, d * 2.1); });
         }
@@ -311,7 +311,14 @@ namespace Bublinky
         // ---------- guests ----------
         public void place(bool order)
         {
-            int m = guests.Count; for (int i = 0; i < m; i++) { var g = guests[i]; g.s = m == 1 ? 74 : 60; g.x = m == 1 ? (order ? -82 : 0) : (i * 2 - 1) * 112; g.y = m == 1 ? -52 : -36; }
+            int m = guests.Count; for (int i = 0; i < m; i++) { var g = guests[i]; g.s = m == 1 ? 74 : 60; g.x = m == 1 ? (order ? -82 : cook ? 58 : 0) : (i * 2 - 1) * 112; g.y = m == 1 ? -52 : -36; }
+        }
+        /// <summary>The bear who cooks stands behind the worktop.</summary>
+        bool cook => Painted.ready; public double happy;
+        void drawCook(Step s)
+        {
+            if (!cook || s.above || !(s.cookAt is double x)) return; double k = easeBack(Math.min(1, s.T * 2)), h = s.cookH;
+            ctx.save(); ctx.beginPath(); ctx.rect(-900, -600, 1800, 666); ctx.clip(); x = Math.max(x, -ox / S + h * 0.47); ctx.translate(x, 66 + h * 0.4 + (1 - k) * h * 0.3 - Math.abs(Math.sin(happy * 6)) * 12); Painted.bear(h, s.T < 2.2 && s.T > 0.3 || happy > 0 ? 1 : 0, happy > 0 || s.T < 0.9 ? 1 : 0, 0, 0); ctx.restore();
         }
         public void drawGuest(Guest g, double pop = 1)
         {
@@ -321,14 +328,23 @@ namespace Bublinky
             if (effect != null && go) { string c = r == "rainbow" ? hue(rt * 0.4) : effect; pet = new Pet { e = pet.e, n = pet.n, g = pet.g, ears = pet.ears, bow = pet.bow, c = mix(g.pet.c, c, 0.85), ear = mix(g.pet.ear, Toon.deep(c, 0.12), 0.85), light = mix(g.pet.light, shade(c, 0.6), 0.6) }; }
             ctx.save(); ctx.translate(g.x + dx, g.y + bob + (1 - pop) * 200 + s * 1.3); ctx.scale(size, size); ctx.rotate(rot); ctx.translate(0, -s * 1.3);
             if (r == "float") { flat(0, s * 0.35, s * 1.56, s * 1.56, "rgba(200,235,255,.35)"); }
-            Toon.plump(0, s * 1.5, s * 0.86, s * 0.92, pet.c); Toon.plump(0, s * 1.62, s * 0.55, s * 0.7, pet.light); Toon.petShirt(pet.e, 0, 0, s, s * 1.5, s * 0.86, s * 0.92); string sl = Toon.sleeveOf(pet.e); double lift = go && r != "lick" && r != "spicy" ? 1 : g.jump; foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(sd * s * 0.68, s * 1.06); ctx.rotate(sd * (-0.35 - lift * (1.9 + Math.sin(t * 12) * 0.2))); Toon.plump(0, s * 0.3, s * 0.2, s * 0.42, pet.c); if (sl != null) { Toon.plump(0, s * 0.18, s * 0.225, s * 0.31, sl); } ctx.restore(); }
-            string mood = r == "spicy" ? "squint" : go || g.chew > 0 && g.chew < 0.4 ? "glad" : "normal"; bool wideOpen = g.open > 0.05 && g.chew <= 0; head(pet, 0, 0, s, new PetFace { mood = mood, shake = r == "spicy" ? 0.4 : 0, lookY = wideOpen ? 0.6 : 0 }); var (mx, my) = mouth(pet);
+            var (mx, my) = mouth(pet); bool wideOpen = g.open > 0.05 && g.chew <= 0, art = Painted.has(pet.e); double lift = go && r != "lick" && r != "spicy" ? 1 : g.jump;
+            if (art)
+            {
+                double q = Math.abs(Math.sin(g.chew * 14)); int f = r == "spicy" || r == "lick" ? Painted.SHUT : go ? Painted.LAUGH : g.chew > 0 ? q > 0.55 ? Painted.LAUGH : Painted.SHUT : wideOpen ? Painted.WIDE : g.jump > 0.15 ? Painted.LAUGH : (t + g.x * 0.013) % 3.4 < 0.16 ? Painted.SHUT : Painted.CALM;
+                string tint = r == "spicy" ? "#ff3c28" : effect != null && go ? r == "rainbow" ? hue(rt * 0.4) : effect : null; my = 0.5; Painted.animal(pet.e, s, f, lift, r == "spicy" ? Math.sin(rt * 26) * 0.03 : 0, g.chew > 0 ? q * 0.05 : wideOpen ? -0.03 : 0, tint, r == "spicy" ? 0.3 + Math.sin(rt * 8) * 0.08 : 0.42, r == "spicy");
+            }
+            else
+            {
+            Toon.plump(0, s * 1.5, s * 0.86, s * 0.92, pet.c); Toon.plump(0, s * 1.62, s * 0.55, s * 0.7, pet.light); Toon.petShirt(pet.e, 0, 0, s, s * 1.5, s * 0.86, s * 0.92); string sl = Toon.sleeveOf(pet.e); foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(sd * s * 0.68, s * 1.06); ctx.rotate(sd * (-0.35 - lift * (1.9 + Math.sin(t * 12) * 0.2))); Toon.plump(0, s * 0.3, s * 0.2, s * 0.42, pet.c); if (sl != null) { Toon.plump(0, s * 0.18, s * 0.225, s * 0.31, sl); } ctx.restore(); }
+            string mood = r == "spicy" ? "squint" : go || g.chew > 0 && g.chew < 0.4 ? "glad" : "normal"; head(pet, 0, 0, s, new PetFace { mood = mood, shake = r == "spicy" ? 0.4 : 0, lookY = wideOpen ? 0.6 : 0 });
             if (r == "spicy") flat(0, s * 0.1, s * 0.9, s * 0.8, "rgba(255,60,40," + (0.28 + Math.sin(rt * 8) * 0.08).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ")");
             if (wideOpen) { flat(0, my * s + s * 0.1, s * 0.25 * g.open, s * 0.27 * g.open, "#8d2640"); flat(0, my * s + s * 0.21, s * 0.15 * g.open, s * 0.11 * g.open, "#ff7e9a"); }
             if (g.chew > 0) { double q = Math.abs(Math.sin(g.chew * 14)); foreach (var sd in new[] { -1, 1 }) Toon.plump(sd * s * 0.5, s * 0.36, s * (0.2 + q * 0.08), s * (0.18 + q * 0.06), pet.c); flat(0, my * s + s * 0.08, s * 0.13, s * (0.03 + q * 0.07), "#8d2640"); }
+            }
             if (r == "lick") { double k = Math.sin(rt * 5); flat(k * s * 0.24, my * s + s * 0.13, s * 0.12, s * 0.17, "#ff7e9a", -k * 0.9); }
-            if (!g.hat && r != "spicy") Toon.petHat(pet.e, 0, 0, s);
-            if (g.hat) { double hy = -s * 0.86; shape("#4b97ff", -s * 0.38, hy, s * 0.38, hy, 0, hy - s * 0.95); foreach (var (u, v) in new[] { (-0.12, -0.2), (0.12, -0.32), (0.0, -0.58) }) flat(u * s, hy + v * s, s * 0.07, s * 0.07, "#ffffff"); flat(0, hy - s * 0.95, s * 0.14, s * 0.14, "#ffd12e"); }
+            if (!art && !g.hat && r != "spicy") Toon.petHat(pet.e, 0, 0, s);
+            if (g.hat) { double hy = art ? Painted.hat(pet.e) * s : -s * 0.86; shape("#4b97ff", -s * 0.38, hy, s * 0.38, hy, 0, hy - s * 0.95); foreach (var (u, v) in new[] { (-0.12, -0.2), (0.12, -0.32), (0.0, -0.58) }) flat(u * s, hy + v * s, s * 0.07, s * 0.07, "#ffffff"); flat(0, hy - s * 0.95, s * 0.14, s * 0.14, "#ffd12e"); }
             if (r == "spicy") { foreach (var sd in new[] { -1, 1 }) for (int i = 0; i < 4; i++) { double k = (rt * 1.5 + i / 4.0) % 1; ctx.globalAlpha = 1 - k; flat(sd * s * (1.0 + k * 0.75), -s * (0.35 + k * 0.7), s * (0.1 + k * 0.18), s * (0.09 + k * 0.16), "#ffffff"); } ctx.globalAlpha = 1; if (rt % 1.2 < 0.7) { ctx.save(); ctx.translate(0, my * s + s * 0.1); ctx.rotate(Math.PI * 0.75); CookArt.flame(0, 0, s * (0.8 + Math.sin(rt * 30) * 0.08), false); ctx.restore(); } }
             if (r == "float") { flat(-s * 0.85, -s * 0.75, s * 0.32, s * 0.16, "rgba(255,255,255,.8)", -0.7); ctx.beginPath(); ctx.arc(0, s * 0.35, s * 1.56, 0, Math.PI * 2); ctx.lineWidth = 5; ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.stroke(); }
             ctx.restore();
@@ -354,6 +370,8 @@ namespace Bublinky
         public Kitchen k; public string ask, sign; public double T, idle, wait; public bool ended; public Shelf sh;
         /// <summary>There is a shelf with things to choose from; the table is seen from above.</summary>
         public virtual bool shelf => false; public virtual bool above => false;
+        /// <summary>Where the cook stands in this step (null = he is not there) and how big he is.</summary>
+        public virtual double? cookAt => wide ? -250 : (double?)null; public virtual double cookH => 270;
         public virtual void start() { }
         public virtual void layout() => sh?.layout();
         public virtual void update(double dt) { }
@@ -366,13 +384,13 @@ namespace Bublinky
         /// <summary>The state after this step, for the test pictures; demo shows it half done.</summary>
         public virtual void skip() { }
         public virtual void demo() { }
-        protected void finish(double after = 0.9) { if (ended) return; ended = true; wait = after; chime(); buzz(25); for (int i = 0; i < 3; i++) burst(k.ox + rand(-120, 120) * k.S, k.oy + rand(-90, 60) * k.S, KINDS[i * 2].color, 9, 260); }
+        protected void finish(double after = 0.9) { if (ended) return; ended = true; wait = after; k.happy = 1.4; chime(); buzz(25); for (int i = 0; i < 3; i++) burst(k.ox + rand(-120, 120) * k.S, k.oy + rand(-90, 60) * k.S, KINDS[i * 2].color, 9, 260); }
         /// <summary>Where to touch, for the automatic test: "x,y;x,y" on the screen, and the green button.</summary>
         public virtual string probe => (sh == null ? "-" : string.Join(";", sh.its.Select(i => (int)i.x + "," + (int)i.y))) + " | " + (int)k.tickAt.x + "," + (int)k.tickAt.y + " | " + k.guests.Count;
         protected bool hint => idle > 2.6 && !ended;
         protected void hand(double x, double y) { BuildArt.hand(x, y, 1 / (k.S * U) * U); }
         protected void drawPic(string key, double w, double h, double x, double y, Action paint) => put(Dish.art(key, w, h, paint), x, y, w, h);
-        protected void splash(double x, double y, string c, int n = 10) => burst(k.ox + x * k.S, k.oy + y * k.S, c, n, 220);
+        protected void splash(double x, double y, string c, int n = 10) { k.happy = Math.max(k.happy, 1);  burst(k.ox + x * k.S, k.oy + y * k.S, c, n, 220); }
     }
 
     /// <summary>The shelf with things to take: drag them out or tap them.</summary>
@@ -439,6 +457,7 @@ namespace Bublinky
     /// <summary>The guest comes and says what it would like.</summary>
     public sealed class OrderStep : Step
     {
+        public override double? cookAt => wide ? -262 : (double?)null; public override double cookH => 280;
         public override void start() { k.place(true); var g = k.guests; ask = g.Count == 1 ? g[0].pet.n + " si dá " + k.dishName + "!" : g[0].pet.n + " a " + g[1].pet.n + " si dají " + k.dishName + "!"; foreach (var q in g) { q.jump = 1; q.react = null; q.bites = 0; } wait = 3.4; ended = true; boingSound(); }
         public override void update(double dt) { foreach (var q in k.guests) q.jump = Math.max(0, q.jump - dt * 0.8); }
         public override void draw()
@@ -822,6 +841,7 @@ namespace Bublinky
     /// <summary>Feed the guests; everybody reacts in its own way.</summary>
     public sealed class ServeStep : Step
     {
+        public override double? cookAt => k.guests.Count == 1 ? -112 : wide ? -290 : (double?)null; public override double cookH => k.guests.Count == 1 ? 262 : 280;
         double fly = -1, fx, fy, end = -1; int bites; Guest to; bool held; int pid = -1; double hx, hy; int need => k.guests.Count * (k.house == "magic" ? 2 : 3); public ServeStep() { ask = "Dobrou chuť! Nakrm hosta."; }
         public override void start() { k.place(false); if (k.house == "magic") ask = "Dej mu ochutnat!"; else if (k.guests.Count > 1) ask = "Dobrou chuť! Nakrm hosty."; ended = false; foreach (var g in k.guests) { g.hat = false; g.react = null; g.bites = 0; g.jump = 1; } if (k.dish is PotionDish d) d.col = k.effect ?? "#a06cf5"; }
         (double x, double y) plate => (0, 92); double z => k.dish is PotionDish ? 0.62 : k.dish is ConeDish ? 0.52 : k.dish is LollyDish ? 0.5 : k.guests.Count > 1 ? 0.5 : 0.6;
@@ -837,7 +857,7 @@ namespace Bublinky
         {
             foreach (var g in k.guests) { g.jump = Math.max(0, g.jump - dt * 1.2); g.chew = Math.max(0, g.chew - dt); if (g.react != null) g.rt += dt; double w = 0; if (g.react == null) { if (fly >= 0 && to == g) w = 1; else if (held) w = Math.max(0, 1 - Math.hypot(hx - g.x, hy - g.y) / 260); } g.open += (w - g.open) * Math.min(1, dt * 12); }
             if (fly >= 0) { fly += dt * 2.6; if (fly >= 1) { fly = -1; bites++; to.bites++; to.chew = 0.85; k.dish.left = Math.max(0, 1 - bites / (double)need); for (int i = 0; i < 3; i++) if (k.dish.sip == null) noise(0.07, 0.22, 1500 - i * 200, i * 0.17); else tone(260 + i * 90, 0.12, "sine", 0.18, 180 + i * 90, i * 0.13); buzz(16); var (u, v) = lips(to); splash(u, v, k.dish.sip ?? "#ffd98a", 7); if (bites == need) end = 0; } }
-            if (end >= 0) { double o = end; end += dt; if (o < 0.95 && end >= 0.95) { foreach (var g in k.guests) k.react(g, k.house == "magic" ? BrewStep.mood : null); ask = k.house == "magic" ? "Páni! To je kouzlo!" : "Mňam! To byla dobrota!"; say(ask, true); } if (o < 1.9 && end >= 1.9) k.end(); }
+            if (end >= 0) { double o = end; end += dt; if (o < 0.95 && end >= 0.95) { k.happy = 2.6; foreach (var g in k.guests) k.react(g, k.house == "magic" ? BrewStep.mood : null); ask = k.house == "magic" ? "Páni! To je kouzlo!" : "Mňam! To byla dobrota!"; say(ask, true); } if (o < 1.9 && end >= 1.9) k.end(); }
         }
         void bite(double x, double y) { if (k.dish.sip != null && k.house != "magic") { ctx.save(); ctx.translate(x + 34, y + 26); ctx.rotate(2.2); CookArt.spoon(0, 0, 0.62, k.dish.sip); ctx.restore(); return; } ctx.save(); ctx.translate(x, y); double q = k.house == "magic" ? 0.42 : 0.24; if (k.house == "magic" && fly > 0.3) ctx.rotate(Math.min(1, (fly - 0.3) * 2) * 0.9); ctx.scale(q, q); bool st = k.dish.stand; double l = k.dish.left; k.dish.stand = false; k.dish.left = k.house == "magic" ? 0.8 : 1; if (k.dish is CakeDish c) { var li = c.lit; c.lit = null; c.draw(); c.lit = li; } else k.dish.draw(); k.dish.stand = st; k.dish.left = l; ctx.restore(); }
         public override void draw()
