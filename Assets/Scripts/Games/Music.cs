@@ -184,6 +184,7 @@ namespace Bublinky
             foreach (var tb in tabs)
             {
                 bool on = tb.i == inst; double y = tb.y - (on ? 4 : 0), r = tb.w * 0.3;
+                if (Painted.plate(on ? "#ffc21a" : "#ffffff", tb.x - tb.w / 2, y - tb.h / 2, tb.w, tb.h, tb.w * 0.3)) { Painted.fit("y_" + INSTS[tb.i].id, tb.x, y, tb.w * 0.72); continue; }
                 ctx.fillStyle = "rgba(43,35,64,.14)"; rrect(ctx, tb.x - tb.w / 2, y - tb.h / 2 + 6, tb.w, tb.h, r); ctx.fill();
                 ctx.fillStyle = on ? "#ffd36b" : "#ffffff"; rrect(ctx, tb.x - tb.w / 2, y - tb.h / 2, tb.w, tb.h, r); ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = "#b79ad0"; ctx.stroke();
                 if (on) { ctx.lineWidth = 3; ctx.strokeStyle = "#f5a93a"; rrect(ctx, tb.x - tb.w / 2, y - tb.h / 2, tb.w, tb.h, r); ctx.stroke(); }
@@ -203,14 +204,16 @@ namespace Bublinky
             ctx.fillStyle = "#3cc46e"; rrect(ctx, px, songY + 20, Math.max(8, pw * pos / sg.notes.Length), 8, 4); ctx.fill();
             foreach (var (b, left) in new[] { (prevB, true), (nextB, false) })
             {
+                if (!Painted.button(b.x, b.y, b.w / 2, "#ffffff")) {
                 ctx.fillStyle = "rgba(43,35,64,.12)"; ctx.beginPath(); ctx.arc(b.x, b.y + 3, b.w / 2, 0, TAU); ctx.fill();
-                ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(b.x, b.y, b.w / 2, 0, TAU); ctx.fill();
+                ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(b.x, b.y, b.w / 2, 0, TAU); ctx.fill(); }
                 ctx.fillStyle = INK; ctx.beginPath(); double d = left ? -1 : 1;
                 ctx.moveTo(b.x + d * 7, b.y); ctx.lineTo(b.x - d * 5, b.y - 9); ctx.lineTo(b.x - d * 5, b.y + 9); ctx.closePath(); ctx.fill();
             }
             var lb = listenB; bool on = listenAt >= 0;
+            if (!Painted.button(lb.x, lb.y, lb.h / 2 + 2, on ? "#3cc46e" : "#ff7eb6")) {
             ctx.fillStyle = on ? "#2b9a5a" : "#d9467a"; rrect(ctx, lb.x - lb.w / 2, lb.y - lb.h / 2 + 4, lb.w, lb.h, lb.h / 2); ctx.fill();
-            ctx.fillStyle = on ? "#3cc46e" : "#ff7eb6"; rrect(ctx, lb.x - lb.w / 2, lb.y - lb.h / 2, lb.w, lb.h, lb.h / 2); ctx.fill();
+            ctx.fillStyle = on ? "#3cc46e" : "#ff7eb6"; rrect(ctx, lb.x - lb.w / 2, lb.y - lb.h / 2, lb.w, lb.h, lb.h / 2); ctx.fill(); }
             ctx.fillStyle = "#fff";
             if (on) { ctx.fillRect(lb.x - 7, lb.y - 8, 5, 16); ctx.fillRect(lb.x + 2, lb.y - 8, 5, 16); }
             else { ctx.beginPath(); ctx.moveTo(lb.x - 5, lb.y - 9); ctx.lineTo(lb.x + 9, lb.y); ctx.lineTo(lb.x - 5, lb.y + 9); ctx.closePath(); ctx.fill(); }
@@ -236,13 +239,14 @@ namespace Bublinky
                 double x = b.x + (b.v ? 0 : off), y = b.y + (b.v ? off : 0), r = Math.min(b.w, b.h) * 0.35;
                 if (i == next) glow(x, y, b.w, b.h, r);
                 ctx.fillStyle = "rgba(43,35,64,.16)"; rrect(ctx, x, y + 6, b.w, b.h, r); ctx.fill();
-                ctx.fillStyle = b.c; rrect(ctx, x, y, b.w, b.h, r); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = Scenes.ink(b.c); ctx.stroke();
+                bool art = Painted.bar(b.c, x, y, b.w, b.h, b.v); if (!art) { ctx.fillStyle = b.c; rrect(ctx, x, y, b.w, b.h, r); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = Scenes.ink(b.c); ctx.stroke(); }
                 if (b.hit > 0) { ctx.fillStyle = $"rgba(255,255,255,{b.hit * 0.45})"; rrect(ctx, x, y, b.w, b.h, r); ctx.fill(); }
+                if (!art) {
                 ctx.fillStyle = "rgba(255,255,255,.35)";
                 if (b.v) rrect(ctx, x + b.w * 0.18, y + 10, b.w * 0.2, b.h - 20, b.w * 0.1); else rrect(ctx, x + 14, y + b.h * 0.18, b.w - 28, b.h * 0.2, b.h * 0.1);
                 ctx.fill();
                 ctx.fillStyle = "#d9dde6"; double nr = Math.max(4, Math.min(b.w, b.h) * 0.09);
-                foreach (var k in new[] { 0.1, 0.9 }) { ctx.beginPath(); ctx.arc(b.v ? x + b.w / 2 : x + b.w * k, b.v ? y + b.h * k : y + b.h / 2, nr, 0, TAU); ctx.fill(); }
+                foreach (var k in new[] { 0.1, 0.9 }) { ctx.beginPath(); ctx.arc(b.v ? x + b.w / 2 : x + b.w * k, b.v ? y + b.h * k : y + b.h / 2, nr, 0, TAU); ctx.fill(); } }
                 if (i == next) star(x + b.w / 2, y + b.h / 2, Math.min(b.w, b.h) * 0.32);
             }
         }
@@ -253,13 +257,15 @@ namespace Bublinky
             double x0 = keys[0].x, y0 = keys[0].y, kw = keys[0].w, kh = keys[0].h, tw = kw * 8;
             // cabinet
             ctx.fillStyle = "rgba(43,35,64,.15)"; rrect(ctx, x0 - 18, y0 - 46, tw + 36, kh + 70, 26); ctx.fill();
-            ctx.fillStyle = "#e0566b"; rrect(ctx, x0 - 18, y0 - 52, tw + 36, kh + 70, 26); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = Scenes.ink("#e0566b"); ctx.stroke();
-            ctx.fillStyle = "rgba(255,255,255,.3)"; rrect(ctx, x0, y0 - 42, tw, 10, 5); ctx.fill();
+            if (!Painted.plate("#ff4b3a", x0 - 26, y0 - 54, tw + 52, kh + 80, 44)) { ctx.fillStyle = "#e0566b"; rrect(ctx, x0 - 18, y0 - 52, tw + 36, kh + 70, 26); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = Scenes.ink("#e0566b"); ctx.stroke();
+            ctx.fillStyle = "rgba(255,255,255,.3)"; rrect(ctx, x0, y0 - 42, tw, 10, 5); ctx.fill(); }
             for (int i = 0; i < 8; i++)
             {
                 var k = keys[i]; double press = k.hit * 5;
+                if (Painted.pianoKey(k.x + 1, k.y + press, k.w - 2, k.h - press, false)) { if (k.hit > 0) { ctx.globalAlpha = k.hit * 0.5; ctx.fillStyle = k.c; rrect(ctx, k.x + 3, k.y + press, k.w - 6, k.h - press - 3, 10); ctx.fill(); ctx.globalAlpha = 1; } }
+                else {
                 ctx.fillStyle = "#cfd3de"; rrect(ctx, k.x + 2, k.y + 6, k.w - 4, k.h, 12); ctx.fill();
-                ctx.fillStyle = k.hit > 0 ? mixWhite(k.c, 1 - k.hit * 0.6) : "#ffffff"; rrect(ctx, k.x + 2, k.y + press, k.w - 4, k.h - press, 12); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = "#a88fb8"; ctx.stroke();
+                ctx.fillStyle = k.hit > 0 ? mixWhite(k.c, 1 - k.hit * 0.6) : "#ffffff"; rrect(ctx, k.x + 2, k.y + press, k.w - 4, k.h - press, 12); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = "#a88fb8"; ctx.stroke(); }
                 ctx.fillStyle = k.c; rrect(ctx, k.x + k.w * 0.2, k.y + k.h - k.w * 0.75, k.w * 0.6, k.w * 0.5, k.w * 0.25); ctx.fill();
                 ctx.font = $"800 {Math.round(k.w * 0.3)}px \"Baloo 2\""; ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
                 ctx.fillText(NAMES[i], k.x + k.w / 2, k.y + k.h - k.w * 0.5);
@@ -268,7 +274,7 @@ namespace Bublinky
             foreach (int i in new[] { 0, 1, 3, 4, 5 })
             {
                 double bx = x0 + (i + 1) * kw - kw * 0.3;
-                ctx.fillStyle = "#2b2340"; rrect(ctx, bx, y0, kw * 0.6, kh * 0.55, 8); ctx.fill();
+                if (Painted.pianoKey(bx, y0, kw * 0.6, kh * 0.55, true)) continue; ctx.fillStyle = "#2b2340"; rrect(ctx, bx, y0, kw * 0.6, kh * 0.55, 8); ctx.fill();
                 ctx.fillStyle = "rgba(255,255,255,.18)"; rrect(ctx, bx + kw * 0.12, y0 + 6, kw * 0.12, kh * 0.4, 4); ctx.fill();
             }
         }
@@ -302,6 +308,7 @@ namespace Bublinky
                 ctx.strokeStyle = "#8a5a35"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(cx, top + bh * 0.25); ctx.stroke();
                 double bt = top + bh * 0.22;
                 if (i == next) { ctx.globalAlpha = 0.45 + 0.35 * Math.sin(t * 6); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, bt + bh * 0.45, bw * 0.75, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+                if (Painted.prop("y_bell" + Painted.tint(k.c), cx, top - 4, bw * 1.1, 0, 0.5, 0)) { if (i == next) star(cx, top + bw * 0.72, bw * 0.2); ctx.restore(); continue; }
                 ctx.beginPath(); ctx.arc(cx, bt + bh * 0.82, bw * 0.12, 0, TAU); ctx.fillStyle = "#8a5a35"; ctx.fill();
                 bellPath(cx, bt, bw, bh); ctx.fillStyle = k.c; ctx.fill();
                 ctx.save(); ctx.clip();
@@ -322,8 +329,9 @@ namespace Bublinky
             double x0 = keys[0].x, y0 = keys[0].y, kw = keys[0].w, kh = keys[0].h, tw = kw * 8;
             ctx.fillStyle = "rgba(43,35,64,.15)"; rrect(ctx, x0 - 14, y0 - 16, tw + 28, kh + 40, 30); ctx.fill();
             var g = ctx.createLinearGradient(x0, 0, x0 + tw, 0); g.addColorStop(0, "#e89a52"); g.addColorStop(0.5, "#f5b56c"); g.addColorStop(1, "#e89a52");
-            ctx.fillStyle = g; rrect(ctx, x0 - 14, y0 - 22, tw + 28, kh + 40, 30); ctx.fill();
+            bool art = Painted.hasPlace("table") && Painted.prop("y_frame"); if (art) { Painted.part("b_table", 0.02, 0.15, 0.98, 0.275, x0 - 10, y0 - 18, tw + 20, kh + 32); } else { ctx.fillStyle = g; rrect(ctx, x0 - 14, y0 - 22, tw + 28, kh + 40, 30); ctx.fill(); }
             ctx.fillStyle = "#8a5a35"; ctx.beginPath(); ctx.ellipse(x0 + tw / 2, y0 + kh * 0.55, tw * 0.22, Math.min(tw * 0.22, kh * 0.2), 0, 0, TAU); ctx.fill();
+            if (art) { ctx.beginPath(); ctx.ellipse(x0 + tw / 2, y0 + kh * 0.55, tw * 0.22, Math.min(tw * 0.22, kh * 0.2), 0, 0, TAU); ctx.lineWidth = 9; ctx.strokeStyle = "#ffd98a"; ctx.stroke(); Painted.nine("y_frame", 0.175, x0 - 32, y0 - 40, tw + 64, kh + 76, 34); }
             ctx.fillStyle = "#6e4429"; rrect(ctx, x0 - 4, y0 - 12, tw + 8, 14, 6); ctx.fill(); rrect(ctx, x0 - 4, y0 + kh - 6, tw + 8, 14, 6); ctx.fill();
             for (int i = 0; i < 8; i++)
             {
@@ -334,18 +342,25 @@ namespace Bublinky
                 for (int s = 1; s <= 24; s++) { double v = s / 24.0; ctx.lineTo(cx + Math.sin(v * Math.PI) * Math.sin(t * 60 + i) * amp, k.y + v * k.h); }
                 ctx.stroke();
                 ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = sw * 0.3; ctx.beginPath(); ctx.moveTo(cx - sw * 0.2, k.y + 4); ctx.lineTo(cx - sw * 0.2, k.y + k.h - 4); ctx.stroke();
-                ctx.beginPath(); ctx.arc(cx, k.y - 5, 9, 0, TAU); ctx.fillStyle = k.c; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(43,35,64,.3)"; ctx.stroke();
+                if (!Painted.button(cx, k.y - 6, 12, k.c)) { ctx.beginPath(); ctx.arc(cx, k.y - 5, 9, 0, TAU); ctx.fillStyle = k.c; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(43,35,64,.3)"; ctx.stroke(); }
                 if (i == next) star(cx, k.y + k.h * 0.3, k.w * 0.25, "#ffc21a");
             }
         }
 
+        static readonly string[] DRUMART = { "y_drumR", "y_drumB", "y_drumG", "y_cymbal", "y_btnW", "y_tamb" };
+        static bool drumArt(int i, double cx, double cy, double R, Key k)
+        {
+            if (!Painted.prop(DRUMART[i])) return false; double turn = i > 2 ? Math.sin(k.hit * 20) * k.hit * 0.1 : 0;
+            Painted.fit(DRUMART[i], cx, cy, R * 2.08, turn); if (i == 4) Painted.fit("y_triangle", cx, cy - R * 0.06, R * 1.35, turn * 1.5); return true;
+        }
         void drawDrums()
         {
             for (int i = 0; i < keys.Count; i++)
             {
                 var k = keys[i]; double cx = k.x + k.w / 2, cy = k.y + k.h / 2, R = k.w * 0.4 * (1 - k.hit * 0.06);
                 ctx.fillStyle = "rgba(43,35,64,.15)"; ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.18, R, R * 0.92, 0, 0, TAU); ctx.fill();
-                if (i == 3)
+                if (drumArt(i, cx, cy, R, k)) { }
+                else if (i == 3)
                 {
                     // cymbal: golden disc with rings
                     var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R); g.addColorStop(0, "#fff1a8"); g.addColorStop(1, "#e7a920");
@@ -385,11 +400,13 @@ namespace Bublinky
         }
 
         /// <summary>A yellow school bus driving along the bottom (shown for "The Wheels on the Bus"); it hops on every note.</summary>
+        static readonly BusLook songBus = new BusLook { seats = new[] { "🐰", "🐱", "🐷", "🐶", "🐸" }, pop = new double[] { 1, 1, 1, 1, 1 } };
         void schoolBus(double x, double ground, double sc)
         {
             ctx.fillStyle = "rgba(43,35,64,.12)"; ctx.fillRect(0, ground, W, 4);
             ctx.fillStyle = "rgba(255,255,255,.7)"; for (double dx = 0; dx < W; dx += 60) ctx.fillRect(dx, ground + 8, 30, 3);
             double hop = Math.sin(busHop * Math.PI) * 10 + Math.abs(Math.sin(t * 9)) * 1.5;
+            if (Painted.prop("bus_0")) { double s = sc * 0.46; songBus.hop = hop / s; songBus.spin = x / 30; BuildArt.bus(songBus, x, ground, s); return; }
             ctx.save(); ctx.translate(x, ground - hop); ctx.scale(sc, sc);
             ctx.fillStyle = "rgba(43,35,64,.15)"; ctx.beginPath(); ctx.ellipse(0, hop / sc + 2, 80, 6, 0, 0, TAU); ctx.fill();
             // body: long yellow box with a short rounded hood at the front (right)

@@ -103,7 +103,7 @@ namespace Bublinky
         /// <summary>A wooden table top seen from above.</summary>
         public static void tabletop(string c = "#f5bd74")
         {
-            ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); double n = 7, ph = H / n; for (int i = 0; i < n; i++) { vfill(0, i * ph, W, ph, shade(c, i % 2 == 0 ? 0.1 : 0.03), c); line(shade(c, -0.2), 2, 0, i * ph, W, i * ph); double x = (i * 311 + 120) % W; ctx.lineWidth = 2; ctx.strokeStyle = shade(c, -0.12); for (int j = 1; j <= 3; j++) { ctx.beginPath(); ctx.ellipse(x, (i + 0.5) * ph, 16 * j, 5 * j, 0, 0, TAU); ctx.stroke(); } line(shade(c, -0.13), 2, x + 90, (i + 0.35) * ph, x + 260, (i + 0.38) * ph); }
+            if (Painted.table()) return; ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); double n = 7, ph = H / n; for (int i = 0; i < n; i++) { vfill(0, i * ph, W, ph, shade(c, i % 2 == 0 ? 0.1 : 0.03), c); line(shade(c, -0.2), 2, 0, i * ph, W, i * ph); double x = (i * 311 + 120) % W; ctx.lineWidth = 2; ctx.strokeStyle = shade(c, -0.12); for (int j = 1; j <= 3; j++) { ctx.beginPath(); ctx.ellipse(x, (i + 0.5) * ph, 16 * j, 5 * j, 0, 0, TAU); ctx.stroke(); } line(shade(c, -0.13), 2, x + 90, (i + 0.35) * ph, x + 260, (i + 0.38) * ph); }
         }
     }
 }

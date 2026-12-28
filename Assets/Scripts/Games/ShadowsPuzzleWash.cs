@@ -184,7 +184,7 @@ namespace Bublinky
             cachedLayer("scene", "puzzle", () => tabletop("#d9a870")); if (stale) makeImage();
             double P = img.width, src = P / n;
             ctx.fillStyle = "rgba(43,35,64,.12)"; rrect(ctx, bx - 8, by - 2, bs + 16, bs + 16, 22); ctx.fill();
-            box(bx - 14, by - 14, bs + 28, bs + 28, 20, "#f3cf97", 3); ctx.fillStyle = "#fffaf0"; ctx.fillRect(bx - 2, by - 2, bs + 4, bs + 4);
+            bool wood = Painted.prop("y_frame"); if (!wood) box(bx - 14, by - 14, bs + 28, bs + 28, 20, "#f3cf97", 3); ctx.fillStyle = "#fffaf0"; ctx.fillRect(bx - 2, by - 2, bs + 4, bs + 4); if (wood) Painted.nine("y_frame", 0.175, bx - 20, by - 20, bs + 40, bs + 40, 21);
             ctx.globalAlpha = done ? 1 : 0.24; ctx.drawImage(img, bx, by, bs, bs); ctx.globalAlpha = 1;
             if (!done)
             {

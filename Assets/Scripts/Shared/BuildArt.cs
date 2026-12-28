@@ -189,7 +189,7 @@ namespace Bublinky
         // ---------- toy bricks ----------
         public static void brick(IList<(int c, int r)> cells, int cols, int rows, double z, string c)
         {
-            double x0 = -cols * z / 2, y0 = -rows * z / 2; bool Has(int a, int b) => cells.Contains((a, b));
+            if (Painted.brick(cells, cols, rows, z, c)) return; double x0 = -cols * z / 2, y0 = -rows * z / 2; bool Has(int a, int b) => cells.Contains((a, b));
             foreach (var pass in new[] { 0, 1 }) foreach (var (a, b) in cells)
                 {
                     double x = x0 + a * z, y = y0 + b * z, m = 1.5, l = Has(a - 1, b) ? 0 : m, r = Has(a + 1, b) ? 0 : m, u = Has(a, b - 1) ? 0 : m, d = Has(a, b + 1) ? 0 : m;
