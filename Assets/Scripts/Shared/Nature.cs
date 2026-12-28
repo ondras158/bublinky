@@ -16,8 +16,8 @@ namespace Bublinky
         public static void ball(double x, double y, double rx, double ry, string light, string mid, string dark, double rot = 0)
         {
             ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, ry / rx);
-            var g = ctx.createRadialGradient(-rx * 0.35, -rx * 0.45, rx * 0.05, 0, 0, rx * 1.12); g.addColorStop(0, light); g.addColorStop(0.5, mid); g.addColorStop(1, dark);
-            ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+            var g = ctx.createRadialGradient(-rx * 0.35, -rx * 0.45, rx * 0.05, 0, 0, rx * 1.12); g.addColorStop(0, light); g.addColorStop(0.3, mix(light, mid, 0.6)); g.addColorStop(0.42, mid); g.addColorStop(0.72, mid); g.addColorStop(0.84, mix(mid, dark, 0.6)); g.addColorStop(1, mix(mid, dark, 0.8));
+            ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fillStyle = g; ctx.fill(); if (wantsInk(mid, Math.min(rx, ry))) inkNow(mid, Math.min(rx, ry) * 1.4); ctx.restore();
         }
         /// <summary>A soft spot of light or shadow fading to nothing; rgb = "255,240,150".</summary>
         public static void glow(double x, double y, double rx, double ry, string rgb, double a, double rot = 0)
@@ -26,18 +26,19 @@ namespace Bublinky
             var g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, $"rgba({rgb},{a.ToString(System.Globalization.CultureInfo.InvariantCulture)})"); g.addColorStop(0.45, $"rgba({rgb},{(a * 0.55).ToString(System.Globalization.CultureInfo.InvariantCulture)})"); g.addColorStop(1, $"rgba({rgb},0)");
             ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fillStyle = g; ctx.fill(); ctx.restore();
         }
-        public static void hfill(double x, double y, double w, double h, double r, params string[] c) { var g = ctx.createLinearGradient(x, 0, x + w, 0); for (int i = 0; i < c.Length; i++) g.addColorStop(i / (c.Length - 1.0), c[i]); rrect(ctx, x, y, w, h, r); ctx.fillStyle = g; ctx.fill(); }
+        public static void hfill(double x, double y, double w, double h, double r, params string[] c) { var g = ctx.createLinearGradient(x, 0, x + w, 0); for (int i = 0; i < c.Length; i++) g.addColorStop(i / (c.Length - 1.0), c[i]); rrect(ctx, x, y, w, h, r); ctx.fillStyle = g; ctx.fill(); if (wantsInk(c[c.Length / 2], Math.min(w, h))) inkNow(c[c.Length / 2], Math.min(w, h)); }
         static string leafLight(string c) => mix(c, "#efff8a", 0.5);
         static string leafDark(string c) => mix(c, "#0a5a48", 0.5);
 
         // ---------- sky ----------
         public static void cloud(double x, double y, double s, string c = "#ffffff")
         {
-            var puffs = new[] { (-1.1, 0.14, 0.46), (1.14, 0.18, 0.42), (-0.5, -0.16, 0.68), (0.5, -0.06, 0.62), (0.02, -0.34, 0.66) };
-            if (c.StartsWith("rgba")) { ctx.fillStyle = c; foreach (var (u, v, r) in puffs) { ctx.beginPath(); ctx.arc(x + u * s, y + v * s, r * s, 0, TAU); ctx.fill(); } rrect(ctx, x - 1.5 * s, y, 3.0 * s, s * 0.6, s * 0.3); ctx.fill(); return; }
-            var g = ctx.createLinearGradient(0, y - s, 0, y + s * 0.62); g.addColorStop(0, c); g.addColorStop(0.5, c); g.addColorStop(1, mix(c, "#9ccbf5", 0.62)); ctx.fillStyle = g;
-            rrect(ctx, x - 1.54 * s, y - s * 0.02, 3.1 * s, s * 0.62, s * 0.31); ctx.fill();
-            foreach (var (u, v, r) in puffs) { ctx.beginPath(); ctx.arc(x + u * s, y + v * s, r * s, 0, TAU); ctx.fill(); }
+            var q = new[] { (-1.1, 0.14, 0.46), (1.14, 0.18, 0.42), (-0.5, -0.16, 0.68), (0.5, -0.06, 0.62), (0.02, -0.34, 0.66) };
+            if (c.StartsWith("rgba")) { ctx.fillStyle = c; foreach (var (u, v, r) in q) { ctx.beginPath(); ctx.arc(x + u * s, y + v * s, r * s, 0, TAU); ctx.fill(); } rrect(ctx, x - 1.5 * s, y, 3.0 * s, s * 0.6, s * 0.3); ctx.fill(); return; }
+            // a flat foot, an edge around the whole cloud, a pale blue belly
+            string rim = mix(c, "#5a8fd0", 0.55), belly = mix(c, "#9ccbf5", 0.55); double lw = Math.max(1, Math.min(2.6, s * 0.06));
+            void all(double o, double dy, double k, string col) { ctx.fillStyle = col; rrect(ctx, x - 1.54 * s - o, y - s * 0.02 - o + dy, 3.1 * s + o * 2, s * 0.62 * k + o * 2, s * 0.31 * k + o); ctx.fill(); ctx.beginPath(); foreach (var (u, v, r) in q) { ctx.moveTo(x + u * s + r * s * k + o, y + v * s + dy); ctx.arc(x + u * s, y + v * s + dy, r * s * k + o, 0, TAU); } ctx.fill(); }
+            all(lw, 0, 1, rim); all(0, 0, 1, belly); all(-s * 0.02, -s * 0.1, 0.9, c);
         }
         public static void sunFace(double x, double y, double r, double joy = 0)
         {
@@ -57,35 +58,32 @@ namespace Bublinky
             double k = Math.min(W, H);
             void wave(double dy) { ctx.beginPath(); ctx.moveTo(0, H); for (double x = 0; x <= W + 12; x += 12) ctx.lineTo(x, y0 + dy + Math.sin(x / W * TAU * waves + ph) * amp); ctx.lineTo(W + 12, H); ctx.closePath(); }
             var col = Css.Parse(c); bool green = col.g > col.r + 0.05f && col.g > col.b + 0.05f; // grass, not snow, sand or water
-            wave(-k * 0.005); ctx.fillStyle = green ? "rgba(20,90,60,.06)" : "rgba(40,80,140,.05)"; ctx.fill();
-            wave(0); var g = ctx.createLinearGradient(0, y0 - amp, 0, c2 == null ? y0 + amp + k * 0.2 : H); g.addColorStop(0, green ? mix(c, "#fbffb0", 0.42) : mix(c, "#ffffff", 0.4)); g.addColorStop(c2 == null ? 0.3 : 0.14, c); g.addColorStop(1, c2 ?? (green ? mix(c, "#1f9a52", 0.35) : c)); ctx.fillStyle = g; ctx.fill();
+            wave(0); var g = ctx.createLinearGradient(0, y0 - amp, 0, c2 == null ? y0 + amp + k * 0.2 : H); g.addColorStop(0, c); g.addColorStop(c2 == null ? 0.3 : 0.2, c); g.addColorStop(1, c2 ?? (green ? mix(c, "#1f9a52", 0.25) : c)); ctx.fillStyle = green ? mix(c, "#fbffb0", 0.5) : mix(c, "#ffffff", 0.5); ctx.fill(); ctx.save(); wave(0); ctx.clip(); wave(k * 0.014); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+            ctx.beginPath(); for (double x = -12; x <= W + 12; x += 12) ctx.lineTo(x, y0 + Math.sin(x / W * TAU * waves + ph) * amp); ctx.lineWidth = Math.max(1.2, k * 0.0034); ctx.lineJoin = "round"; ctx.strokeStyle = green ? mix(c, "#0f5a4a", 0.5) : ink(c, 0.3); ctx.stroke();
         }
         public static void tree(double x, double y, double z, string c = "#3fc44f")
         {
-            string l = leafLight(c), d = leafDark(c), m = mix(c, d, 0.25);
-            glow(x + z * 0.12, y + z * 0.02, z * 0.7, z * 0.13, "15,70,30", 0.4);
-            // trunk with a flared foot and two branches
-            ctx.beginPath(); ctx.moveTo(x - z * 0.2, y + z * 0.04); ctx.quadraticCurveTo(x - z * 0.08, y - z * 0.06, x - z * 0.085, y - z * 0.9); ctx.lineTo(x + z * 0.085, y - z * 0.9); ctx.quadraticCurveTo(x + z * 0.08, y - z * 0.06, x + z * 0.2, y + z * 0.04); ctx.quadraticCurveTo(x, y - z * 0.02, x - z * 0.2, y + z * 0.04); ctx.closePath();
-            var g = ctx.createLinearGradient(x - z * 0.14, 0, x + z * 0.14, 0); g.addColorStop(0, "#d79a62"); g.addColorStop(0.45, "#a9693c"); g.addColorStop(1, "#6f4026"); ctx.fillStyle = g; ctx.fill();
-            line("#8a5330", z * 0.06, x, y - z * 0.5, x + z * 0.2, y - z * 0.78); line("#b4764a", z * 0.05, x - z * 0.03, y - z * 0.42, x - z * 0.2, y - z * 0.72);
-            // crown: dark puffs behind, sunny ones in front
-            foreach (var (u, v, r) in new[] { (-0.36, -0.86, 0.32), (0.38, -0.84, 0.32), (0.02, -0.8, 0.36) }) ball(x + u * z, y + v * z, r * z, r * z * 0.94, m, mix(c, d, 0.55), d);
-            foreach (var (u, v, r) in new[] { (0.36, -1.16, 0.34), (-0.38, -1.18, 0.34), (0.14, -1.44, 0.33), (-0.14, -1.42, 0.34), (0.03, -1.1, 0.42) }) ball(x + u * z, y + v * z, r * z, r * z * 0.95, l, c, mix(c, d, 0.7));
-            foreach (var (u, v, a) in new[] { (-0.24, -1.6, -0.5), (-0.52, -1.3, -0.7), (-0.12, -1.28, -0.4), (0.26, -1.34, -0.3), (0.3, -1.04, -0.2), (-0.3, -1.02, -0.6) }) flat(x + u * z, y + v * z, z * 0.06, z * 0.03, mix(l, "#ffffff", 0.25), a);
+            string l = leafLight(c), d = mix(c, "#0a6a5a", 0.42), rim = mix(c, "#123f4a", 0.62), bark = "#b4764a", br = ink(bark, 0.5); double lw = Math.max(1, Math.min(3, z * 0.017)); glow(x + z * 0.06, y + z * 0.03, z * 0.62, z * 0.11, "15,70,30", 0.4);
+            // trunk with a flared foot, a dark side and two branches
+            void trunk(double o) { ctx.beginPath(); ctx.moveTo(x - z * 0.2, y + z * 0.04); ctx.quadraticCurveTo(x - z * 0.08, y - z * 0.06, x - z * 0.09, y - z * 0.9); ctx.lineTo(x + z * 0.09 + o, y - z * 0.9); ctx.quadraticCurveTo(x + z * 0.08 + o, y - z * 0.06, x + z * 0.2 + o, y + z * 0.04); ctx.quadraticCurveTo(x, y - z * 0.02, x - z * 0.2, y + z * 0.04); ctx.closePath(); }
+            foreach (var (w, col) in new[] { (z * 0.055 + lw * 2, br), (z * 0.055, bark) }) { line(col, w, x, y - z * 0.5, x + z * 0.22, y - z * 0.78); line(col, w, x - z * 0.03, y - z * 0.42, x - z * 0.22, y - z * 0.72); }
+            trunk(0); ctx.fillStyle = mix(bark, "#5a2a3a", 0.34); ctx.fill(); ctx.save(); trunk(0); ctx.clip(); trunk(-z * 0.07); ctx.fillStyle = bark; ctx.fill(); line("rgba(255,225,180,.55)", z * 0.02, x - z * 0.045, y - z * 0.5, x - z * 0.05, y - z * 0.18); ctx.restore(); trunk(0); ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.strokeStyle = br; ctx.stroke();
+            puffs(lw, mix(c, d, 0.45), mix(c, d, 0.2), d, rim, x, y, z, (-0.36, -0.84, 0.3), (0.38, -0.82, 0.3), (0.02, -0.76, 0.33));
+            puffs(lw, c, mix(c, l, 0.8), mix(c, d, 0.5), rim, x, y, z, (0.36, -1.14, 0.32), (-0.38, -1.16, 0.32), (0.16, -1.42, 0.31), (-0.15, -1.42, 0.33), (0.0, -1.1, 0.4));
+            foreach (var (u, v, a) in new[] { (0.12, -1.0, -0.4), (0.3, -1.26, -0.3), (-0.12, -1.16, -0.4), (0.46, -1.0, -0.6), (-0.42, -0.98, -0.6) }) flat(x + u * z, y + v * z, z * 0.045, z * 0.022, mix(c, d, 0.6), a);
         }
         public static void bush(double x, double y, double r, string c = "#35b548")
         {
-            string l = leafLight(c), d = leafDark(c); glow(x, y + r * 0.75, r * 1.7, r * 0.3, "15,70,30", 0.4);
-            foreach (var (u, v, k) in new[] { (-1.0, 0.24, 0.55), (1.0, 0.24, 0.55), (-0.5, -0.12, 0.7), (0.52, -0.08, 0.7), (0.0, 0.05, 0.86) }) ball(x + u * r, y + v * r, k * r, k * r * 0.96, l, c, mix(c, d, 0.8));
-            foreach (var (u, v, a) in new[] { (-0.62, -0.5, -0.6), (0.36, -0.42, -0.4), (-0.2, -0.36, -0.5) }) flat(x + u * r, y + v * r, r * 0.12, r * 0.06, mix(l, "#ffffff", 0.3), a);
-            foreach (var (u, v, col) in new[] { (0.75, 0.05, "#ff6f91"), (-0.8, 0.22, "#ffd12e"), (0.12, 0.12, "#ffffff"), (-0.3, 0.42, "#ff9ac8") }) flower(x + u * r, y + v * r, r * 0.09, col);
+            string l = leafLight(c), d = mix(c, "#0a6a5a", 0.42); double lw = Math.max(1, Math.min(3, r * 0.045)); glow(x, y + r * 0.75, r * 1.7, r * 0.3, "15,70,30", 0.4);
+            puffs(lw, c, mix(c, l, 0.8), mix(c, d, 0.6), mix(c, "#123f4a", 0.62), x, y, r, (-1.0, 0.24, 0.52), (1.0, 0.24, 0.52), (-0.5, -0.1, 0.66), (0.52, -0.06, 0.66), (0.0, 0.05, 0.82));
+            foreach (var (u, v, col) in new[] { (0.75, 0.05, "#ff6f91"), (-0.8, 0.22, "#ffd12e"), (0.12, 0.12, "#ffffff"), (-0.3, 0.42, "#ff9ac8") }) flower(x + u * r, y + v * r, r * 0.1, col);
         }
         public static void flower(double x, double y, double r, string c)
         {
-            string d = mix(c, "#a03c8c", c == "#ffc21a" || c == "#ffd12e" ? 0.12 : 0.2);
-            for (int i = 0; i < 5; i++) { double a = i * TAU / 5 - TAU / 4; flat(x + Math.cos(a) * r, y + Math.sin(a) * r + r * 0.14, r * 0.82, r * 0.82, d); }
-            for (int i = 0; i < 5; i++) { double a = i * TAU / 5 - TAU / 4; flat(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.78, r * 0.78, c); }
-            bool y0 = c == "#ffc21a" || c == "#ffd12e"; flat(x, y + r * 0.08, r * 0.62, r * 0.62, y0 ? "#e58a1a" : "#f0a51e"); flat(x - r * 0.05, y - r * 0.06, r * 0.5, r * 0.5, y0 ? "#fff3c4" : "#ffdb4a");
+            bool y0 = c == "#ffc21a" || c == "#ffd12e"; string rim = ink(c, y0 ? 0.4 : 0.42); double o = Math.max(0.6, Math.min(1.8, r * 0.16));
+            foreach (var (g, col) in new[] { (o, rim), (0.0, c) }) for (int i = 0; i < 5; i++) { double a = i * TAU / 5 - TAU / 4; flat(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.78 + g, r * 0.78 + g, col); }
+            if (r > 3) for (int i = 0; i < 5; i++) { double a = i * TAU / 5 - TAU / 4; flat(x + Math.cos(a) * r * 1.1 - r * 0.12, y + Math.sin(a) * r * 1.1 - r * 0.16, r * 0.34, r * 0.3, mix(c, "#ffffff", 0.5)); }
+            flat(x, y, r * 0.6 + o * 0.6, r * 0.6 + o * 0.6, y0 ? "#c9661a" : "#d98a1e"); flat(x, y, r * 0.56, r * 0.56, y0 ? "#fff3c4" : "#ffdb4a");
         }
         static void blade(double x, double y, double h, double lean, double w, string c) { ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x - w * 0.6 + lean * 0.2, y - h * 0.6, x + lean, y - h); ctx.quadraticCurveTo(x + w * 0.9 + lean * 0.3, y - h * 0.5, x + w, y); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); }
         /// <summary>A little clump of grass of height s.</summary>
@@ -152,7 +150,7 @@ namespace Bublinky
         public static void picnic(double cx, double cy, double rx, double ry)
         {
             double k = Math.min(W, H), hz = H * 0.42, sx = W * (W > H ? 0.34 : 0.55);
-            var sky = ctx.createLinearGradient(0, 0, 0, hz + k * 0.06); sky.addColorStop(0, "#2f9df5"); sky.addColorStop(0.55, "#86d3ff"); sky.addColorStop(1, "#eafaf0"); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hz + k * 0.12);
+            var sky = ctx.createLinearGradient(0, 0, 0, hz + k * 0.06); sky.addColorStop(0, "#6fcdfb"); sky.addColorStop(0.55, "#b2e6ff"); sky.addColorStop(1, "#eafaf0"); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hz + k * 0.12);
             glow(sx, TOP + 26, k * 0.75, k * 0.6, "255,250,205", 0.6); cloud(W * 0.16, H * 0.27, k * 0.034); cloud(W * 0.44, H * 0.12, k * 0.058); cloud(W * 0.75, H * 0.19, k * 0.05); cloud(W * 0.97, H * 0.09, k * 0.042);
             // hazy hills far away, then greener and greener ones
             hill(hz - k * 0.085, k * 0.045, 1.4, 3.9, "#a5e2d0", "#8fd8b4"); hill(hz - k * 0.035, k * 0.035, 1.1, 0.7, "#a4e487", "#7fd06a");

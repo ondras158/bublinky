@@ -12,9 +12,11 @@ namespace Bublinky
 
         // ---------- small brushes ----------
         public static void vfill(double x, double y, double w, double h, string a, string b) { var g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); }
-        public static void box(double x, double y, double w, double h, double r, string c, double lw = 0) { if (CookArt.solid && c.StartsWith("rgba")) return; rrect(ctx, x, y, w, h, r); ctx.fillStyle = c; ctx.fill(); if (lw > 0) edge(c, lw); }
-        public static void edge(string c, double lw, double k = -0.4) { ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.lineCap = "round"; if (Ctx.lineArt) ctx.strokeStyle = shade(c, k); else { ctx.lineWidth = lw * 0.8; ctx.strokeStyle = shade(c, k * 0.4); } ctx.stroke(); }
-        public static void poly(string c, double lw, params double[] p) { ctx.beginPath(); for (int i = 0; i < p.Length; i += 2) { if (i == 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[i], p[i + 1]); } ctx.closePath(); ctx.fillStyle = c; ctx.fill(); if (lw > 0) edge(c, lw); }
+        public static void box(double x, double y, double w, double h, double r, string c, double lw = 0) { if (CookArt.solid && c.StartsWith("rgba")) return; rrect(ctx, x, y, w, h, r); ctx.fillStyle = c; ctx.fill(); if (lw > 0) edge(c, lw); else if (wantsInk(c, Math.min(w, h))) inkNow(c, Math.min(w, h)); }
+        public static void edge(string c, double lw, double k = -0.4) { ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.lineCap = "round"; if (Ctx.lineArt) ctx.strokeStyle = shade(c, k); else { ctx.strokeStyle = ink(c); } ctx.stroke(); }
+        public static void poly(string c, double lw, params double[] p) { ctx.beginPath(); for (int i = 0; i < p.Length; i += 2) { if (i == 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[i], p[i + 1]); } ctx.closePath(); ctx.fillStyle = c; ctx.fill(); if (lw > 0) edge(c, lw); else if (inked) { double a = small(p); if (wantsInk(c, a)) inkNow(c, a); } }
+        /// <summary>The smaller side of the box around the points.</summary>
+        static double small(double[] p) { double a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (int i = 0; i < p.Length; i += 2) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); d = Math.min(d, p[i + 1]); e = Math.max(e, p[i + 1]); } return Math.min(b - a, e - d); }
         public static void line(string c, double w, params double[] p) { ctx.beginPath(); for (int i = 0; i < p.Length; i += 2) { if (i == 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[i], p[i + 1]); } ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = c; ctx.stroke(); }
         /// <summary>The cream-coloured tray behind a row of n toolbar items.</summary>
         public static void tray(int n) { var a = toolbarPos(n, 0); var b = toolbarPos(n, n - 1); rrect(ctx, a.x - a.r - 16, a.y - a.r - 10, b.x - a.x + a.r * 2 + 32, a.r * 2 + 20, 30); ctx.fillStyle = "rgba(255,253,247,.94)"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(90,120,165,.25)"; ctx.stroke(); }
@@ -93,15 +95,11 @@ namespace Bublinky
 
         // ---------- rooms and tables ----------
         /// <summary>A children's room: striped wallpaper, window, shelf with toys, wooden floor with a rug.</summary>
-        public static void playroom(double fl, string wall = "#ffd98a")
+        public static void playroom(double fl, string wall = "#ffd98a", bool window = true)
         {
-            double k = Math.min(W, H); vfill(0, 0, W, fl, shade(wall, 0.35), wall); ctx.fillStyle = "rgba(255,255,255,.3)"; for (double x = 0; x < W; x += 64) ctx.fillRect(x, 0, 32, fl);
-            double wx = W * 0.5, wy = Math.max(TOP * 0.2, fl * 0.07), ww = Math.min(W * 0.3, k * 0.4), wh = ww * 0.68; if (W > H) { box(wx - ww / 2 - 9, wy - 9, ww + 18, wh + 18, 14, "#ffffff", 2.5); ctx.save(); rrect(ctx, wx - ww / 2, wy, ww, wh, 8); ctx.clip(); vfill(wx - ww / 2, wy, ww, wh, "#86d0ff", "#dcf4ff"); cloud(wx - ww * 0.15, wy + wh * 0.35, ww * 0.09); flat(wx, wy + wh * 1.15, ww * 0.7, wh * 0.4, "#8fd77c"); ctx.restore(); line("#ffffff", 7, wx, wy, wx, wy + wh); line("#ffffff", 7, wx - ww / 2, wy + wh * 0.5, wx + ww / 2, wy + wh * 0.5); }
-            for (int i = 0; i < 9; i++) { double x = (i + 0.5) * W / 9, y = fl * 0.74 + (i % 2) * k * 0.05; flat(x, y, k * 0.02, k * 0.02, "rgba(255,255,255,.5)"); }
-            vfill(0, fl, W, H - fl, "#f2b56b", "#d98f47"); for (int i = 1; i < 5; i++) line("rgba(110,65,30,.2)", 2, 0, fl + (H - fl) * i / 5, W, fl + (H - fl) * i / 5); for (int i = 0; i < 14; i++) { double x = (i * 173 + 50) % W, y = fl + (H - fl) * (i % 5) / 5; line("rgba(110,65,30,.2)", 2, x, y, x, y + (H - fl) / 5); }
-            box(-4, fl - 12, W + 8, 15, 3, "#ffffff", 1.5);
+            CookArt.nursery(fl, wall, true, "#ff9dbd", window);
         }
-        public static void rug(double x, double y, double rx, double ry) { flat(x, y + 3, rx, ry, "rgba(80,40,10,.2)"); flat(x, y, rx, ry, "#ff8fa6"); flat(x, y, rx * 0.84, ry * 0.82, "#fff0dc"); flat(x, y, rx * 0.68, ry * 0.66, "#8fd0ee"); flat(x, y, rx * 0.4, ry * 0.38, "#fff0dc"); }
+        public static void rug(double x, double y, double rx, double ry) { flat(x, y + 5, rx + 3, ry + 3, "rgba(80,40,10,.2)"); flat(x, y, rx + 2.4, ry + 2.4, ink("#ff8fa6")); flat(x, y, rx, ry, "#ff8fa6"); flat(x, y, rx * 0.84, ry * 0.82, "#fff0dc"); flat(x, y, rx * 0.68, ry * 0.66, "#8fd0ee"); flat(x, y, rx * 0.4, ry * 0.38, "#fff0dc"); }
         /// <summary>A wooden table top seen from above.</summary>
         public static void tabletop(string c = "#f5bd74")
         {

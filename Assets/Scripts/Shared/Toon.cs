@@ -36,10 +36,13 @@ namespace Bublinky
         static double X, Y, S;
         static void at(double x, double y, double s) { X = x; Y = y; S = s; }
         static void oval(double u, double v, double ru, double rv, double rot) { ctx.beginPath(); ctx.ellipse(X + u * S, Y + v * S, ru * S, rv * S, rot, 0, TAU); }
+        /// <summary>How thick the edge is: from the size of the animal, or of the part when it is drawn in plain pixels.</summary>
+        static double rimW(double part) => S > 1.5 ? S * 0.0085 : part * 0.028;
         /// <summary>A plump ellipse lit from the top left: light, its own colour, then a deeper juicy shade at the lower edge.</summary>
         static void O(double u, double v, double ru, double rv, string c, double rot = 0)
         {
-            ctx.save(); ctx.translate(X + u * S, Y + v * S); ctx.rotate(rot); ctx.scale(Math.max(1e-4, ru * S), Math.max(1e-4, rv * S)); ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU);
+            ctx.save(); ctx.translate(X + u * S, Y + v * S); ctx.rotate(rot); ctx.scale(Math.max(1e-4, ru * S), Math.max(1e-4, rv * S)); double lw = rimW(Math.max(ru, rv) * S); if (!Ctx.lineArt && Math.min(ru, rv) * S > lw * 3) { ctx.save(); ctx.scale(1 + lw / (ru * S), 1 + lw / (rv * S)); ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fillStyle = Scenes.ink(c); ctx.fill(); ctx.restore(); }
+            ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU);
             Grad g;
             if (rot == 0) { if (!plain.TryGetValue(c, out g)) plain[c] = g = Vol(-0.28, -0.4, 1.5, c); } else { double a = Math.cos(rot), b = Math.sin(rot); g = Vol(-0.28 * a - 0.4 * b, 0.28 * b - 0.4 * a, 1.5, c); }
             ctx.fillStyle = g; ctx.fill(); ctx.restore();
@@ -54,7 +57,7 @@ namespace Bublinky
         {
             var g = ctx.createRadialGradient(x, y, 0, x, y, r);
             if (c == "#ffffff") { g.addColorStop(0, c); g.addColorStop(0.5, "#fdfdff"); g.addColorStop(0.8, "#e3e9f8"); g.addColorStop(1, "#c2cdea"); }
-            else { g.addColorStop(0, shade(c, 0.3)); g.addColorStop(0.42, c); g.addColorStop(0.75, deep(c, 0.09)); g.addColorStop(1, deep(c, 0.24)); }
+            else { g.addColorStop(0, shade(c, 0.24)); g.addColorStop(0.3, shade(c, 0.08)); g.addColorStop(0.4, c); g.addColorStop(0.68, c); g.addColorStop(0.78, deep(c, 0.1)); g.addColorStop(1, deep(c, 0.17)); }
             return g;
         }
         /// <summary>A soft spot that melts away towards its edge.</summary>
@@ -72,7 +75,7 @@ namespace Bublinky
         {
             ctx.save(); ctx.translate(X + u * S, Y + v * S); ctx.rotate(rot); double a = w * S, l = len * S; ctx.beginPath(); ctx.moveTo(-a, 0); ctx.bezierCurveTo(-a * 1.2, -l * 0.55, -a * tip, -l, 0, -l); ctx.bezierCurveTo(a * tip, -l, a * 1.2, -l * 0.55, a, 0); ctx.quadraticCurveTo(0, a * 0.6, -a, 0); ctx.closePath();
             if (flat) ctx.fillStyle = c; else { var g = ctx.createLinearGradient(0, -l, 0, 0); if (c == "#ffffff") { g.addColorStop(0, c); g.addColorStop(1, "#dbe3f5"); } else { g.addColorStop(0, shade(c, 0.18)); g.addColorStop(0.5, c); g.addColorStop(1, deep(c, 0.16)); } ctx.fillStyle = g; }
-            ctx.fill(); ctx.restore();
+            ctx.fill(); if (!flat && !Ctx.lineArt) { ctx.lineJoin = "round"; ctx.lineWidth = rimW(l * 0.6) * 1.3; ctx.strokeStyle = Scenes.ink(c); ctx.stroke(); } ctx.restore();
         }
         /// <summary>A head with chubby cheeks: widest below its middle.</summary>
         static void Skull(double v, double w, double h, string c)
@@ -80,13 +83,13 @@ namespace Bublinky
             double x = X, y = Y + v * S, a = w * S, b = h * S; ctx.beginPath(); ctx.moveTo(x, y - b);
             ctx.bezierCurveTo(x + a * 0.6, y - b, x + a * 0.95, y - b * 0.55, x + a, y + b * 0.14); ctx.bezierCurveTo(x + a * 1.04, y + b * 0.76, x + a * 0.55, y + b * 1.01, x, y + b * 1.01);
             ctx.bezierCurveTo(x - a * 0.55, y + b * 1.01, x - a * 1.04, y + b * 0.76, x - a, y + b * 0.14); ctx.bezierCurveTo(x - a * 0.95, y - b * 0.55, x - a * 0.6, y - b, x, y - b); ctx.closePath(); ctx.fillStyle = Vol(x - a * 0.22, y - b * 0.42, a * 1.45, c); ctx.fill(); if (Ctx.lineArt) return;
-            ctx.lineWidth = a * 0.022; ctx.strokeStyle = c == "#ffffff" ? "#c3cfea" : deep(c, 0.14); ctx.stroke(); Glow(0, v + h * 0.82, w * 0.62, h * 0.2, "150,40,70", 0.13); Glow(w * 0.72, v - h * 0.1, w * 0.16, h * 0.42, "255,255,255", 0.2, -0.2);
+            ctx.lineWidth = rimW(a) * 1.25; ctx.strokeStyle = Scenes.ink(c); ctx.stroke(); Glow(0, v + h * 0.82, w * 0.62, h * 0.2, "150,40,70", 0.13); Glow(w * 0.72, v - h * 0.1, w * 0.16, h * 0.42, "255,255,255", 0.2, -0.2);
         }
         /// <summary>A pear-shaped tummy: w = half its width at the bottom.</summary>
         static void Pear(double top, double bottom, double w, string c, double neck = 0.62)
         {
             double x = X, y0 = Y + top * S, y1 = Y + bottom * S, a = w * S, h = y1 - y0; ctx.beginPath(); ctx.moveTo(x, y0); ctx.bezierCurveTo(x + a * neck, y0, x + a * (neck + 0.1), y0 + h * 0.2, x + a * 0.95, y0 + h * 0.52); ctx.bezierCurveTo(x + a * 1.12, y0 + h * 0.86, x + a * 0.6, y1, x, y1);
-            ctx.bezierCurveTo(x - a * 0.6, y1, x - a * 1.12, y0 + h * 0.86, x - a * 0.95, y0 + h * 0.52); ctx.bezierCurveTo(x - a * (neck + 0.1), y0 + h * 0.2, x - a * neck, y0, x, y0); ctx.closePath(); ctx.fillStyle = Vol(x - a * 0.3, y0 + h * 0.3, h * 0.95, c); ctx.fill();
+            ctx.bezierCurveTo(x - a * 0.6, y1, x - a * 1.12, y0 + h * 0.86, x - a * 0.95, y0 + h * 0.52); ctx.bezierCurveTo(x - a * (neck + 0.1), y0 + h * 0.2, x - a * neck, y0, x, y0); ctx.closePath(); ctx.fillStyle = Vol(x - a * 0.3, y0 + h * 0.3, h * 0.95, c); ctx.fill(); if (!Ctx.lineArt) { ctx.lineWidth = rimW(a) * 1.25; ctx.strokeStyle = Scenes.ink(c); ctx.stroke(); }
         }
         static void F(double u, double v, double ru, double rv, string c, double rot = 0) { oval(u, v, ru, rv, rot); ctx.fillStyle = c; ctx.fill(); }
         static void P(string c, params double[] p) { ctx.beginPath(); for (int i = 0; i < p.Length; i += 2) if (i == 0) ctx.moveTo(X + p[0] * S, Y + p[1] * S); else ctx.lineTo(X + p[i] * S, Y + p[i + 1] * S); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); ctx.lineJoin = "round"; ctx.lineWidth = S * 0.035; ctx.strokeStyle = c; ctx.stroke(); }

@@ -149,9 +149,8 @@ namespace Bublinky
         // a calm room: nothing behind the things but a light board
         void room(double fl)
         {
-            string wall = mode == "color" ? "#ffe3ec" : "#d8f0ee"; vfill(0, 0, W, fl, shade(wall, 0.45), wall); vfill(0, fl, W, H - fl, "#f6c283", "#e09a52");
-            for (int i = 1; i < 4; i++) { double y = fl + (H - fl) * i / 4; line("rgba(120,70,30,.13)", 2, 0, y, W, y); } box(-4, fl - 9, W + 8, 11, 3, "#ffffff");
-            double m = 12; rrect(ctx, px - m, py - m + 5, pw + 2 * m, ph + 2 * m, 30); ctx.fillStyle = "rgba(60,60,110,.08)"; ctx.fill(); rrect(ctx, px - m, py - m, pw + 2 * m, ph + 2 * m, 30); ctx.fillStyle = "rgba(255,255,255,.72)"; ctx.fill();
+            CookArt.nursery(fl, mode == "color" ? "#ffd9e6" : "#cfeeea", false, mode == "color" ? "#8fd0ff" : "#ffc25a");
+            double m = 12; rrect(ctx, px - m, py - m + 5, pw + 2 * m, ph + 2 * m, 30); ctx.fillStyle = "rgba(60,60,110,.08)"; ctx.fill(); rrect(ctx, px - m, py - m, pw + 2 * m, ph + 2 * m, 30); ctx.fillStyle = "rgba(255,253,248,.92)"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#c9aecf"; ctx.stroke();
         }
         void sign(Box b)
         {

@@ -54,8 +54,8 @@ namespace Bublinky
         public override void draw()
         {
             // the town and the lawn sink away as the building grows
-            double g0 = H * 0.72, off = camY - 12 * camS - g0; vfill(0, 0, W, H, "#5cc3ff", off < 0 ? "#4dbb3c" : "#5cc3ff"); if (off < 0) { ctx.fillStyle = "#4dbb3c"; ctx.fillRect(0, H * 0.6, W, H); }
-            ctx.save(); ctx.translate(0, off); cachedLayer("scene", "crane", () => BuildArt.place(g0, false)); ctx.restore(); if (off > 0) { ctx.globalAlpha = Math.min(1, off / 60); vfill(0, off - 2, W, H * 0.4, "#5cc3ff", "rgba(92,195,255,0)"); ctx.globalAlpha = 1; } if (off > H * 0.25) for (int i = 0; i < 3; i++) cloud(((i * 0.4 + t * 0.008) % 1.3 - 0.15) * W, off - H * (0.1 + i * 0.22), Math.min(W, H) * 0.07);
+            double g0 = H * 0.72, off = camY - 12 * camS - g0; vfill(0, 0, W, H, "#7fd6fa", off < 0 ? "#7ccb3e" : "#7fd6fa"); if (off < 0) { ctx.fillStyle = "#7ccb3e"; ctx.fillRect(0, H * 0.6, W, H); }
+            ctx.save(); ctx.translate(0, off); cachedLayer("scene", "crane", () => BuildArt.place(g0, false)); ctx.restore(); if (off > 0) { ctx.globalAlpha = Math.min(1, off / 60); vfill(0, off - 2, W, H * 0.4, "#7fd6fa", "rgba(127,214,250,0)"); ctx.globalAlpha = 1; } if (off > H * 0.25) for (int i = 0; i < 3; i++) cloud(((i * 0.4 + t * 0.008) % 1.3 - 0.15) * W, off - H * (0.1 + i * 0.22), Math.min(W, H) * 0.07);
             double gy = Math.max(H, camY), mx = area.x + cs * (wide ? 1.15 : 0.78), top = area.y + cs * 0.72, hy = top - cs * 0.42; BuildArt.crane(mx, top, cs, wide ? area.x + area.w - 6 : area.x + area.w, gy, who);
             // lawn moves with the building
             if (camY < H + 60) { flat(ox, camY + 6 * camS, FW * 0.62 * camS, 16 * camS, "rgba(30,90,40,.25)"); }

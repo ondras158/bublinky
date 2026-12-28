@@ -18,7 +18,7 @@ namespace Bublinky
         protected override Entry[] SITES => GAMES;
         protected override string PREF => "bublinky-busgames";
         protected override string ask => "Co podnikneme s autobusem?";
-        protected override void paintYard() => BuildArt.busYard(wide);
+        protected override void paintYard() => CookArt.busStreet(wide);
         protected override void paintIcon(string id) => BuildArt.busIcon(id);
         public override void leave() { hush(); base.leave(); }
         /// <summary>Stops the sung song and lets the background music play again.</summary>

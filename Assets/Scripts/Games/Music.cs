@@ -168,7 +168,7 @@ namespace Bublinky
         public override void draw()
         {
             var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#fff3dc"); g.addColorStop(1, "#ffe1ec");
-            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+            cachedLayer("scene", "music", () => CookArt.musicRoom());
             ctx.fillStyle = "rgba(255,255,255,.5)";
             for (int i = 0; i < 18; i++) { double x = (i * 173 + 40) % W, y = (i * 113 + 60) % H; ctx.font = $"800 {18 + (i % 3) * 8}px \"Baloo 2\""; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(i % 2 == 0 ? "♪" : "♫", x, y); }
             var id = INSTS[inst].id;
@@ -185,7 +185,7 @@ namespace Bublinky
             {
                 bool on = tb.i == inst; double y = tb.y - (on ? 4 : 0), r = tb.w * 0.3;
                 ctx.fillStyle = "rgba(43,35,64,.14)"; rrect(ctx, tb.x - tb.w / 2, y - tb.h / 2 + 6, tb.w, tb.h, r); ctx.fill();
-                ctx.fillStyle = on ? "#ffd36b" : "#ffffff"; rrect(ctx, tb.x - tb.w / 2, y - tb.h / 2, tb.w, tb.h, r); ctx.fill();
+                ctx.fillStyle = on ? "#ffd36b" : "#ffffff"; rrect(ctx, tb.x - tb.w / 2, y - tb.h / 2, tb.w, tb.h, r); ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = "#b79ad0"; ctx.stroke();
                 if (on) { ctx.lineWidth = 3; ctx.strokeStyle = "#f5a93a"; rrect(ctx, tb.x - tb.w / 2, y - tb.h / 2, tb.w, tb.h, r); ctx.stroke(); }
                 icon(INSTS[tb.i].id, tb.x, y, tb.w * 0.72);
             }
@@ -236,7 +236,7 @@ namespace Bublinky
                 double x = b.x + (b.v ? 0 : off), y = b.y + (b.v ? off : 0), r = Math.min(b.w, b.h) * 0.35;
                 if (i == next) glow(x, y, b.w, b.h, r);
                 ctx.fillStyle = "rgba(43,35,64,.16)"; rrect(ctx, x, y + 6, b.w, b.h, r); ctx.fill();
-                ctx.fillStyle = b.c; rrect(ctx, x, y, b.w, b.h, r); ctx.fill();
+                ctx.fillStyle = b.c; rrect(ctx, x, y, b.w, b.h, r); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = Scenes.ink(b.c); ctx.stroke();
                 if (b.hit > 0) { ctx.fillStyle = $"rgba(255,255,255,{b.hit * 0.45})"; rrect(ctx, x, y, b.w, b.h, r); ctx.fill(); }
                 ctx.fillStyle = "rgba(255,255,255,.35)";
                 if (b.v) rrect(ctx, x + b.w * 0.18, y + 10, b.w * 0.2, b.h - 20, b.w * 0.1); else rrect(ctx, x + 14, y + b.h * 0.18, b.w - 28, b.h * 0.2, b.h * 0.1);
@@ -253,13 +253,13 @@ namespace Bublinky
             double x0 = keys[0].x, y0 = keys[0].y, kw = keys[0].w, kh = keys[0].h, tw = kw * 8;
             // cabinet
             ctx.fillStyle = "rgba(43,35,64,.15)"; rrect(ctx, x0 - 18, y0 - 46, tw + 36, kh + 70, 26); ctx.fill();
-            ctx.fillStyle = "#e0566b"; rrect(ctx, x0 - 18, y0 - 52, tw + 36, kh + 70, 26); ctx.fill();
+            ctx.fillStyle = "#e0566b"; rrect(ctx, x0 - 18, y0 - 52, tw + 36, kh + 70, 26); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = Scenes.ink("#e0566b"); ctx.stroke();
             ctx.fillStyle = "rgba(255,255,255,.3)"; rrect(ctx, x0, y0 - 42, tw, 10, 5); ctx.fill();
             for (int i = 0; i < 8; i++)
             {
                 var k = keys[i]; double press = k.hit * 5;
                 ctx.fillStyle = "#cfd3de"; rrect(ctx, k.x + 2, k.y + 6, k.w - 4, k.h, 12); ctx.fill();
-                ctx.fillStyle = k.hit > 0 ? mixWhite(k.c, 1 - k.hit * 0.6) : "#ffffff"; rrect(ctx, k.x + 2, k.y + press, k.w - 4, k.h - press, 12); ctx.fill();
+                ctx.fillStyle = k.hit > 0 ? mixWhite(k.c, 1 - k.hit * 0.6) : "#ffffff"; rrect(ctx, k.x + 2, k.y + press, k.w - 4, k.h - press, 12); ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = "#a88fb8"; ctx.stroke();
                 ctx.fillStyle = k.c; rrect(ctx, k.x + k.w * 0.2, k.y + k.h - k.w * 0.75, k.w * 0.6, k.w * 0.5, k.w * 0.25); ctx.fill();
                 ctx.font = $"800 {Math.round(k.w * 0.3)}px \"Baloo 2\""; ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
                 ctx.fillText(NAMES[i], k.x + k.w / 2, k.y + k.h - k.w * 0.5);

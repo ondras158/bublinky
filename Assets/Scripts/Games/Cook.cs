@@ -36,9 +36,7 @@ namespace Bublinky
                 put(pic("cook" + i, 110, 140, s, () => { string was = Toon.style; double now = t; t = 1; Toon.style = "chef"; Toon.animal(COOKS[n], 0, 23, 92, 0.5); Toon.style = was; t = now; }), 0, -70, 110, 140); ctx.restore();
                 if ((stars >> i & 1) == 1) { double k = i == last ? 1 + Math.sin(Math.min(1, pop) * Math.PI) * 0.6 : 1; starPath(-side * 0.92, -150 + Math.sin(t * 2 + i) * 3, 15 * k); ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#b8702a"; ctx.stroke(); ctx.lineWidth = 8; ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.fillStyle = "#ffc21a"; ctx.fill(); }
                 ctx.restore();
-                double fs = Math.max(13, 17 * s); ctx.font = $"800 {Math.round(fs)}px \"Baloo 2\""; double tw = ctx.measureText(SITES[i].name).width + fs * 1.4, ly = y + 34 * s; string col = CookArt.LOOKS[SITES[i].id].accent; if (SITES[i].id == "magic") col = "#7a45d8";
-                rrect(ctx, x - tw / 2 - 2.5, ly - fs * 0.7 - 2.5, tw + 5, fs * 1.4 + 7, fs * 0.8); ctx.fillStyle = Toon.deep(col, 0.35); ctx.fill(); rrect(ctx, x - tw / 2, ly - fs * 0.7, tw, fs * 1.4, fs * 0.7); ctx.fillStyle = col; ctx.fill(); rrect(ctx, x - tw / 2 + fs * 0.5, ly - fs * 0.58, tw - fs, fs * 0.2, fs * 0.1); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill();
-                ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(SITES[i].name, x, ly + fs * 0.08);
+                string col = CookArt.LOOKS[SITES[i].id].accent; if (SITES[i].id == "magic") col = "#7a45d8"; board(SITES[i].name, x, y + 34 * s, Math.max(13, 17 * s), col);
             }
         }
         /// <summary>The birthday song is played without the background music.</summary>

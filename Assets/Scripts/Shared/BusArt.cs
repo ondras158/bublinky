@@ -172,17 +172,12 @@ namespace Bublinky
         {
             double k = Math.min(W, H) / 720; vfill(0, 0, W, gy, "#8fd3f0", "#cdeefb"); for (double x = 0; x < W; x += 92 * k) line("rgba(255,255,255,.35)", 3, x, 0, x, gy); for (double y = gy; y > 0; y -= 58 * k) line("rgba(255,255,255,.35)", 3, 0, y, W, y);
             vfill(0, gy - 74 * k, W, 74 * k, "#ffb84a", "#ff9a2e"); box(0, gy - 80 * k, W, 9 * k, 4, "#ffffff"); vfill(0, gy, W, H - gy, "#aab4cf", "#8b96b8"); for (int i = 0; i < 9; i++) shape("rgba(255,255,255,.1)", W * i / 8 - 30 * k, gy, W * i / 8 + 30 * k, gy, W * i / 8 - 10 * k, H, W * i / 8 - 110 * k, H);
-            // lamps, a shelf with tyres and paint, flags
+            CookArt.busWorkshop(gy, k);
             foreach (var u in new[] { 0.22, 0.58 }) { double x = W * u; line("#5b6785", 4, x, 0, x, 36 * k); shape("#3d8bff", x - 40 * k, 64 * k, x - 18 * k, 34 * k, x + 18 * k, 34 * k, x + 40 * k, 64 * k); flat(x, 65 * k, 34 * k, 8 * k, "#fff6c2"); glow(x, 110 * k, 150 * k, 90 * k, "255,250,200", 0.5); }
-        }
-        public static void busYard(bool wide)
-        {
-            double k = Math.min(W, H) / 720, gy = Math.max(70, H * 0.15); place(gy, false); double rw = wide ? 150 * k : 118 * k, y = wide ? H * 0.8 : H * 0.44;
-            for (int i = 0; i < (wide ? 1 : 2); i++) { double ry = wide ? H * 0.68 : H * (0.4 + i * 0.32); vfill(0, ry - 8 * k, W, rw + 16 * k, "#f6ecd9", "#e0cfae"); vfill(0, ry, W, rw, "#7c86a6", "#656e8e"); for (double x = 20 * k; x < W; x += 130 * k) box(x, ry + rw / 2 - 4 * k, 70 * k, 8 * k, 4 * k, "rgba(255,255,255,.85)"); }
         }
         public static void busIcon(string id)
         {
-            season = SPRING; flat(0, 82, 104, 14, "rgba(30,60,40,.22)"); var b = new BusLook { driver = "🐻" }; b.seats = new[] { "🐰", "🐱", "🐷", "🐶", "🐸" }; b.pop = new double[] { 1, 1, 1, 1, 1 };
+            season = SPRING; flat(0, 82, 100, 10, "rgba(110,70,120,.26)"); var b = new BusLook { driver = "🐻" }; b.seats = new[] { "🐰", "🐱", "🐷", "🐶", "🐸" }; b.pop = new double[] { 1, 1, 1, 1, 1 };
             void mini(double x, double y, double s) { foreach (var q in new[] { 0 }) bus(b, x, y, s); }
             switch (id)
             {

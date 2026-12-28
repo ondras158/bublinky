@@ -30,7 +30,7 @@ namespace Bublinky
         {
             ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
             double m = Math.max(rx, ry); var g = ctx.createRadialGradient(-rx * 0.25, -ry * 0.35, m * 0.1, 0, 0, m * 1.05); g.addColorStop(0, shade(c, 0.16)); g.addColorStop(0.6, c); g.addColorStop(1, shade(c, -0.1));
-            ctx.fillStyle = g; ctx.fill(); if (lw > 0) { ctx.lineWidth = lw; ctx.strokeStyle = shade(c, -0.42); if (!Ctx.lineArt) { ctx.lineWidth = lw * 0.7; ctx.strokeStyle = shade(c, -0.14); } ctx.stroke(); }
+            ctx.fillStyle = g; ctx.fill(); if (lw > 0) { ctx.lineWidth = lw; ctx.strokeStyle = shade(c, -0.42); if (!Ctx.lineArt) { ctx.strokeStyle = Scenes.ink(c); } ctx.stroke(); }
             ctx.restore();
         }
         public static void flat(double x, double y, double rx, double ry, string c, double rot = 0) { if (CookArt.solid && c.StartsWith("rgba")) return; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, TAU); ctx.fillStyle = c; ctx.fill(); }

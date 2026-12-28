@@ -43,8 +43,7 @@ namespace Bublinky
             double bw = lines.Max(l => ctx.measureText(l).width) + fs * 1.5, lh = fs * 1.25, bh = lines.Count * lh + fs * 0.9;
             double bx = x + R + 16, by = Math.max(6, y - bh / 2), ty = Math.min(y, by + bh - fs * 0.9), rr = Math.min(bh / 2, fs * 0.95);
             ctx.fillStyle = "rgba(43,35,64,.15)"; rrect(ctx, bx, by + 5, bw, bh, rr); ctx.fill();
-            ctx.fillStyle = "#fffdf7"; rrect(ctx, bx, by, bw, bh, rr); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(bx + 3, ty - fs * 0.42); ctx.lineTo(bx - 13, ty + 2); ctx.lineTo(bx + 3, ty + fs * 0.42); ctx.fill();
+            foreach (var (o, c) in new[] { (3.0, "#b79ad0"), (0.0, "#fffdf7") }) { ctx.fillStyle = c; rrect(ctx, bx - o, by - o, bw + o * 2, bh + o * 2, rr + o); ctx.fill(); ctx.beginPath(); ctx.moveTo(bx + 3, ty - fs * 0.42 - o); ctx.lineTo(bx - 13 - o * 1.6, ty + 2); ctx.lineTo(bx + 3, ty + fs * 0.42 + o); ctx.fill(); }
             ctx.fillStyle = "#2b2340"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
             for (int i = 0; i < lines.Count; i++) ctx.fillText(lines[i], bx + fs * 0.75, by + fs * 0.45 + (i + 0.5) * lh);
             ctx.globalAlpha = 1;

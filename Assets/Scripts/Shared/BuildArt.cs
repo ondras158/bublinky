@@ -39,39 +39,12 @@ namespace Bublinky
         static void bolt(double x, double y, double r = 3.5) { flat(x, y + 1, r, r, "rgba(43,35,64,.25)"); flat(x, y, r, r, "rgba(255,255,255,.75)"); }
 
         // ---------- places ----------
-        static void city(double gy, double k)
-        {
-            var cs = new[] { "#b9e2fb", "#a9d8f7", "#c3e9fd" };
-            for (int i = 0; i < 13; i++) { double w = Math.max(W / 14, k * 0.12) * (1 + i * 37 % 5 * 0.09), h = k * (0.16 + i * 53 % 7 * 0.045), x = W * i / 12.0 - w / 2 - W * 0.01; box(x, gy - h, w, h + 30, 8, cs[i % 3]); for (int j = 0; j < 6; j++) box(x + w * (0.2 + j % 2 * 0.36), gy - h + k * (0.03 + j / 2 * 0.045), w * 0.22, k * 0.024, 3, "rgba(255,255,255,.5)"); }
-        }
         /// <summary>Sky with a faint town and a sandy or grassy ground from gy down.</summary>
-        public static void place(double gy, bool sand)
-        {
-            double k = Math.min(W, H); vfill(0, 0, W, H, "#5cc3ff", "#dff6ff"); glow(W * 0.8, H * 0.08, k * 0.5, k * 0.4, "255,255,255", 0.6); city(gy, k);
-            cloud(W * 0.24, H * 0.2, k * 0.06); cloud(W * 0.68, H * 0.15, k * 0.075); cloud(W * 0.92, H * 0.32, k * 0.05);
-            foreach (var (u, r) in new[] { (0.02, 0.07), (0.16, 0.05), (0.86, 0.055), (0.98, 0.075) }) bush(u * W, gy - k * r * 0.25, k * r);
-            if (sand) { hill(gy, k * 0.006, 1.2, 0.4, "#ffd98a", "#f0b45c"); for (int i = 0; i < 16; i++) flat((i * 173 + 40) % W, gy + (H - gy) * (0.25 + i * 29 % 60 / 80.0), k * 0.018, k * 0.005, "rgba(190,120,40,.3)"); }
-            else { hill(gy, k * 0.006, 1.2, 0.4, "#9be04f", "#4dbb3c"); for (int i = 0; i < 12; i++) flower((i * 167 + 50) % W, gy + (H - gy) * (0.35 + i * 29 % 50 / 80.0), k * 0.01, new[] { "#ffffff", "#ff7eb6", "#ffc21a" }[i % 3]); }
-        }
+        public static void place(double gy, bool sand) => CookArt.workplace(gy, sand);
         public static void cone(double x, double y, double s)
         {
             glow(x, y, s * 0.6, s * 0.14, "120,70,10", 0.4); box(x - s * 0.42, y - s * 0.12, s * 0.84, s * 0.14, s * 0.06, "#e0601a"); shape(lin(x - s * 0.3, 0, x + s * 0.3, 0, "#ffa04a", "#ff7a1f", "#e0601a"), x - s * 0.29, y - s * 0.1, x - s * 0.07, y - s, x + s * 0.07, y - s, x + s * 0.29, y - s * 0.1);
             shape("#ffffff", x - s * 0.215, y - s * 0.36, x - s * 0.148, y - s * 0.66, x + s * 0.148, y - s * 0.66, x + s * 0.215, y - s * 0.36); flat(x, y - s, s * 0.07, s * 0.05, "#ffb570");
-        }
-        static void bricks(double x, double y, double s) { foreach (var (u, v) in new[] { (0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (0, 2) }) chunk(x + (u + v * 0.5) * s, y - (v + 1) * s * 0.5, s * 0.94, s * 0.47, s * 0.08, u % 2 == 0 ? "#f07a55" : "#e8663f", s * 0.06); }
-        static void barrier(double x, double y, double s)
-        {
-            foreach (var u in new[] { 0.15, 0.85 }) box(x + s * u - s * 0.04, y - s * 0.55, s * 0.08, s * 0.55, s * 0.03, "#c9d3e6"); box(x, y - s * 0.58, s, s * 0.24, s * 0.06, "#ffffff"); ctx.save(); rrect(ctx, x, y - s * 0.58, s, s * 0.24, s * 0.06); ctx.clip(); for (int i = 0; i < 5; i++) shape("#ff6b4a", x + s * (i * 0.25 - 0.1), y - s * 0.34, x + s * (i * 0.25 + 0.03), y - s * 0.34, x + s * (i * 0.25 + 0.13), y - s * 0.58, x + s * (i * 0.25), y - s * 0.58); ctx.restore();
-            foreach (var u in new[] { 0.15, 0.85 }) { flat(x + s * u, y - s * 0.66, s * 0.08, s * 0.08, "#ff9a1f"); flat(x + s * u - s * 0.02, y - s * 0.68, s * 0.03, s * 0.03, "#ffe9b0"); }
-        }
-        /// <summary>The site with the eight games: sand, tracks and building things between them.</summary>
-        public static void yard(bool wide)
-        {
-            double k = Math.min(W, H), gy = Math.max(70, H * 0.15); place(gy, true);
-            // two tyre tracks winding through the sand
-            foreach (var d in new[] { -1, 1 }) { ctx.beginPath(); for (double u = 0; u <= 1.001; u += 0.05) ctx.lineTo(W * (u * 1.1 - 0.05), gy + (H - gy) * (wide ? 0.5 : 0.52) + Math.sin(u * 5) * k * 0.03 + d * k * 0.022); ctx.lineWidth = k * 0.018; ctx.lineCap = "round"; ctx.strokeStyle = "rgba(190,120,40,.28)"; ctx.setLineDash(new[] { k * 0.02, k * 0.028 }); ctx.stroke(); } ctx.setLineDash(new double[0]);
-            foreach (var (u, v) in wide ? new[] { (0.26, 0.5), (0.74, 0.52) } : new[] { (0.5, 0.28), (0.5, 0.76) }) cone(W * u, gy + (H - gy) * v, k * 0.07);
-            bricks(wide ? W * 0.475 : W * 0.44, gy + (H - gy) * (wide ? 0.55 : 0.53), k * 0.045); barrier(W * 0.02, H - k * 0.01, k * 0.12); barrier(W * 0.98 - k * 0.12, H - k * 0.01, k * 0.12);
         }
 
         // ---------- windows, doors, walls ----------
@@ -283,7 +256,7 @@ namespace Bublinky
         // ---------- the eight pictures in the yard (220 x 190 around (0, 0)) ----------
         public static void icon(string id)
         {
-            flat(0, 84, 104, 13, "rgba(170,100,20,.28)"); flat(0, 78, 98, 13, "#e6a95a"); flat(0, 75, 96, 12, "#ffe3a8");
+            flat(0, 82, 92, 10, "rgba(110,70,120,.26)");
             switch (id)
             {
                 case "crane": ctx.save(); ctx.translate(38, 34); wall(108, 80, "#bfe9ff"); ctx.translate(-26, -8); window("heart", 17, "#ff6fa8"); ctx.translate(52, 0); window("star", 16, "#ffc21a"); ctx.restore(); crane(-62, -36, 62, 92, 76, "🐻"); hook(40, -64, -34, 60); ctx.save(); ctx.translate(40, -14); ctx.rotate(0.12); window("square", 17, "#3cc46e"); ctx.restore(); break;

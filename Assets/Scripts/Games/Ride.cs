@@ -233,11 +233,7 @@ namespace Bublinky
         {
             double g = garL; cachedLayer("scene", "rideGarage", () =>
             {
-                vfill(0, 0, W, H, "#8f7bea", "#b7a5fb"); double fl = garY + g * 0.12; for (double x = 0; x < W; x += g * 0.34) for (int r = 0; r < 9; r++) if ((r + (int)(x / g * 3)) % 3 == 0) box(x, r * g * 0.16 + 14, g * 0.22, g * 0.08, 6, "rgba(255,255,255,.09)");
-                box(W / 2 - g * 0.78, garY - g * 1.02, g * 1.56, g * 1.2, 18, "#6d5bc4"); for (int i = 0; i < 9; i++) box(W / 2 - g * 0.7, garY - g * 0.94 + i * g * 0.115, g * 1.4, g * 0.075, 5, "#7f6cd6");
-                vfill(0, fl, W, H - fl, "#ffc56b", "#f0a040"); ctx.fillStyle = "#ffd994"; ctx.fillRect(0, fl, W, 8);
-                foreach (var (sd, n) in new[] { (-1, 0), (-1, 1) }) { double tx = W / 2 + sd * g * 1.22 + n * g * 0.17, ty = fl + g * 0.02 - n * g * 0.06; flat(tx, ty, g * 0.15, g * 0.15, "#4d4468"); flat(tx, ty, g * 0.08, g * 0.08, "#c9c2dc"); }
-                box(W / 2 + g * 1.02, fl - g * 0.24, g * 0.32, g * 0.28, 8, "#ff5a5a"); box(W / 2 + g * 1.1, fl - g * 0.31, g * 0.16, g * 0.09, 8, "#d63c46"); box(W / 2 + g * 1.13, fl - g * 0.13, g * 0.1, g * 0.05, 3, "#ffd95a");
+                CookArt.workshop(g, garY, garY + g * 0.12);
                 poly("rgba(255,255,220,.22)", 0, W / 2 - g * 0.14, garY - g * 0.86, W / 2 + g * 0.14, garY - g * 0.86, W / 2 + g * 0.62, garY, W / 2 - g * 0.62, garY); poly("#5a4aa8", 0, W / 2 - g * 0.09, garY - g * 1.0, W / 2 + g * 0.09, garY - g * 1.0, W / 2 + g * 0.2, garY - g * 0.86, W / 2 - g * 0.2, garY - g * 0.86); flat(W / 2, garY - g * 0.86, g * 0.1, g * 0.03, "#fff6b8");
                 box(W / 2 - g * 0.68, garY + g * 0.03, g * 1.36, g * 0.3, g * 0.1, "#7a6fa3"); flat(W / 2, garY + g * 0.03, g * 0.68, g * 0.12, "#ffb347"); flat(W / 2, garY + g * 0.02, g * 0.63, g * 0.1, "#dfe6f5");
             });
