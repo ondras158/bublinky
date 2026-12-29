@@ -34,27 +34,27 @@ namespace Bublinky
         /// <summary>Forget all animals: every game loads only those it shows.</summary>
         public static void freeAnimals()
         {
-            if (PARTS.Count == 0) { foreach (var l in LOOKS.Values) foreach (var q in new[] { "_0", "_1", "_2", "_3", "_4", "_a", "_b", "_n" }) PARTS.Add(l.key + q); foreach (var k in ONE.Values) for (int i = 0; i < 3; i++) PARTS.Add(k + "_" + i); }
+            if (PARTS.Count == 0) { foreach (var l in LOOKS.Values) foreach (var q in new[] { "_0", "_1", "_2", "_3", "_4", "_a", "_b", "_n", "_c", "_d" }) PARTS.Add(l.key + q); foreach (var k in ONE.Values) for (int i = 0; i < 3; i++) PARTS.Add(k + "_" + i); }
             free(k => PARTS.Contains(k) || k.StartsWith("h_") || k.StartsWith("b_") || k.StartsWith("p_") || k.StartsWith("w_") || k.StartsWith("kid") || k.StartsWith("m_") || k.StartsWith("t_") || k.StartsWith("g_") || k.StartsWith("r_") || k.StartsWith("bus_") || k.StartsWith("v_") || k.StartsWith("l_") || k.StartsWith("x_") || k.StartsWith("y_") || k.StartsWith("par_"));
         }
         static Img faceOf(Look l, int face) => get(l.key + "_" + face) ?? get(l.key + "_0");
         static bool blink(string e) => (t + (e[1] + e.Length * 7) % 25 * 0.1) % 4.1 < 0.14;
 
         // ---------- the puppet ----------
-        /// <summary>What the puppet does and has on. lift 0…1 = arms up (below zero = on the tummy), hold = something drawn in the lifted right hand, hands down the y axis.</summary>
+        /// <summary>What the puppet does and has on. bare = without clothes (_n or _c is that tummy, _d the arm). lift 0…1 = arms up (below zero = on the tummy), hold = something drawn in the lifted right hand, hands down the y axis.</summary>
         public sealed class Pose { public int face; public double lift, tilt, squash, amount = 0.45; public string tint, style, hat, phone; public bool onlyHead, bare, bust, still; public Action hold; }
         /// <summary>The whole puppet with the chin at (0, 0).</summary>
         static void puppet(string e, Look l, double z, Pose p)
         {
-            var hd = faceOf(l, p.face); var bd = p.bare ? get(l.key + "_n") ?? get(l.key + "_b") : get(l.key + "_b"); var am = get(l.key + "_a"); string c = p.tint == null ? null : soft(p.tint, p.amount); double breath = p.still ? 0 : Math.sin(t * 2.4 + l.px);
+            var hd = faceOf(l, p.face); var bd = p.bare ? get(l.key + "_n") ?? get(l.key + "_c") ?? get(l.key + "_b") : get(l.key + "_b"); var am = p.bare ? get(l.key + "_d") ?? get(l.key + "_a") : get(l.key + "_a"); string c = p.tint == null ? null : soft(p.tint, p.amount); double breath = p.still ? 0 : Math.sin(t * 2.4 + l.px);
             void part(Img i, double x, double y, double w, double h, bool col) { ctx.drawImage(i, x, y, w, h); if (col && c != null) ctx.drawTinted(i, x, y, w, h, c); }
             ctx.save(); ctx.scale(z, z); string style = p.style ?? ""; bool bird = l.fur == "#ffffff" || e == "🦆" || e == "🐥" || e == "🐧" || e == "🦉", bare = p.bare && get(l.key + "_n") != null;
             if (style.StartsWith("school") && !bird) thing("h_bag", -118, 66, 330, -0.16);
             double bs = l.bw > 0 && !bare ? bd.width / l.bw : bare ? bd.width / 440.0 : 1, bw = bd.width / bs, bh = bd.height / bs, by = -62, half = Math.min(l.cx, 1 - l.cx) * bw; if (bare) half = bw / 2;
             if (p.bust) { double cut = 0.5; ctx.drawImage(bd, 0, 0, bd.width, bd.height * cut, -bw * l.cx, by - l.sky, bw, bh * cut); } else part(bd, -bw * (bare ? 0.5 : l.cx), by - l.sky - breath * 2.5, bw, bh * (1 + breath * 0.012), !p.onlyHead);
             if (style == "work") thing("h_vest", 0, 92, 318, 0);
-            void arm(int sd, double turn) { ctx.save(); ctx.translate(sd * half * 0.67, by + 62); ctx.scale(sd, 1); ctx.rotate(turn); double az = p.phone != null || p.lift > 0.2 ? 0.92 : 0.84; ctx.scale(az, az); part(am, -am.width / 2.0, -44, am.width, am.height, !p.onlyHead); if (sd > 0 && p.hold != null) { ctx.translate(0, am.height - 84); p.hold(); } ctx.restore(); }
-            if (!bare && !p.bust) { double turn = -0.3 - p.lift * (2.0 + (p.lift > 0.2 ? Math.sin(t * 12) * 0.2 : 0)); arm(-1, turn); if (p.phone == null) arm(1, turn); }
+            void arm(int sd, double turn) { ctx.save(); ctx.translate(sd * half * (p.bare ? 0.6 : 0.67), by + 62); ctx.scale(sd, 1); ctx.rotate(turn); double az = p.phone != null || p.lift > 0.2 ? 0.92 : 0.84; ctx.scale(az, az); part(am, -am.width / 2.0, -44, am.width, am.height, !p.onlyHead); if (sd > 0 && p.hold != null) { ctx.translate(0, am.height - 84); p.hold(); } ctx.restore(); }
+            if (!p.bust) { double turn = -0.3 - p.lift * (2.0 + (p.lift > 0.2 ? Math.sin(t * 12) * 0.2 : 0)); arm(-1, turn); if (p.phone == null) arm(1, turn); }
             if (style.EndsWith("winter")) { var s = get("h_scarf"); ctx.drawImage(s, -178, -92, 356, 356.0 * s.height / s.width); }
             double w0 = l.px, h0 = w0 * hd.height / hd.width; ctx.save(); ctx.rotate(p.tilt + (p.still ? 0 : Math.sin(t * 1.4 + l.px) * 0.025)); ctx.scale(1 + p.squash * 0.5, 1 - p.squash); ctx.translate(0, breath * 2); part(hd, -w0 / 2, -h0, w0, h0, true); dressHead(l, w0, h0, p); ctx.restore();
             if (p.phone != null) { ctx.save(); ctx.translate(l.px * 0.47, -h0 * (1 - l.ey) - 40); ctx.rotate(0.16); ctx.scale(1.2, 1.2); handset(p.phone); ctx.restore(); arm(1, -2.62); }
@@ -84,7 +84,7 @@ namespace Bublinky
         }
 
         // ---------- as the games ask for them ----------
-        static Pose dressed(string e, int face) { var w = Toon.wear(e); string h = Toon.noHat ? null : Toon.style == "work" ? "helmet" : w?.hat; if (h == null && !Toon.noHat && Toon.style == "chef") h = "chef"; if (Toon.style.StartsWith("school") && !Toon.style.EndsWith("winter") && !Toon.noHat && (e[1] + Toon.visit) % 2 == 0) h = "cap"; return new Pose { face = face, style = Toon.style, hat = h }; }
+        static Pose dressed(string e, int face) { if (Toon.style == "bare") return new Pose { face = face, style = "bare", bare = true }; var w = Toon.wear(e); string h = Toon.noHat ? null : Toon.style == "work" ? "helmet" : w?.hat; if (h == null && !Toon.noHat && Toon.style == "chef") h = "chef"; if (Toon.style.StartsWith("school") && !Toon.style.EndsWith("winter") && !Toon.noHat && (e[1] + Toon.visit) % 2 == 0) h = "cap"; return new Pose { face = face, style = Toon.style, hat = h }; }
         static int moodOf(string e, double wave) => Toon.talk >= 0 ? Toon.talk > 0.3 ? WIDE : blink(e) ? SHUT : CALM : wave > 0.35 ? LAUGH : blink(e) ? SHUT : CALM;
         static bool single(string e, double x, double y, double s, double wave)
         {
