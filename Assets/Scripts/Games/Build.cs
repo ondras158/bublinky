@@ -50,7 +50,7 @@ namespace Bublinky
             E("crane", "Jeřáb", () => new CraneSite()), E("wreck", "Bourání", () => new WreckSite()), E("blocks", "Kostky", () => new BlockSite()), E("rocket", "Raketa", () => new RocketSite()),
             E("trace", "Obkresli", () => new TraceSite()), E("fix", "Dílna", () => new FixSite()), E("road", "Silnice", () => new RoadSite()), E("dig", "Bagr", () => new DigSite()) };
 
-        protected Site site; protected int cur = -1, stars, last = -1; readonly int[] rounds = new int[8]; int N => SITES.Length; protected double pop, pressK; protected int pressed = -1; bool demo;
+        protected Site site; protected int cur = -1, stars, last = -1; readonly int[] rounds = new int[8]; int N => SITES.Length; protected double pop, pressK; protected int pressed = -1; bool demo; double clock;
 
         // ---------- common places on the screen ----------
         /// <summary>The space for building and the shelf with the parts, on the right or (on a phone held upright) at the bottom.</summary>
@@ -106,7 +106,7 @@ namespace Bublinky
             var s = site; if (!demo) setTimeout(() => { if (here && site == s) reward(); }, s.show * 1000 - 2600);
         }
         public override void resize() { places(); if (site != null) { dropPics(); site.layout(); } }
-        public override void debug(string arg) { Painted.blinkTest = arg == "none-blink"; var p = arg.Split(new[] { '-' }, 2); int i = Array.FindIndex(SITES, e => e.id == p[0]); if (i < 0) return; if (p.Length > 1 && p[1].Length > 0 && char.IsDigit(p[1][0])) { rounds[i] = p[1][0] - '0'; p[1] = p[1].Substring(1); } open(i); iris = 0; guide.until = 0; if (p.Length > 1) site.debug(p[1]); }
+        public override void debug(string arg) { Painted.blinkTest = arg == "none-blink"; if (arg.StartsWith("yard")) { clock = double.Parse(arg.Substring(4)); return; } var p = arg.Split(new[] { '-' }, 2); int i = Array.FindIndex(SITES, e => e.id == p[0]); if (i < 0) return; if (p.Length > 1 && p[1].Length > 0 && char.IsDigit(p[1][0])) { rounds[i] = p[1][0] - '0'; p[1] = p[1].Substring(1); } open(i); iris = 0; guide.until = 0; if (p.Length > 1) site.debug(p[1]); }
 
         // ---------- the yard ----------
         static readonly string[] WORKERS = { "🦊", "🐰", "🐼", "🐵", "🐱", "🐷", "🐭", "🐶" }, BOARDS = { "#f08a1f", "#e2584a", "#3d8bff", "#8a5ce0", "#2f9fe0", "#d9602a", "#3aa856", "#e09a14" };
@@ -114,20 +114,23 @@ namespace Bublinky
         protected virtual Rc cell(int i) { var (x, y, s) = CookArt.yardSpot(i, wide, Cols, N); double w = Math.min(W / Cols, 300 * s); return new Rc(x - w / 2, y - 190 * s, w, 240 * s); }
         protected virtual void yard()
         {
-            cachedLayer("scene", "yard" + id, paintYard); bool site = N == 8;
+            cachedLayer("scene", "yard" + id, paintYard); bool site = N == 8; if (site) CookArt.yardTraffic(wide, clock);
             for (int i = 0; i < N; i++)
             {
                 var (x, y, s) = CookArt.yardSpot(i, wide, Cols, N); int n = i; double b = i == pressed ? pressK * 0.07 : 0, side = site ? (wide || i % 2 == 0 ? 104 : -104) : i % 2 == 0 ? 108 : -108, big = site ? 1 : 1.25;
-                ctx.save(); ctx.translate(x - (site ? side * 0.14 : 0), y); ctx.scale(s * big * (1 + b), s * big * (1 - b)); put(pic("icon" + i, 220, 190, s * big, () => paintIcon(SITES[n].id)), 0, -78, 220, 190); ctx.restore();
+                ctx.save(); ctx.translate(x - (site ? side * 0.14 : 0), y); ctx.scale(s * big * (1 + b), s * big * (1 - b)); double joy = 0;
+                if (site) { ctx.translate(0, -78); joy = BuildArt.live(SITES[n].id, clock + i * 2.3, s); } else put(pic("icon" + i, 220, 190, s * big, () => paintIcon(SITES[n].id)), 0, -78, 220, 190);
+                ctx.restore();
                 ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
                 if (site)
                 {   // a little builder in front of every place
-                    double hop = i == pressed ? Math.sin(pressK * Math.PI) * 12 : 0, sway = Math.sin(t * 2 + i * 1.7); flat(side, 17, 26, 6, "rgba(90,50,100,.28)"); ctx.save(); ctx.translate(side, 18 - hop); ctx.rotate(sway * 0.03); ctx.scale(1, 1 + sway * 0.012);
-                    put(pic("worker" + i, 110, 140, s, () => { string was = Toon.style; double now = t; t = 1; Toon.style = "work"; Toon.animal(WORKERS[n], 0, 23, 92, 0.5); Toon.style = was; t = now; if (!Painted.can(WORKERS[n])) BuildArt.hat(0, 8, 66); }), 0, -70, 110, 140); ctx.restore();
+                    if (i == pressed) joy = 1; double beat = Math.abs(Math.sin(clock * 6.5 + i)), hop = joy * beat * 13, sway = Math.sin(clock * 2 + i * 1.7), sq = joy * (0.5 - beat) * 0.09; flat(side, 17, 26 - hop * 0.5, 6, "rgba(90,50,100,.28)"); ctx.save(); ctx.translate(side, 18 - hop); ctx.rotate(sway * 0.035); ctx.scale(1 + sq, 1 - sq);
+                    string was = Toon.style; Toon.style = "work"; Toon.animal(WORKERS[n], 0, -47, 92, joy * 0.9); Toon.style = was; if (!Painted.can(WORKERS[n])) BuildArt.hat(0, -62, 66); ctx.restore();
                 }
                 if ((stars >> i & 1) == 1) { double k = i == last ? 1 + Math.sin(Math.min(1, pop) * Math.PI) * 0.6 : 1; starPath(-side * 0.98, -138 + Math.sin(t * 2 + i) * 3, 15 * k); ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#b8702a"; ctx.stroke(); ctx.lineWidth = 8; ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.fillStyle = "#ffc21a"; ctx.fill(); }
                 ctx.restore(); board(SITES[i].name, x, y + 34 * s, Math.max(13, (site ? 17 : 21) * s), site ? BOARDS[i] : new[] { "#e2584a", "#8a5ce0", "#2f8fe0" }[i % 3]);
             }
+            if (site) CookArt.yardButterfly(clock);
         }
         /// <summary>A coloured name board with a darker edge.</summary>
         protected static void board(string name, double x, double y, double fs, string col)
@@ -140,13 +143,13 @@ namespace Bublinky
         public override void down(double x, double y, int id)
         {
             if (site != null) { site.down(x, y, id); return; }
-            for (int i = 0; i < N; i++) if (cell(i).has(x, y)) { pressed = i; pressK = 1; popSound(440 + i * 50); int n = i; setTimeout(() => { if (here && site == null) open(n); }, 160); return; }
+            for (int i = 0; i < N; i++) if (cell(i).has(x, y)) { pressed = i; pressK = 1; popSound(440 + i * 50); int n = i; setTimeout(() => { if (here && site == null) open(n); }, N == 8 ? 420 : 160); return; }
         }
         public override void move(double x, double y, int id) { site?.move(x, y, id); }
         public override void up(int id) { site?.up(id); }
         public override void update(double dt)
         {
-            pressK = Math.max(0, pressK - dt * 4); if (site == null) { pop += dt * 1.4; return; }
+            pressK = Math.max(0, pressK - dt * 4); if (pressK == 0 && site != null) pressed = -1; if (site == null) { pop += dt * 1.4; clock += dt; return; }
             var s = site; s.update(dt); if (s.won >= 0) { s.won += dt; if (s.won > s.show) { pop = 0; toYard(); } }
         }
         public override void draw() { if (site != null) site.draw(); else yard(); }
