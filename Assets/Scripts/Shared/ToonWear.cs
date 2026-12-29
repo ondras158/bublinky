@@ -60,7 +60,7 @@ namespace Bublinky
         /// <summary>The clothes of an animal in the current game; null = it wears nothing (fish, bees...).</summary>
         public static Wear wear(string e)
         {
-            if (Ctx.lineArt || !WARDROBE.TryGetValue(e, out var all)) return null; string key = e + fit; if (made.TryGetValue(key, out var w)) return w;
+            if (style == "bare" || Ctx.lineArt || !WARDROBE.TryGetValue(e, out var all)) return null; string key = e + fit; if (made.TryGetValue(key, out var w)) return w;
             var q = all[(visit + e.Length) % 3].Split(' '); w = new Wear { top = q[0], c = q[1], c2 = q[2], print = q[3].TrimEnd('s'), bottom = q[4], c3 = q[5], shoe = q[6], hat = q[7], hc = q[8] }; bool bird = BIRDS.Contains(e);
             if (style.StartsWith("school")) w.bag = !bird;
             if (style.EndsWith("winter")) { w.scarf = true; w.hat = e == "🐸" || e == "🐊" || e == "🐔" || e == "🦉" || e == "🦒" ? "none" : "beanie"; w.hc = w.c; if (w.top == "tee" || w.top == "shirt") w.top = "sweater"; if (w.bottom == "dress") w.top = "sweater"; }
