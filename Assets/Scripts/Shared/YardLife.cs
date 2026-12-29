@@ -96,13 +96,54 @@ namespace Bublinky
         }
     }
 
+    public static partial class BuildArt
+    {
+        static readonly string[] RIDERS = { "🐼", "🐵", "🦊", "🐯", "🐧" };
+        /// <summary>One place of the bus street at its own time u, like busIcon(): somebody gets on, the bus dances, the bus is washed and gets a new colour.</summary>
+        public static void busLive(string id, double u, double z)
+        {
+            void still(string key, double w, double h, Action a) => Build.put(Build.pic("live" + id + key, w, h, z, a), 0, 0, w, h);
+            season = SPRING; flat(0, 82, 100, 10, "rgba(110,70,120,.26)"); var b = new BusLook { driver = "🐻", seats = new[] { "🐰", "🐱", "🐷", "🐶", "🐸" }, pop = new double[] { 1, 1, 1, 1, 1 } };
+            void mini(double x, double y, double m) { if (!painted) { bus(b, x, y, m); return; } ctx.save(); ctx.translate(x, y); ctx.scale(m, m); paintedBus(b, m * z); ctx.restore(); }
+            switch (id)
+            {
+                case "school":
+                {
+                    const double M = 0.41; double q = u % 11.5; int r = (int)(u / 11.5); string kid = RIDERS[r % 5], next = RIDERS[(r + 1) % 5]; double drive = during(q, 4.8, 9.6, 0.6);
+                    still("", 250, 190, () => { ctx.save(); ctx.translate(8, 72); ctx.scale(0.4, 0.4); school(); ctx.restore(); treeAt(0, -78, 76, 0.44); });
+                    if (q > 4.4 && q < 6) for (int i = 0; i < 3; i++) { double k = ((q - 4.4) * 1.6 + i / 3.0) % 1; ctx.save(); ctx.globalAlpha *= (1 - k) * Math.min(1, (6 - q) * 3); ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#ffffff"; foreach (var a in new[] { 0.0, Math.PI }) { ctx.beginPath(); ctx.arc(8, -55, 14 + k * 20, a - 0.5, a + 0.5); ctx.stroke(); } ctx.restore(); }
+                    b.seats[4] = kid; b.pop[4] = q < 9.9 ? go(q, 3.5, 3.9) : 1 - go(q, 9.9, 10.3); b.door = go(q, 0.5, 1.1) - go(q, 3.9, 4.5); b.stop = go(q, 0.2, 0.6) - go(q, 4.2, 4.7); b.blinkers = q > 0.2 && q < 4.6; b.lights = drive > 0.3; b.spin = u * 5 * drive; b.hop = drive * Math.abs(Math.sin(u * 9)) * 5; b.tilt = drive * Math.sin(u * 4.5) * 0.008;
+                    double x = drive * (6 + Math.sin(u * 1.7) * 5); mini(x, 84, M); if (drive > 0.05) for (int i = 0; i < 4; i++) { double k = (u * 1.3 + i / 4.0) % 1; ctx.save(); ctx.globalAlpha *= drive; puff(x - 100 - k * 26, 72 - k * 16, 11, k, "#f4f7fd"); ctx.restore(); }
+                    void rider(string e, double px, double py, double sc, double a, double wave) { if (a <= 0.01) return; flat(px, 88, 15 * sc, 4 * sc, $"rgba(60,40,90,{(0.28 * a).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)})"); ctx.save(); ctx.globalAlpha *= a; string was = Toon.style; Toon.style = "school"; Toon.animal(e, px, py - 25 * sc, 54 * sc, wave); Toon.style = was; ctx.restore(); }
+                    if (q < 3.5) { double k = go(q, 1.3, 3), inn = go(q, 3, 3.45); rider(kid, Ease.L(108, 37, k), 88 - Math.abs(Math.sin(k * Math.PI * 4)) * 12 - inn * 12, 1 - inn * 0.35, 1 - go(q, 3.25, 3.5), q < 1.2 ? 0.8 : 0); }
+                    else if (q > 10) { double k = go(q, 10, 11.2); rider(next, Ease.L(134, 108, k), 88 - Math.abs(Math.sin(k * Math.PI * 2)) * 10, 1, Math.min(1, k * 3), 0); } return;
+                }
+                case "play":
+                {   // everybody dances and the notes fly up from the roof
+                    double beat = Math.abs(Math.sin(u * 4.4)); for (int i = 0; i < 5; i++) b.pop[i] = 0.55 + 0.3 * Math.abs(Math.sin(u * 4.4 + (i % 2) * 1.57)); b.hop = beat * 13; b.tilt = Math.sin(u * 4.4) * 0.03; b.wiper = u * 5; b.spin = Math.sin(u * 2.2) * 0.7; b.air = new[] { 0.86 + beat * 0.14, 0.86 + beat * 0.14 }; b.blinkers = true; b.lights = u * 1.1 % 2 < 1; mini(Math.sin(u * 2.2) * 5, 82, 0.46);
+                    string[] cs = { "#ff5a8c", "#3d8bff", "#a066ff", "#3cc46e", "#ff9a1f" }; for (int i = 0; i < 5; i++) { double k = (u * 0.26 + i * 0.38) % 1, x = -82 + i * 41 + Math.sin(k * 6 + i) * 9, y = -36 - k * 74, w = 1 + Math.sin(k * Math.PI) * 0.15; ctx.save(); ctx.globalAlpha *= Math.min(1, Math.min(k * 7, (1 - k) * 4)); ctx.translate(x, y); ctx.rotate(Math.sin(u * 3 + i) * 0.22); ctx.scale(w, w); flat(-7, 9, 9, 7, cs[i], -0.3); line(cs[i], 4.5, 1, 8, 1, -17); line(cs[i], 6, 1, -16, 13, -10); ctx.restore(); } return;
+                }
+                default:
+                {   // the sponge wipes the mud away, then the bus gets a new colour and later its yellow back
+                    double q = u % 12; string paint = BUS_COLORS[new[] { 2, 4, 1, 3 }[(int)(u / 12) % 4]]; still("", 212, 180, () => { box(-100, -78, 200, 162, 14, "#e8604c"); box(-100, -82, 200, 40, 14, "#ff8a6b"); box(-86, -40, 172, 124, 6, "#4a5a86"); });
+                    foreach (var (k, x) in new[] { (0, -34.0), (3, 2.0), (1, 38.0) }) at(x, -62 - Math.abs(Math.sin(u * 2 + x)) * 3, Math.sin(u * 2 + x) * 0.12, () => sticker(k, 0, 0, 16));
+                    b.driver = "🐻"; if (q < 5.4) { } else if (q < 6.8) { b.col2 = paint; b.reveal = go(q, 5.4, 6.7); } else if (q < 9.6) b.col = paint; else if (q < 11) { b.col = paint; b.col2 = BUS_COLORS[0]; b.reveal = go(q, 9.6, 10.9); }
+                    b.hop = during(q, 4.4, 5.3) * Math.abs(Math.sin(u * 8)) * 12 + during(q, 6.8, 8.2) * Math.abs(Math.sin(u * 8)) * 12; mini(0, 86, 0.41); double wipe = go(q, 0.7, 4), sx = -76 + wipe * 124;
+                    foreach (var (x, y, r, n) in new[] { (-58.0, 47.0, 13.0, 1), (-12.0, 58.0, 11.0, 2), (30.0, 50.0, 14.0, 4) }) { double k = q > 11.3 ? easeBack(Math.min(1, (q - 11.3) / 0.5)) : Math.max(0, Math.min(1, (x + 12 - sx) / 24)); if (k > 0.02) mud(x, y, r * k, n); }
+                    if (q > 0.4 && q < 4.6) { double a = during(q, 0.4, 4.6, 0.3); for (int i = 0; i < 6; i++) { double k = (u * 0.7 + i / 6.0) % 1; ctx.save(); ctx.globalAlpha *= a * (1 - k); bubble(sx - 26 + i * 17 % 44 - k * 16, 56 - i * 11 % 26 - k * 34, 4 + i % 3 * 3); ctx.restore(); } ctx.save(); ctx.globalAlpha *= a; ctx.translate(sx, 52 + Math.sin(q * 9) * 12); still("sponge", 60, 60, () => sponge(0, 4, 0.48)); ctx.restore(); }
+                    twinkle(0, 36, 66, (q - 4.3) / 1.1); twinkle(0, 36, 66, (q - 6.7) / 1.1); return;
+                }
+            }
+        }
+    }
+
     public static partial class CookArt
     {
         /// <summary>The height of the road of a row at x, as roads() paints it.</summary>
         static double roadAt(int r, bool wide, int cols, int n, double x)
         {
-            var a = yardSpot(r * cols, wide, cols, n); var b = yardSpot(r * cols + 1, wide, cols, n); if (!wide) return (a.y + b.y) / 2 - (b.y - a.y) / 2 * Math.sin(x / W * Math.PI * 2);
-            double amp = 13 * Math.min(W, H) / 720; return a.y - amp + amp * Math.cos((x - a.x) / (b.x - a.x) * Math.PI * 2);
+            var a = yardSpot(r * cols, wide, cols, n); var b = yardSpot(r * cols + 1, wide, cols, n); if (!wide && cols == 2) return (a.y + b.y) / 2 - (b.y - a.y) / 2 * Math.sin(x / W * Math.PI * 2);
+            double amp = 13 * Math.min(W, H) / 720; return a.y - amp + amp * Math.cos((x - a.x) / (wide ? b.x - a.x : W * 0.9) * Math.PI * 2);
         }
         /// <summary>Lorries on the roads of the building yard; they pass behind the eight places.</summary>
         public static void yardTraffic(bool wide, double u)
@@ -113,6 +154,16 @@ namespace Bublinky
                 double s = yardSpot(r * cols, wide, cols, 8).s * 0.4, w = 170 * s, speed = 62 * s * 2.5, way = W + w * 2, x = (u * speed + r * way * 0.62 + way * 0.25) % (way * 1.5) - w; if (x > W + w) continue; bool right = r % 2 == 1; if (!right) x = W - x;
                 ctx.save(); ctx.translate(x, roadAt(r, wide, cols, 8, x) + 20 * s); if (right) ctx.scale(-1, 1); flat(0, 0, 140 * s, 14 * s, "rgba(50,40,80,.3)"); BuildArt.truck(0, 0, s, u * 2.4, right ? 0 : 1, who[r]); ctx.restore();
             }
+        }
+        /// <summary>Little cars on the road of the bus street.</summary>
+        public static void busTraffic(bool wide, double u)
+        {
+            int cols = wide ? 3 : 1, rows = 3 / cols; (string kind, int c, string e)[] cars = { ("police", 0, "🐶"), ("ice", 1, "🐧"), ("race", 2, "🐱"), ("fire", 0, "🦁") };
+            for (int r = 0; r < rows; r++) for (int j = 0; j < (wide ? 2 : 1); j++)
+                {
+                    double s = yardSpot(r * cols, wide, cols, 3).s, len = 120 * s, way = W + len * 2, x = (u * (wide ? 74 : 60) * s + (r * 0.55 + j * 0.8) * way) % (way * 1.6) - len; if (x > W + len) continue; int n = (r + j * 2 + (int)((u * (wide ? 74 : 60) * s + (r * 0.55 + j * 0.8) * way) / (way * 1.6))) % 4; var q = cars[n]; bool left = r % 2 == 1; if (left) x = W - x;
+                    ctx.save(); ctx.translate(x, roadAt(r, wide, cols, 3, x) - 16 * s); if (left) ctx.scale(-1, 1); flat(0, 0, len * 0.48, len * 0.06, "rgba(50,40,80,.3)"); ToonCar.draw(q.kind, ToonCar.COLORS[q.c], q.e, 0, Math.sin(u * 14) * s * 0.5, len, u * 5, true); ctx.restore();
+                }
         }
         /// <summary>A butterfly that crosses the yard now and then.</summary>
         public static void yardButterfly(double u)

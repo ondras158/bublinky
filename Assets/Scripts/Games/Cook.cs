@@ -46,12 +46,36 @@ namespace Bublinky
             Painted.village();
             for (int i = 0; i < 6; i++)
             {
-                var (x, y, s) = CookArt.spot(i, wide); x += Painted.drift(i < (wide ? 3 : 2) ? 0.8 : 1.1); ctx.save(); ctx.translate(x, y); ctx.scale(s, s); Painted.shop(SITES[i].id, i, i == pressed ? pressK * 0.07 : 0, wide ? 0.85 : 1);
+                var (x, y, s) = CookArt.spot(i, wide); x += Painted.drift(i < (wide ? 3 : 2) ? 0.8 : 1.1); ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+                double q = (clock + i * 3.7) % 9, throwing = q < 0.5 ? Math.sin(q / 0.5 * Math.PI) * 0.06 : 0; meal(i, s, q, true); Painted.shop(SITES[i].id, i, i == pressed ? pressK * 0.07 : throwing, wide ? 0.85 : 1);
                 if ((stars >> i & 1) == 1) { double k = i == last ? 1 + Math.sin(Math.min(1, pop) * Math.PI) * 0.6 : 1; starPath(-106, (wide ? -146 : -176) + Math.sin(t * 2 + i) * 3, 15 * k); ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#b8702a"; ctx.stroke(); ctx.lineWidth = 8; ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.fillStyle = "#ffc21a"; ctx.fill(); }
                 ctx.restore();
             }
             for (int i = 0; i < 6; i++) { var (x, y, s) = CookArt.spot(i, wide); string col = CookArt.LOOKS[SITES[i].id].accent; if (SITES[i].id == "magic") col = "#7a45d8"; board(SITES[i].name, x + Painted.drift(i < (wide ? 3 : 2) ? 0.8 : 1.1), y + (wide ? 35 : 40) * s, Math.max(13, 17 * s), col); }
+            for (int i = 0; i < 6; i++) { var (x, y, s) = CookArt.spot(i, wide); ctx.save(); ctx.translate(x + Painted.drift(i < (wide ? 3 : 2) ? 0.9 : 1.2), y); ctx.scale(s, s); meal(i, s, (clock + i * 3.7) % 9, false); ctx.restore(); }
             Painted.walkingBear(wide, pressed); Painted.butterflies();
+        }
+        static readonly string[] EATERS = { "🐱", "🐰", "🐧", "🐶", "🐷", "🐸" };
+        /// <summary>The little dish a house throws out to its guest.</summary>
+        static Dish sample(string id)
+        {
+            switch (id)
+            {
+                case "pizza": return new PizzaDish { sauce = "#f0452e", bake = 1 }.with("cheese", "salami", "olive", "salami", "basil", "cheese"); case "cakes": return new CakeDish { icing = "#ff8fc0", drip = 1, bake = 1, stand = false }.with("🍓", "🍓", "🫐", "🍒"); case "ice": { var d = new ConeDish(); d.scoops.Add("#ff9dc4"); d.scoops.Add("#a8e060"); return d; }
+                case "burger": { var d = new BurgerDish { closed = true, stand = false }; d.layers.AddRange(new[] { "patty", "cheese", "lettuce" }); return d; } case "soup": return new SoupDish().with("🥕", "🌿", "🥕"); default: return new PotionDish();
+            }
+        }
+        /// <summary>A guest next to house i: the house throws a dish out (from behind the roof), the guest catches it, eats it up and is happy. q = time in the round of 9 seconds.</summary>
+        void meal(int i, double s, double q, bool behind)
+        {
+            double side = -Painted.bearSide(i, wide) * (wide ? 122 : 98), size = wide ? 92 : 78, x0 = CookArt.spot(i, wide).x, lim = size * 0.5 + 6; side = Math.max((lim * s - x0) / s, Math.min((W - x0) / s - lim, side)); double roof = wide ? -196 : -232, k = q / 1.15; if (behind && k >= 0.3) return;
+            double eat = q < 1.4 ? 0 : Math.min(3, Math.floor((q - 1.4) / 0.65)), glad = q > 1.05 && q < 6 ? Math.min(1, Math.min((q - 1.05) * 4, (6 - q) * 2)) : 0, chew = q > 1.4 && q < 3.6 ? Math.abs(Math.sin(q * 11)) : 0; if (i == pressed) glad = 1;
+            void dish(double x, double y, double z, double rot, double left) { if (z <= 0) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(z, z); if (left < 1) { ctx.beginPath(); ctx.rect(-170, -200, 340 * left, 400); ctx.clip(); } put(pic("meal" + i, 330, 330, s * 0.3, () => { double was = Kitchen.res; Kitchen.res = Math.max(0.35, s * 0.3); sample(SITES[i].id).draw(); Kitchen.res = was; }), 0, 0, 330, 330); ctx.restore(); }
+            if (behind) { dish(side * k * 0.6, roof - 100 * Math.sin(Math.PI * Math.min(1, k * 0.94 + 0.06)) + 40 * (1 - k / 0.3), 0.24, k * 5, 1); return; }
+            double hop = glad * (q > 3.6 || i == pressed ? Math.abs(Math.sin(q * 7)) * 14 : 0); flat(side, 25, size * 0.28, 6, "rgba(40,90,30,.3)"); ctx.save(); ctx.translate(side, 26 - hop); ctx.rotate(Math.sin(clock * 2 + i) * 0.03); ctx.scale(1 + chew * 0.03, 1 - chew * 0.035); string style = Toon.style; Toon.style = "day"; Toon.animal(EATERS[i], 0, -size * 0.49, size, q > 0.35 && q < 1.05 ? 0.9 : q > 3.6 ? glad * 0.9 : glad * 0.36); Toon.style = style; ctx.restore();
+            double by = 26 - size * 0.24; if (k >= 0.3 && k < 1) { double y0 = roof, f = (k - 0.3) / 0.7, top = y0 - 100 * Math.sin(Math.PI * (0.3 * 0.94 + 0.06)); double y = (1 - f) * (1 - f) * top + 2 * f * (1 - f) * (y0 - 165) + f * f * by; dish(side * (0.18 + 0.82 * f), y, 0.24, k * Math.PI * 2, 1); }
+            else if (k >= 1 && eat < 3) { dish(side, by - chew * 3, 0.24, Math.sin(clock * 5) * 0.04, 1 - eat / 3); if (q > 1.4) for (int j = 0; j < 4; j++) { double c = ((q - 1.4) * 2.2 + j / 4.0) % 1; flat(side + (j - 1.5) * 9 + Math.sin(j * 5) * 6 * c, by + c * 26, 2.4, 2, new[] { "#ffd98a", "#ff8f9f", "#c9803f", "#fff3c4" }[j]); } }
+            if (q > 3.5 && q < 6.2) for (int j = 0; j < 3; j++) { double h = (q - 3.5 - j * 0.45) / 1.5; if (h <= 0 || h >= 1) continue; ctx.save(); ctx.globalAlpha *= Math.min(1, (1 - h) * 3); ctx.translate(side + (j - 1) * 20 + Math.sin(h * 6 + j) * 5, 26 - size * 0.95 - h * 46); ctx.scale(0.5 + h * 0.5, 0.5 + h * 0.5); shapePath("heart", 10); ctx.fillStyle = j == 1 ? "#ff9ac0" : "#ff5a8c"; ctx.fill(); ctx.restore(); }
         }
         public override void down(double x, double y, int id) { if (site == null && Painted.ready && Painted.tapped(x, y)) { popSound(520); return; } base.down(x, y, id); }
         /// <summary>The birthday song is played without the background music.</summary>

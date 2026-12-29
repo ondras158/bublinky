@@ -50,7 +50,7 @@ namespace Bublinky
             E("crane", "Jeřáb", () => new CraneSite()), E("wreck", "Bourání", () => new WreckSite()), E("blocks", "Kostky", () => new BlockSite()), E("rocket", "Raketa", () => new RocketSite()),
             E("trace", "Obkresli", () => new TraceSite()), E("fix", "Dílna", () => new FixSite()), E("road", "Silnice", () => new RoadSite()), E("dig", "Bagr", () => new DigSite()) };
 
-        protected Site site; protected int cur = -1, stars, last = -1; readonly int[] rounds = new int[8]; int N => SITES.Length; protected double pop, pressK; protected int pressed = -1; bool demo; double clock;
+        protected Site site; protected int cur = -1, stars, last = -1; readonly int[] rounds = new int[8]; int N => SITES.Length; protected double pop, pressK; protected int pressed = -1; bool demo; protected double clock;
 
         // ---------- common places on the screen ----------
         /// <summary>The space for building and the shelf with the parts, on the right or (on a phone held upright) at the bottom.</summary>
@@ -114,12 +114,12 @@ namespace Bublinky
         protected virtual Rc cell(int i) { var (x, y, s) = CookArt.yardSpot(i, wide, Cols, N); double w = Math.min(W / Cols, 300 * s); return new Rc(x - w / 2, y - 190 * s, w, 240 * s); }
         protected virtual void yard()
         {
-            cachedLayer("scene", "yard" + id, paintYard); bool site = N == 8; if (site) CookArt.yardTraffic(wide, clock);
+            cachedLayer("scene", "yard" + id, paintYard); bool site = N == 8; if (site) CookArt.yardTraffic(wide, clock); else CookArt.busTraffic(wide, clock);
             for (int i = 0; i < N; i++)
             {
                 var (x, y, s) = CookArt.yardSpot(i, wide, Cols, N); int n = i; double b = i == pressed ? pressK * 0.07 : 0, side = site ? (wide || i % 2 == 0 ? 104 : -104) : i % 2 == 0 ? 108 : -108, big = site ? 1 : 1.25;
                 ctx.save(); ctx.translate(x - (site ? side * 0.14 : 0), y); ctx.scale(s * big * (1 + b), s * big * (1 - b)); double joy = 0;
-                if (site) { ctx.translate(0, -78); joy = BuildArt.live(SITES[n].id, clock + i * 2.3, s); } else put(pic("icon" + i, 220, 190, s * big, () => paintIcon(SITES[n].id)), 0, -78, 220, 190);
+                ctx.translate(0, -78); if (site) joy = BuildArt.live(SITES[n].id, clock + i * 2.3, s); else BuildArt.busLive(SITES[n].id, clock, s * big);
                 ctx.restore();
                 ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
                 if (site)
@@ -130,7 +130,7 @@ namespace Bublinky
                 if ((stars >> i & 1) == 1) { double k = i == last ? 1 + Math.sin(Math.min(1, pop) * Math.PI) * 0.6 : 1; starPath(-side * 0.98, -138 + Math.sin(t * 2 + i) * 3, 15 * k); ctx.lineJoin = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "#b8702a"; ctx.stroke(); ctx.lineWidth = 8; ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.fillStyle = "#ffc21a"; ctx.fill(); }
                 ctx.restore(); board(SITES[i].name, x, y + 34 * s, Math.max(13, (site ? 17 : 21) * s), site ? BOARDS[i] : new[] { "#e2584a", "#8a5ce0", "#2f8fe0" }[i % 3]);
             }
-            if (site) CookArt.yardButterfly(clock);
+            CookArt.yardButterfly(clock);
         }
         /// <summary>A coloured name board with a darker edge.</summary>
         protected static void board(string name, double x, double y, double fs, string col)
@@ -143,7 +143,7 @@ namespace Bublinky
         public override void down(double x, double y, int id)
         {
             if (site != null) { site.down(x, y, id); return; }
-            for (int i = 0; i < N; i++) if (cell(i).has(x, y)) { pressed = i; pressK = 1; popSound(440 + i * 50); int n = i; setTimeout(() => { if (here && site == null) open(n); }, N == 8 ? 420 : 160); return; }
+            for (int i = 0; i < N; i++) if (cell(i).has(x, y)) { pressed = i; pressK = 1; popSound(440 + i * 50); int n = i; setTimeout(() => { if (here && site == null) open(n); }, 420); return; }
         }
         public override void move(double x, double y, int id) { site?.move(x, y, id); }
         public override void up(int id) { site?.up(id); }

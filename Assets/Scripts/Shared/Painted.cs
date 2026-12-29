@@ -112,7 +112,9 @@ namespace Bublinky
         // he visits one shop after another
         static int from = 0, to = 0; static double since = 0, happy = 0, lastT;
         const double STAY = 3.4, HOP = 0.52;
-        static (double x, double y, double s) at(int i, bool wide) { var (x, y, s) = CookArt.spot(i, wide); double side = i % 3 == 1 && wide ? 1 : (wide ? i % 3 == 0 : i % 2 == 0) ? 1 : -1; return (x + side * 118 * s, y + 38 * s, s); }
+        /// <summary>On which side of house i the bear stops.</summary>
+        public static int bearSide(int i, bool wide) => i % 3 == 1 && wide ? 1 : (wide ? i % 3 == 0 : i % 2 == 0) ? 1 : -1;
+        static (double x, double y, double s) at(int i, bool wide) { var (x, y, s) = CookArt.spot(i, wide); double side = bearSide(i, wide); return (x + side * 118 * s, y + 38 * s, s); }
         static Rc where = new Rc(0, 0, 0, 0);
         public static bool tapped(double x, double y) { if (!where.has(x, y)) return false; happy = 1.6; return true; }
         public static void cheer(int i) { happy = 1.6; }
