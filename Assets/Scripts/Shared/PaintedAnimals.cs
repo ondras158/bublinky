@@ -35,7 +35,7 @@ namespace Bublinky
         public static void freeAnimals()
         {
             if (PARTS.Count == 0) { foreach (var l in LOOKS.Values) foreach (var q in new[] { "_0", "_1", "_2", "_3", "_4", "_a", "_b", "_n", "_c", "_d" }) PARTS.Add(l.key + q); foreach (var k in ONE.Values) for (int i = 0; i < 3; i++) PARTS.Add(k + "_" + i); }
-            free(k => PARTS.Contains(k) || k.StartsWith("h_") || k.StartsWith("b_") || k.StartsWith("p_") || k.StartsWith("w_") || k.StartsWith("kid") || k.StartsWith("m_") || k.StartsWith("t_") || k.StartsWith("g_") || k.StartsWith("r_") || k.StartsWith("bus_") || k.StartsWith("v_") || k.StartsWith("l_") || k.StartsWith("x_") || k.StartsWith("y_") || k.StartsWith("par_"));
+            free(k => PARTS.Contains(k) || k.Contains("#") || k.StartsWith("c_") || k.StartsWith("h_") || k.StartsWith("b_") || k.StartsWith("p_") || k.StartsWith("w_") || k.StartsWith("kid") || k.StartsWith("m_") || k.StartsWith("t_") || k.StartsWith("g_") || k.StartsWith("r_") || k.StartsWith("bus_") || k.StartsWith("v_") || k.StartsWith("l_") || k.StartsWith("x_") || k.StartsWith("y_") || k.StartsWith("par_"));
         }
         static Img faceOf(Look l, int face) => get(l.key + "_" + face) ?? get(l.key + "_0");
         static bool blink(string e) => (t + (e[1] + e.Length * 7) % 25 * 0.1) % 4.1 < 0.14;

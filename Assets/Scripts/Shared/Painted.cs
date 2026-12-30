@@ -21,12 +21,18 @@ namespace Bublinky
         /// <summary>A plain JPG, or a small packed cut-out: "PA", length of the JPG, the JPG, then runs of see-through values from the top row down.</summary>
         static Texture2D decode(byte[] b)
         {
-            bool cut = b.Length > 6 && b[0] == 'P' && b[1] == 'A'; var t = new Texture2D(2, 2, TextureFormat.RGBA32, !cut) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
-            if (!cut) return t.LoadImage(b, true) ? t : null;
-            int n = BitConverter.ToInt32(b, 2), p = 6 + n; var j = new byte[n]; Array.Copy(b, 6, j, 0, n); if (!t.LoadImage(j)) return null;
-            int w = t.width, h = t.height, k = 0, size = w * h; var c = t.GetPixels32(); UnityEngine.Object.Destroy(t);
-            while (p + 2 < b.Length && k < size) { byte v = b[p]; int m = b[p + 1] | b[p + 2] << 8; p += 3; for (; m > 0 && k < size; m--, k++) c[(h - 1 - k / w) * w + k % w].a = v; }
+            bool cut = b.Length > 6 && b[0] == 'P' && b[1] == 'A'; Texture2D t;
+            if (!cut) { t = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear }; return t.LoadImage(b, true) ? t : null; }
+            var c = pixels(b, out int w, out int h); if (c == null) return null;
             t = new Texture2D(w, h, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear }; t.SetPixels32(c); t.Apply(true, true); return t;
+        }
+        /// <summary>The points of a packed cut-out, from the bottom row up.</summary>
+        static Color32[] pixels(byte[] b, out int w, out int h)
+        {
+            w = h = 0; if (b.Length < 7 || b[0] != 'P' || b[1] != 'A') return null; var t = new Texture2D(2, 2, TextureFormat.RGBA32, false); int n = BitConverter.ToInt32(b, 2), p = 6 + n; var j = new byte[n]; Array.Copy(b, 6, j, 0, n); if (!t.LoadImage(j)) return null;
+            w = t.width; h = t.height; int k = 0, size = w * h; var c = t.GetPixels32(); UnityEngine.Object.Destroy(t);
+            while (p + 2 < b.Length && k < size) { byte v = b[p]; int m = b[p + 1] | b[p + 2] << 8; p += 3; for (; m > 0 && k < size; m--, k++) c[(h - 1 - k / w) * w + k % w].a = v; }
+            return c;
         }
         /// <summary>Forget pictures that are not needed now, to save memory.</summary>
         public static void free(Func<string, bool> which)

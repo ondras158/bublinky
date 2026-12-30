@@ -10,7 +10,7 @@ namespace Bublinky
             G.Register("feed", new Feed());
             G.Register("cars", new Cars());
             G.Register("peek", new Peek());
-            G.Register("colors", new Colors());
+            G.Register("colors", new ColorGames());
             G.Register("xylo", new Xylo());
             G.Register("paint", new PaintGame());
             G.Register("memory", new Memory());
