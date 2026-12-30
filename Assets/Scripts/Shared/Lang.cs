@@ -71,6 +71,10 @@ namespace Bublinky
             P(@"(.+) je nemocný", "{1} je chorý"),
             P(@"(.+) je nemocná", "{1} je chorá"),
             P(@"(.+) je nemocné", "{1} je choré"),
+            P(@"Namíchej (.+)", "Namiešaj {1}"),
+            P(@"Vybarvi (.+)", "Vyfarbi {1}"),
+            P(@"Příšerka chce (.+)", "Príšerka chce {1}"),
+            P(@"(\S+) a (\S+) je (\S+)", "{1} a {2} je {3}"),
             P(@"Kde je (.+)", "Kde je {1}"),
             P(@"To je (.+)", "To je {1}"),
             P(@"Nalep značku (.+)", "Nalep značku {1}"),
@@ -200,6 +204,22 @@ Dort=Torta
 Zahrádka=Záhradka
 Oblékání=Obliekanie
 Doktor=Doktor
+Míchání=Miešanie
+Vybarvi=Vyfarbi
+Příšerka=Príšerka
+Co si zahrajeme s barvami?=Čo si zahráme s farbami?
+červenou=červenú
+žlutou=žltú
+zelenou=zelenú
+modrou=modrú
+růžovou=ružovú
+fialovou=fialovú
+oranžovou=oranžovú
+Zamíchej to!=Zamiešaj to!
+Mňam!=Mňam!
+Děkuju!=Ďakujem!
+Krk!=Grg!
+Maluj prstem!=Maľuj prstom!
 Barvičky=Farbičky
 Uklízení=Upratovanie
 Třídění=Triedenie

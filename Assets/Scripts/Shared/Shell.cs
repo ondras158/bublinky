@@ -33,7 +33,7 @@ namespace Bublinky
 
         public static void drawGuide(double dt)
         {
-            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && !Is("colors") && !Is("brandsSmall") && !(Is("cook") && ((Build)current).playing) && rewardFx == null;
+            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && !Is("brandsSmall") && !((Is("cook") || Is("colors")) && ((Build)current).playing) && rewardFx == null;
             guide.k += ((show ? 1 : 0) - guide.k) * Math.min(1, dt * 9); guide.jump = Math.max(0, guide.jump - dt * 1.5);
             if (guide.k < 0.02) return;
             double fs = Math.max(22, Math.min(38, Math.min(W, H) * 0.046)), R = fs * 1.55; if (guide.text.Length > 20) fs = Math.max(20, fs * 0.8); double x = 14 + R - (1 - guide.k) * R * 4, y = TOP + R - 2 - Math.abs(Math.sin(guide.jump * Math.PI * 3)) * 14;
