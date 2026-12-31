@@ -39,6 +39,8 @@ namespace Bublinky
         };
         static readonly HashSet<string> FLOATS = new HashSet<string> { "🐟", "🐙", "🐳", "🐬", "🐝", "🦋" };
         public static bool floats(string e) => FLOATS.Contains(e);
+        /// <summary>An animal by its emoji, or a painted thing by its key.</summary>
+        public static void figure(string e, double x, double y, double s, double wave = 0) { if (e.IndexOf('_') > 0) Painted.fit(e, x, y, s); else critter(e, x, y, s, wave); }
         /// <summary>A whole sitting animal in a box of size s around (x, y), feet at y + s / 2. wave = 0 to 1 lifts its paws.</summary>
         public static void critter(string e, double x, double y, double s, double wave = 0)
         {

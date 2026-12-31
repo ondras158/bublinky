@@ -8,13 +8,10 @@ using static Bublinky.Build;
 
 namespace Bublinky
 {
-    /// <summary>Barvičky: a meadow with four games about colours – find it, mix it, paint with it, feed the monster that loves it.</summary>
-    public sealed class ColorGames : Build
+    /// <summary>Four games to choose from in a painted place: every one shows itself moving above its name.</summary>
+    public abstract class FourGames : Build
     {
-        static readonly Entry[] GAMES = { E("find", "Kde je?", () => new FindSite()), E("mix", "Míchání", () => new MixSite()), E("paint", "Vybarvi", () => new DyeSite()), E("feed", "Příšerka", () => new MonsterSite()) };
-        protected override Entry[] SITES => GAMES;
-        protected override string PREF => "bublinky-colorgames";
-        protected override string ask => "Co si zahrajeme s barvami?";
+        protected abstract void live(string id, double u); protected virtual void backdrop() => drawSky(true);
         static readonly string[] SIGNS = { "#e2584a", "#8a5ce0", "#2f8fe0", "#3aa856" };
         /// <summary>In a row, or on a phone held upright from left to right down the path.</summary>
         static (double x, double y, double s) spot(int i)
@@ -24,15 +21,25 @@ namespace Bublinky
         protected override Rc cell(int i) { var (x, y, s) = spot(i); double w = wide ? W / 4 : W * 0.62; return new Rc(x - w / 2, y - (wide ? 205 : 160) * s, w, (wide ? 260 : 205) * s); }
         protected override void yard()
         {
-            drawSky(true);
+            backdrop();
             for (int i = 0; i < 4; i++)
             {
-                var (x, y, s) = spot(i); double b = i == pressed ? pressK * 0.07 : 0, big = s * (wide ? 1.35 : 1.05); ctx.save(); ctx.translate(x, y); ctx.scale(big * (1 + b), big * (1 - b)); ctx.translate(0, -78); ColorArt.live(SITES[i].id, clock + i * 1.3); ctx.restore();
+                var (x, y, s) = spot(i); double b = i == pressed ? pressK * 0.07 : 0, big = s * (wide ? 1.35 : 1.05); ctx.save(); ctx.translate(x, y); ctx.scale(big * (1 + b), big * (1 - b)); ctx.translate(0, -78); live(SITES[i].id, clock + i * 1.3); ctx.restore();
                 board(SITES[i].name, x, y + 36 * s, Math.max(15, 23 * s), SIGNS[i]);
                 if ((stars >> i & 1) == 1) { double k = i == last ? 1 + Math.sin(Math.min(1, pop) * Math.PI) * 0.6 : 1; starPath(x + 92 * s, y + 34 * s + Math.sin(t * 2 + i) * 2, 17 * k * s); ctx.lineJoin = "round"; ctx.lineWidth = 12 * s; ctx.strokeStyle = "#b8702a"; ctx.stroke(); ctx.lineWidth = 8 * s; ctx.strokeStyle = "#ffffff"; ctx.stroke(); ctx.fillStyle = "#ffc21a"; ctx.fill(); }
             }
             CookArt.yardButterfly(clock);
         }
+    }
+
+    /// <summary>Barvičky: a meadow with four games about colours – find it, mix it, paint with it, feed the monster that loves it.</summary>
+    public sealed class ColorGames : FourGames
+    {
+        static readonly Entry[] GAMES = { E("find", "Kde je?", () => new FindSite()), E("mix", "Míchání", () => new MixSite()), E("paint", "Vybarvi", () => new DyeSite()), E("feed", "Příšerka", () => new MonsterSite()) };
+        protected override Entry[] SITES => GAMES;
+        protected override string PREF => "bublinky-colorgames";
+        protected override string ask => "Co si zahrajeme s barvami?";
+        protected override void live(string id, double u) => ColorArt.live(id, u);
         public override void leave() { base.leave(); Painted.free(k => k == "k_magic"); }
     }
 

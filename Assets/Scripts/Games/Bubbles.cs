@@ -79,7 +79,7 @@ namespace Bublinky
                 {
                     ctx.rotate(f.rot + Math.sin(t * 1.3 + f.phase) * 0.08 + (f.type == "gold" ? Math.sin(t * 4) * 0.12 : 0));
                     ctx.scale(g * (1 + wob), g * (1 - wob));
-                    drawBuddy(f.type == "gold" ? GOLD : f.k, f.type == "gold" ? "star" : f.k.shape, f.r, f.seed);
+                    ColorArt.buddy(f.type == "gold" ? GOLD : f.k, f.type == "gold" ? "star" : f.k.shape, f.r * 0.92, f.seed, f.type == "gold" || (t + f.seed * 3) % 5 < 1.1 ? 1 : 0, f.type == "gold" ? 1 : Math.max(0, Math.sin(t * 0.8 + f.phase) - 0.55) * 2.2);
                 }
                 ctx.restore();
             }

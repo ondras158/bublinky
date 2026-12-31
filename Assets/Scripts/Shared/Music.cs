@@ -28,7 +28,7 @@ namespace Bublinky
 
         static List<string> have;
         static AudioSource cur, old; static float curVol, oldVol; static AudioClip oldClip;
-        static bool ahead; static string mood = "", track = "", loading; static ResourceRequest req; static double duckUntil;
+        static bool ahead; static string mood = "", track = "", loading; static Packs.Wait req; static double duckUntil;
         static readonly List<string> recent = new List<string>();
 
         /// <summary>Make the music quieter for a while, so a recorded sound can be heard.</summary>
@@ -47,6 +47,7 @@ namespace Bublinky
         }
         static string Pick(string game)
         {
+            var have = Music.have.FindAll(x => Packs.Here("Music/" + x)); // on the web the tracks come after the menu
             if (game == "menu" && have.Contains("menu")) return "menu";
             var list = (LISTS.TryGetValue(game, out var l) ? l : PARTY).Split(' ');
             var pool = have.FindAll(x => System.Array.IndexOf(list, x) >= 0 && x != track); if (pool.Count == 0) pool = have.FindAll(x => x != "menu"); if (pool.Count == 0) pool = have;
@@ -55,7 +56,7 @@ namespace Bublinky
             return pool[0];
         }
         static float Left => cur.clip == null ? 0 : cur.clip.length - cur.time;
-        static void Start(string t) { loading = t; req = Resources.LoadAsync<AudioClip>("Music/" + t); }
+        static void Start(string t) { loading = t; req = Packs.LoadAsync<AudioClip>("Music/" + t); }
 
         /// <summary>Returns false when there are no recorded tracks.</summary>
         public static bool Tick(string game, bool on)
@@ -66,6 +67,7 @@ namespace Bublinky
             // opening a game starts another track, coming back starts the tune of the menu
             string want = game == "" ? "menu" : game;
             bool wait = ahead && cur.isPlaying && Left > FADE + 0.3f;
+            if (loading == null && !have.Exists(x => Packs.Here("Music/" + x))) return true;
             if (on && loading == null)
             {
                 bool ended = cur.clip != null && curVol > 0 && !cur.isPlaying && Application.isFocused;

@@ -45,7 +45,8 @@ namespace Bublinky.EditorTools
         {
             const string dir = "Assets/Resources/Music";
             if (!Directory.Exists(dir)) return;
-            var names = Directory.GetFiles(dir).Where(f => f.EndsWith(".mp3") || f.EndsWith(".wav") || f.EndsWith(".ogg")).Select(Path.GetFileNameWithoutExtension).OrderBy(x => x);
+            var names = Directory.GetFiles(dir).Where(f => f.EndsWith(".mp3") || f.EndsWith(".wav") || f.EndsWith(".ogg")).Select(Path.GetFileNameWithoutExtension).OrderBy(x => x).ToList();
+            if (names.Count == 0) return; // the web build has them in a pack right now and wrote the list before that
             File.WriteAllText(dir + "/tracks.txt", string.Join("\n", names)); AssetDatabase.ImportAsset(dir + "/tracks.txt");
             Debug.Log("Bublinky: web music " + string.Join(", ", names));
         }

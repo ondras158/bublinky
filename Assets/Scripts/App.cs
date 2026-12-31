@@ -48,7 +48,7 @@ namespace Bublinky
             if (FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude).Length == 0) cg.AddComponent<AudioListener>();
 
             ctx = new Ctx(null);
-            Games.RegisterAll(); StartCoroutine(warmVoices());
+            Games.RegisterAll(); StartCoroutine(warmVoices()); StartCoroutine(Packs.Run());
             Resize(true);
             current = games["bubbles"]; current.enter(true);
             lastTime = Time.realtimeSinceStartupAsDouble;
@@ -101,7 +101,7 @@ namespace Bublinky
                 if (inGame) drawFx();
                 if (inGame) { drawGuide(dt); drawReward(dt); drawIris(dt); }
                 ctx.ResetState(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-                if (!inGame) Menu.Draw(dt);
+                if (!inGame) { if (Packs.opening != null) { drawOpening(dt); stepFx(dt); drawFx(); } else Menu.Draw(dt); }
                 else DrawCorner(dt);
                 DrawToast(dt);
             }
@@ -148,13 +148,15 @@ namespace Bublinky
             if (what == "sounds") { foreach (var k in realNames) Debug.Log("Bublinky: playReal " + k + " = " + playReal(k)); foreach (var k in voiceAnimals) Debug.Log("Bublinky: playVoice " + k + " = " + playVoice(k)); return; }
             if (what == "album") { Menu.albumOpen = true; return; }
             var parts = what.Split(new[] { ':' }, 2);
-            startGame(parts[0]);
+            startGame(parts[0]); if (Packs.opening != null) { StartCoroutine(BeginLater(parts)); return; }
             if (parts.Length > 1 && current != null) current.debug(parts[1]);
         }
 
+        System.Collections.IEnumerator BeginLater(string[] parts) { while (Packs.opening == parts[0]) yield return null; if (inGame && Is(parts[0]) && parts.Length > 1) current.debug(parts[1]); }
         void OnBack()
         {
-            if (inGame) Toast("Do menu: ťukněte na domeček");
+            if (Packs.opening != null) Packs.opening = null;
+            else if (inGame) Toast("Do menu: ťukněte na domeček");
             else if (Menu.gateOpen) Menu.gateOpen = false;
             else if (Menu.albumOpen) Menu.albumOpen = false;
             else Application.Quit();
@@ -198,7 +200,7 @@ namespace Bublinky
         void PDown(double x, double y, int id)
         {
             downIds.Add(id); lastPos[id] = new Vector2((float)x, (float)y);
-            if (!inGame) { Menu.Down(x, y, id); return; }
+            if (!inGame) { if (!openingDown(x, y)) Menu.Down(x, y, id); return; }
             if (CornerDown(x, y, id)) return;
             ripples.Add(new Ripple { x = x, y = y, r = 8, life = 0.5, color = "#ffffff" });
             current.down(x, y, id);

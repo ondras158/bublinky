@@ -35,7 +35,7 @@ namespace Bublinky
         public static void Say(Line l, string who, double pitch)
         {
             Stop(); line = l; basePitch = pitch; start = Now; rate = 1;
-            var clip = Resources.Load<AudioClip>("PhoneVoice/" + l.key); if (clip != null) rate = Math.Max(0.85, Math.Min(1.45, pitch)); else clip = Resources.Load<AudioClip>("PhoneVoice/" + who + "/" + l.key);
+            var clip = Packs.Load<AudioClip>("PhoneVoice/" + l.key); if (clip != null) rate = Math.Max(0.85, Math.Min(1.45, pitch)); else clip = Packs.Load<AudioClip>("PhoneVoice/" + who + "/" + l.key);
             if (clip == null) { Babble(); return; }
             waiting = clip; if (clip.loadState != AudioDataLoadState.Loaded) clip.LoadAudioData(); Begin();
         }

@@ -288,6 +288,8 @@ namespace Bublinky
         // ---------- cached layers ----------
         sealed class Cached { public Layer layer; public string key; }
         static readonly Dictionary<string, Cached> layerCache = new Dictionary<string, Cached>();
+        /// <summary>New pictures are here: what was painted without them is painted again.</summary>
+        public static void packArrived() { foreach (var c in layerCache.Values) c.key = null; }
         public static void cachedLayer(string name, string key, Action paint)
         {
             key += Lang.Code; // layers may hold text

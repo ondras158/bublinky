@@ -7,7 +7,7 @@ namespace Bublinky
     /// <summary>Bublinka in the middle at the top with a big speech bubble: a picture of what to look for and the words.</summary>
     public sealed class AskRow
     {
-        public double hy, hr, jump; double w;
+        public double hy, hr, jump, cut; double w; // cut = what a shelf at the side takes from both ends
         public double bottom => hy + hr * 1.15;
         public void layout(double most = 70) { bool land = W > H; hr = Math.min(most, land ? H * 0.105 : Math.min(W * 0.105, H * 0.06)); hy = (land ? 12 : TOP) + hr * 1.15; w = 0; }
         public void update(double dt) => jump = Math.max(0, jump - dt * 2);
@@ -17,7 +17,7 @@ namespace Bublinky
         {
             string text = keep || now() / 1000 < guide.until ? guide.text : Lang.T(question); d *= hr;
             double fs = Math.round(hr * 0.72), pad = hr * 0.42, gap = hr * 0.5; ctx.font = $"800 {fs}px \"Baloo 2\"";
-            double rest = pad * 2.4 + d * 2 + hr * 0.3, tw = Math.max(1, ctx.measureText(text).width), room = W - (W > H ? 290 : 20) - hr * 2.3 - gap - rest, fit = Math.min(1, room / tw); string second = null;
+            double rest = pad * 2.4 + d * 2 + hr * 0.3, tw = Math.max(1, ctx.measureText(text).width), room = W - Math.max(cut, W > H ? 290 : 20) - hr * 2.3 - gap - rest, fit = Math.min(1, room / tw); string second = null;
             if (fit < 0.8)
             {   // a long sentence is written in two lines
                 var ws = text.Split(' '); double best = tw; for (int i = 1; i < ws.Length; i++) { string a = string.Join(" ", ws, 0, i), b = string.Join(" ", ws, i, ws.Length - i); double m = Math.max(ctx.measureText(a).width, ctx.measureText(b).width); if (m < best) { best = m; text = a; second = b; } }

@@ -19,12 +19,14 @@ namespace Bublinky
             new Cat { show = new[] { "🐶", "🐱" }, n = "zvířátka", c = "#3cc46e", items = new[] { ("🐶", "Pejsek"), ("🐱", "Kočička"), ("🐰", "Králíček"), ("🐸", "Žabka"), ("🐻", "Medvěd"), ("🐵", "Opička") } },
             new Cat { show = new[] { "🚗", "🚌" }, n = "doprava", c = "#3d8bff", items = new[] { ("🚗", "Auto"), ("🚌", "Autobus"), ("🚜", "Traktor"), ("🚀", "Raketa"), ("🚲", "Kolo"), ("✈️", "Letadlo") } },
             new Cat { show = new[] { "⚽", "blocks" }, n = "hračky", c = "#a066ff", items = new[] { ("⚽", "Míč"), ("🪁", "Drak"), ("🎈", "Balónek"), ("blocks", "Kostky"), ("rings", "Pyramida"), ("bucket", "Kyblík") } },
+            new Cat { show = new[] { "w_shirt", "h_cap" }, n = "oblečení", c = "#ff6fa8", items = new[] { ("w_shirt", "Tričko"), ("h_cap", "Čepice"), ("w_shoes", "Boty"), ("w_scarf", "Šála"), ("w_shorts", "Kraťasy"), ("h_bow", "Mašle") } },
+            new Cat { show = new[] { "🐟", "🐙" }, n = "moře", c = "#27bfb4", items = new[] { ("🐟", "Rybička"), ("🐙", "Chobotnice"), ("🐳", "Velryba"), ("🐬", "Delfín"), ("🦀", "Krab") } },
         };
         static readonly int[][] LEVELS = { new[] { 2, 4 }, new[] { 2, 6 }, new[] { 3, 6 }, new[] { 4, 8 } };
         sealed class Box { public object key; public string c, n; public string[] show; public double j, shake, open, x, y, w, h; }
         sealed class It { public Box box; public Kind k; public string shape, n, e, state; public int slot; public double ak, @in, j, seed, s, hx, hy, x, y, bs; }
         sealed class Drag { public It it; public int id; public double dx, dy; }
-        int level; List<Box> boxes = new List<Box>(); List<It> items = new List<It>(); Drag drag; bool @lock; It hint; double hintT, idle, px, py, pw, ph;
+        int level, rounds; double ride = 9, wiggle, doneT = -1, gone; List<Box> boxes = new List<Box>(); List<It> items = new List<It>(); Drag drag; bool @lock; It hint; double hintT, idle, px, py, pw, ph;
 
         // big boxes close together, the things in one tidy group right above them
         void layout()
@@ -61,23 +63,23 @@ namespace Bublinky
             }
             else
             {
-                var cats = shuffle(CATS).Take(nb).ToList();
+                var cats = shuffle(CATS).ToList(); if (cats.IndexOf(CATS[1]) < cats.IndexOf(CATS[5])) cats.Remove(CATS[5]); else cats.Remove(CATS[1]); cats = cats.Take(nb).ToList(); // "animals" and "the sea" never stand side by side
                 boxes = cats.Select(c => new Box { key = c, c = c.c, show = c.show, n = c.n }).ToList();
                 var bags = boxes.Select(b => shuffle(((Cat)b.key).items).ToList()).ToList(); // no two same things in one round
                 items = Enumerable.Range(0, ni).Select(i => { var b = boxes[i % nb]; var (e, n) = bags[i % nb][i / nb]; return new It { box = b, e = e, n = n }; }).ToList();
             }
             var slots = shuffle(Enumerable.Range(0, items.Count)).ToList();
             for (int i = 0; i < items.Count; i++) { var it = items[i]; it.slot = slots[i]; it.state = "idle"; it.ak = 0; it.@in = 0; it.j = 0; it.seed = rand(0, 6); }
-            drag = null; @lock = false; hint = null; idle = 0; layout();
+            drag = null; @lock = false; hint = null; idle = 0; ride = 0; doneT = -1; gone = 0; rounds++; layout(); foreach (var it in items) it.@in = -1.1;
             setTimeout(() => { if (current == this) say(mode == "color" ? "Ukliď hračky do krabic podle barvy." : "Roztřiď věci do správných krabic.", true); }, 500);
         }
         Box boxAt(double x, double y) => boxes.Where(b => x > b.x - 26 && x < b.x + b.w + 26 && y > b.y - b.h * 0.65 && y < b.y + b.h + 30).OrderBy(b => Math.hypot(x - b.x - b.w / 2, y - b.y - b.h * 0.4)).FirstOrDefault();
         void showHint(It it) { hint = it; hintT = 0; idle = 0; }
-        static void thing(string e, double x, double y, double s) { if (toy(e, x, y, s)) return; if (ART_BY_EMOJI.ContainsKey(e)) critter(e, x, y, s * 1.05); else itemArt(e, x, y, s); }
+        static void thing(string e, double x, double y, double s) { if (e.IndexOf('_') > 0) { Painted.fit(e, x, y, s); return; } if (toy(e, x, y, s)) return; if (ART_BY_EMOJI.ContainsKey(e)) critter(e, x, y, s * 1.05); else itemArt(e, x, y, s); }
         void drawItem(It it, double x, double y, double sc, double size)
         {
             ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
-            if (mode == "color") drawBuddy(it.k, it.shape, size * 0.44, it.seed); else thing(it.e, 0, 0, size);
+            if (mode == "color") ColorArt.buddy(it.k, it.shape, size * 0.375, it.seed, it.state == "in" || it.state == "drag" ? 1 : 0, it.state == "in" ? 0.7 : it.j > 0 || it.state == "drag" ? 1 : 0); else thing(it.e, 0, 0, size);
             ctx.restore();
         }
 
@@ -131,11 +133,12 @@ namespace Bublinky
         }
         static void star(double x, double y, double r, string c) { ctx.beginPath(); for (int i = 0; i < 10; i++) { double a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 == 0 ? r : r * 0.5; if (i == 0) ctx.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); else ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fillStyle = c; ctx.fill(); }
 
-        public override void debug(string arg) { level = int.Parse(arg.Substring(0, 1)); round(); foreach (var q in items) q.@in = 1; if (arg.Length > 1) { items[0].state = "in"; items[0].ak = 1; settle(); items[0].x = items[0].hx; items[0].y = items[0].hy; showHint(items[1]); } }
+        public override void debug(string arg) { level = int.Parse(arg.Substring(0, 1)); round(); foreach (var q in items) q.@in = 1; ride = 9; if (arg.EndsWith("t")) { foreach (var q in items) { q.state = "in"; q.ak = 1; } settle(); foreach (var q in items) { q.x = q.hx; q.y = q.hy; } @lock = true; doneT = 1.35; return; } if (arg.Length > 1) { items[0].state = "in"; items[0].ak = 1; settle(); items[0].x = items[0].hx; items[0].y = items[0].hy; showHint(items[1]); } }
         public override void enter(bool demo) { level = 0; round(); }
         public override void resize() => layout();
         public override void update(double dt)
         {
+            ride += dt; if (doneT >= 0) doneT += dt; gone = Math.max(0, Math.min(1.4, (doneT - 2.4) / 1.3)); if (!@lock && (wiggle -= dt) < 0) { wiggle = rand(0.9, 1.8); var w = items.Where(i => i.state == "idle").ToList(); if (w.Count > 0) pick(w).j = 1; }
             if (!@lock && drag == null && hint == null) { idle += dt; if (idle > 6) { var q = items.FirstOrDefault(i => i.state == "idle"); if (q != null) showHint(q); } } // nobody moves: show where one thing goes
             if (hint != null) { hintT += dt; if (hintT > 3.4 || hint.state == "in") { hint = null; idle = 0; } }
             foreach (var b in boxes) { b.j = Math.max(0, b.j - dt * 1.6); b.shake = Math.max(0, b.shake - dt * 2.5); b.open += ((drag != null && boxAt(drag.it.x, drag.it.y) == b ? 1 : 0) - b.open) * Math.min(1, dt * 10); }
@@ -146,10 +149,11 @@ namespace Bublinky
                 if (it.state == "in") { it.ak = Math.min(1, it.ak + dt * 3); it.x += (it.hx - it.x) * Math.min(1, dt * 12); it.y += (it.hy - it.y) * Math.min(1, dt * 12); }
             }
         }
+        static readonly (string id, double line)[] ROOMS = { ("room", 0.566), ("garden", 0.3), ("room", 0.566), ("beach", 0.45), ("room", 0.566), ("town", 0.42) };
         // a calm room: nothing behind the things but a light board
         void room(double fl)
         {
-            CookArt.nursery(fl, mode == "color" ? "#ffd9e6" : "#cfeeea", false, mode == "color" ? "#8fd0ff" : "#ffc25a");
+            var pl = ROOMS[(rounds + (mode == "color" ? 0 : 2)) % ROOMS.Length]; if (pl.id == "room" || !Painted.place(pl.id, pl.line, H * (W > H ? 0.42 : 0.3))) CookArt.nursery(fl, mode == "color" ? "#ffd9e6" : "#cfeeea", false, mode == "color" ? "#8fd0ff" : "#ffc25a");
             double m = 12; rrect(ctx, px - m, py - m + 5, pw + 2 * m, ph + 2 * m, 30); ctx.fillStyle = "rgba(60,60,110,.08)"; ctx.fill(); rrect(ctx, px - m, py - m, pw + 2 * m, ph + 2 * m, 30); ctx.fillStyle = "rgba(255,253,248,.92)"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#c9aecf"; ctx.stroke();
         }
         void sign(Box b)
@@ -171,25 +175,30 @@ namespace Bublinky
         }
         public override void draw()
         {
-            double fl = boxes.Count > 0 ? boxes[boxes.Count - 1].y + boxes[0].h * 0.35 : H * 0.7; cachedLayer("scene", $"sort|{mode}|{fl}|{px}|{py}|{pw}|{ph}", () => room(fl));
-            Box over = drag != null ? boxAt(drag.it.x, drag.it.y) : null, want = hint != null ? hint.box : drag != null && level < 2 ? drag.it.box : null;
+            double fl = boxes.Count > 0 ? boxes[boxes.Count - 1].y + boxes[0].h * 0.35 : H * 0.7; cachedLayer("scene", $"sort|{mode}|{rounds % 6}|{fl}|{px}|{py}|{pw}|{ph}", () => room(fl));
+            double come = 1 - Ease.S(ride / 1.15), off = @lock && gone > 0 ? gone * gone : 0, go = -come * (W + 60) + off * (W + 320); bool rolls = come > 0.001 || off > 0; Box over = drag != null ? boxAt(drag.it.x, drag.it.y) : null, want = hint != null ? hint.box : drag != null && level < 2 ? drag.it.box : null;
             void At(Box b, System.Action f)
             {
-                double sx = Math.sin(t * 35) * b.shake * 8, jy = -Math.abs(Math.sin(b.j * Math.PI * 2)) * 14 - (b == want ? Math.abs(Math.sin(t * 5)) * 9 : 0), k = 1 + b.open * 0.05;
+                double sx = Math.sin(t * 35) * b.shake * 8 + go, jy = -Math.abs(Math.sin(b.j * Math.PI * 2)) * 14 - (b == want ? Math.abs(Math.sin(t * 5)) * 9 : 0), k = 1 + b.open * 0.05;
                 ctx.save(); ctx.translate(b.x + b.w / 2 + sx, b.y + b.h + jy); ctx.scale(k, k); ctx.translate(-b.w / 2, -b.h); f(); ctx.restore();
             }
             if (want != null) glow(want.x + want.w / 2, want.y + want.h * 0.45, want.w * 0.85, want.h * 0.95, "255,236,120", 0.95);
             foreach (var b in boxes)
             {
-                flat(b.x + b.w / 2, b.y + b.h + 3, b.w * 0.55, b.h * 0.06, "rgba(70,30,10,.22)");
+                flat(b.x + b.w / 2 + go, b.y + b.h + 3, b.w * 0.55, b.h * 0.06, "rgba(70,30,10,.22)");
 
                 At(b, () => { box(b.w * 0.02, -b.h * 0.11, b.w * 0.96, b.h * 0.4, 14, shade(b.c, -0.12)); box(b.w * 0.06, -b.h * 0.06, b.w * 0.88, b.h * 0.34, 10, shade(b.c, -0.5)); });
-                foreach (var it in items) if (it.state == "in" && it.box == b) drawItem(it, it.x, it.y - Math.abs(Math.sin(b.j * Math.PI * 2)) * 20, 1 + (it.bs / it.s - 1) * Math.min(1, it.ak * 1.5), it.s);
+                foreach (var it in items) if (it.state == "in" && it.box == b) drawItem(it, it.x + go, it.y - Math.abs(Math.sin(b.j * Math.PI * 2)) * 20, 1 + (it.bs / it.s - 1) * Math.min(1, it.ak * 1.5), it.s);
                 At(b, () =>
                 {
                     var g = ctx.createLinearGradient(0, 0, 0, b.h); g.addColorStop(0, shade(b.c, 0.16)); g.addColorStop(1, shade(b.c, -0.12)); rrect(ctx, 0, 0, b.w, b.h, 18); ctx.fillStyle = g; ctx.fill(); rrect(ctx, 10, b.h * 0.025, b.w - 20, b.h * 0.035, 4); ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.fill(); sign(b);
                     if (b == want || b == over) { rrect(ctx, -3, -3, b.w + 6, b.h + 6, 20); ctx.lineWidth = 6; ctx.strokeStyle = "#ffffff"; ctx.stroke(); }
                 });
+            }
+            if (rolls) foreach (var line in boxes.GroupBy(b => Math.round(b.y)))
+            {   // the boxes are a little train: a tractor in front, wheels below
+                var bs = line.OrderBy(b => b.x).ToList(); double wh = bs[0].h * 0.3, y = bs[0].y + bs[0].h - wh * 0.32, z = bs[0].h * 1.15, hx = bs[bs.Count - 1].x + bs[0].w + go; for (int i = 0; i < bs.Count; i++) { double x = bs[i].x + go; if (i > 0) box(bs[i - 1].x + bs[i - 1].w + go - 4, y - 5, x - bs[i - 1].x - bs[i - 1].w - go + 8, 9, 4, "#6b7590"); foreach (var u in new[] { 0.22, 0.78 }) if (!Painted.prop("m_wheel", x + bs[i].w * u, y, wh, (x + bs[i].w * u) / wh * 2)) flat(x + bs[i].w * u, y, wh / 2, wh / 2, "#3a3f55"); }
+                box(hx - 4, y - 5, 34, 9, 4, "#6b7590"); Painted.fit("x_tractor", hx + 22 + z * 0.5, bs[0].y + bs[0].h - z * 0.46 - Math.abs(Math.sin(t * 16)) * 2, z); for (int i = 0; i < 4; i++) { double k = (t * 1.6 + i * 0.25) % 1; flat(hx + z * 0.6 - k * 60, bs[0].y + bs[0].h - z * 0.95 - k * 34, 7 + k * 13, 6 + k * 11, $"rgba(255,255,255,{((1 - k) * 0.6).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)})"); }
             }
             var rest = items.Where(q => q.state != "in").ToList();
             for (int i = 0; i < rest.Count; i++)
@@ -235,9 +244,9 @@ namespace Bublinky
                 burst(b.x + b.w / 2, b.y, "#ffffff", 10, 200);
                 if (items.All(q => q.state == "in"))
                 {
-                    @lock = true;
+                    @lock = true; doneT = 0; setTimeout(() => { if (current == this) { tone(392, 0.25, "square", 0.05); tone(392, 0.4, "square", 0.05, 0, 0.3); for (int i = 0; i < 8; i++) noise(0.07, 0.1, 500, 0.5 + i * 0.14); } }, 2300);
                     setTimeout(() => { foreach (var bb in boxes) bb.j = 1; hint = null; fanfare(); confetti(4); say("Hurá! Všechno je uklizené.", true); reward(); }, 500);
-                    setTimeout(() => { if (current == this) { level = System.Math.Min(level + 1, LEVELS.Length - 1); round(); } }, 3600);
+                    setTimeout(() => { if (current == this) { level = System.Math.Min(level + 1, LEVELS.Length - 1); round(); } }, 4000);
                 }
             }
             else

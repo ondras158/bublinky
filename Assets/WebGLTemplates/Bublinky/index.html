@@ -190,7 +190,10 @@
       script.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
       script.onerror = function () { loading.fail("skontrolujte internet a skúste to znova."); };
       script.onload = function () {
-        takeOver().then(function () { return createUnityInstance(canvas, config, loading.progress); }).then(loading.done).catch(loading.fail);
+        takeOver().then(function () { return createUnityInstance(canvas, config, loading.progress); }).then(loading.done).then(function () {
+          // the game itself asks for its packs first; what is missing after that is stored for playing offline
+          if ("serviceWorker" in navigator) setTimeout(function () { navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage("packs"); }); }, 25000);
+        }).catch(loading.fail);
       };
       document.body.appendChild(script);
     </script>

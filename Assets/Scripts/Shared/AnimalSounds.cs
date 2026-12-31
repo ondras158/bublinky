@@ -21,7 +21,7 @@ namespace Bublinky
         {
             if (!voiceClips.TryGetValue(name, out var clip))
             {
-                clip = Resources.Load<AudioClip>("AnimalSounds/" + name);
+                if (Packs.Pending("AnimalSounds/" + name)) return null; clip = Packs.Load<AudioClip>("AnimalSounds/" + name);
                 if (clip != null && clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
                 voiceClips[name] = clip;
             }
@@ -31,7 +31,7 @@ namespace Bublinky
         /// <summary>Load the voices one by one in the background, so the first tap on an animal answers at once.</summary>
         public static IEnumerator warmVoices()
         {
-            yield return new WaitForSecondsRealtime(1.5f);
+            yield return new WaitForSecondsRealtime(1.5f); while (!Packs.Here("AnimalSounds/dog")) yield return new WaitForSecondsRealtime(0.5f);
             foreach (var n in VOICES.Values) if (!voiceClips.ContainsKey(n)) { voiceClip(n); yield return new WaitForSecondsRealtime(0.08f); }
         }
 

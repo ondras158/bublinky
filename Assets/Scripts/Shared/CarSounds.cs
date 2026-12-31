@@ -16,7 +16,7 @@ namespace Bublinky
         {
             if (!realClips.TryGetValue(name, out var clip))
             {
-                clip = System.Array.IndexOf(REAL, name) >= 0 ? Resources.Load<AudioClip>("CarSounds/" + name) : null;
+                if (Packs.Pending("CarSounds/" + name)) return null; clip = System.Array.IndexOf(REAL, name) >= 0 ? Packs.Load<AudioClip>("CarSounds/" + name) : null;
                 if (clip != null && clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
                 realClips[name] = clip;
             }

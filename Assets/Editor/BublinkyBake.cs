@@ -72,7 +72,9 @@ namespace Bublinky.EditorTools
             PlayerSettings.WebGL.dataCaching = false;
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.None;
             PlayerSettings.runInBackground = false;
-            var report = BuildPipeline.BuildPlayer(new[] { "Assets/Scenes/Main.unity" }, dir, BuildTarget.WebGL, BuildOptions.None);
+            MusicList.Write(); var packs = new WebPacks(); UnityEditor.Build.Reporting.BuildReport report;
+            try { packs.Build(); report = BuildPipeline.BuildPlayer(new[] { "Assets/Scenes/Main.unity" }, dir, BuildTarget.WebGL, BuildOptions.None); } finally { packs.Restore(); }
+            packs.Deliver(dir);
             Debug.Log("Bublinky: web build " + report.summary.result + " errors " + report.summary.totalErrors + " size " + report.summary.totalSize / 1048576 + " MB");
             if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded && Application.isBatchMode) EditorApplication.Exit(1);
         }

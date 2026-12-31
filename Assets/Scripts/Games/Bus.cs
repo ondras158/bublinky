@@ -237,7 +237,7 @@ namespace Bublinky
         // which verse a part sings, and which part moves in each verse of the whole song
         static readonly int[] SUNG = { 0, 3, 1, 2, 4, 7 }, MOVES = { 0, 2, 3, 1, 4, 5, 5, 5 }; static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         AudioClip song; bool waiting; double waited; int verse;
-        static AudioClip clip(string name) { if (!clips.TryGetValue(name, out var c)) { c = Resources.Load<AudioClip>("Music/bus/" + name); if (c != null && c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData(); clips[name] = c; } return c; }
+        static AudioClip clip(string name) { if (!clips.TryGetValue(name, out var c)) { if (Packs.Pending("Music/bus/" + name)) return null; c = Packs.Load<AudioClip>("Music/bus/" + name); if (c != null && c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData(); clips[name] = c; } return c; }
         public static void unload() { foreach (var c in clips.Values) if (c != null) c.UnloadAudioData(); clips.Clear(); }
         /// <summary>The recording may still be loading: the part starts together with it.</summary>
         void begin(string name) { song = clip(name); waiting = song != null; waited = 0; Synth.I?.StopGroup("bussong"); } static readonly string[] WORDS = { "Kola se točí dokola!", "Dveře: otevřít, zavřít!", "Stěrače: šup, šup, šup!", "Klakson dělá tú tú tú!", "Světla blikají: blik, blik!", "Zvířátka skáčou: hop, hop!" };
