@@ -1,9 +1,9 @@
 // Keeps the whole game in the browser's cache so it also starts without internet.
 // The cache name changes with every build, so a new version replaces the old one.
-const CACHE = "bublinky-1.0-3af9fee9fda719c17feaba93ed429f98.data.unityweb";
+const CACHE = "bublinky-1.0-5eff1eab8af9854dc6483f038598b10f.data.unityweb";
 // Pictures, music and voices: loaded after the menu, and kept as long as they do not change, so a new version is a small download.
 const PACK_CACHE = "bublinky-packs";
-const PACKS = ["Build/pack_tune_33df32989ef5.bin", "Build/pack_animals_4e3c558fbad1.bin", "Build/pack_places_2a324a333993.bin", "Build/pack_things_b233da6a8faa.bin", "Build/pack_nature_76bffefbc66a.bin", "Build/pack_sounds_1b75f813e90d.bin", "Build/pack_build_98dfdbfce9eb.bin", "Build/pack_wheels_651f213ff1d7.bin", "Build/pack_cook_0612c2679fe9.bin", "Build/pack_music_d0a206cd2bb7.bin", "Build/pack_song_b1caf0804a77.bin", "Build/pack_voice_2826eede47e6.bin"];
+const PACKS = ["Build/pack_tune_33df32989ef5.bin", "Build/pack_animals_04a275305942.bin", "Build/pack_things_b233da6a8faa.bin", "Build/pack_at_garden_3c8427275f54.bin", "Build/pack_at_room_0fa1d248a23f.bin", "Build/pack_at_forest_98460653a1b3.bin", "Build/pack_at_beach_e83f054f28bd.bin", "Build/pack_at_doctor_5734f49a1123.bin", "Build/pack_at_bath_977d2841a29f.bin", "Build/pack_at_picnic_f65e9d3da487.bin", "Build/pack_nature_76bffefbc66a.bin", "Build/pack_wild_b65874b38f6a.bin", "Build/pack_at_winter_9a9ba7aac456.bin", "Build/pack_say_a_fa50e4be8d96.bin", "Build/pack_at_town_d6120433687b.bin", "Build/pack_at_zoo_fe8d90121c34.bin", "Build/pack_at_water_ed18f5d4e095.bin", "Build/pack_at_site_1dbc2e1576a9.bin", "Build/pack_at_space_9ca5ec7cc520.bin", "Build/pack_at_rain_be94b6ee5b66.bin", "Build/pack_at_candy_31353e153b83.bin", "Build/pack_at_garage_cf37efc3d49a.bin", "Build/pack_at_table_d083e5fd2d89.bin", "Build/pack_sounds_1b75f813e90d.bin", "Build/pack_build_98dfdbfce9eb.bin", "Build/pack_wheels_651f213ff1d7.bin", "Build/pack_cook_0612c2679fe9.bin", "Build/pack_say_b_55120e003d06.bin", "Build/pack_say_c_c8dd8f680c1a.bin", "Build/pack_say_d_a496f36822be.bin", "Build/pack_music_d0a206cd2bb7.bin", "Build/pack_song_b1caf0804a77.bin", "Build/pack_voice_2826eede47e6.bin"];
 const FILES = [
   "./",
   "index.html",
@@ -13,10 +13,10 @@ const FILES = [
   "TemplateData/icons/icon-180.png",
   "TemplateData/icons/icon-192.png",
   "TemplateData/icons/icon-512.png",
-  "Build/7f8055525d9ac5cb65d1d7613fc794ad.loader.js",
+  "Build/099c12e6cf7699148bffa427c0f388b2.loader.js",
   "Build/45e3399ac23f9e99785441c1dfe75f38.framework.js.unityweb",
-  "Build/3af9fee9fda719c17feaba93ed429f98.data.unityweb",
-  "Build/ba2999e4752e88ac8d8c95db37fa1e1d.wasm.unityweb",
+  "Build/5eff1eab8af9854dc6483f038598b10f.data.unityweb",
+  "Build/9aec5c7f106e9cf465449987ae9405be.wasm.unityweb",
 ];
 
 self.addEventListener("install", e => {
