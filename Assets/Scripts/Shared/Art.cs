@@ -150,7 +150,7 @@ namespace Bublinky
             int S = (int)Math.ceil(size * 1.3 * DPR);
             var layer = new Layer(S, S);
             var main = ctx; ctx = layer.x;
-            try { ctx.ResetState(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); Scenes.critter(e, S / DPR / 2, S / DPR / 2, size); }
+            try { ctx.ResetState(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); Scenes.figure(e, S / DPR / 2, S / DPR / 2, size); }
             finally { ctx.ResetState(); ctx = main; }
             layer.Freeze();
             c = new Img { tex = layer.tex, premul = true, width = S, height = S, d = S / DPR, sil = true };

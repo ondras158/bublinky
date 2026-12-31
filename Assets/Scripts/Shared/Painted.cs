@@ -14,7 +14,7 @@ namespace Bublinky
         public static Img get(string key)
         {
             if (all.TryGetValue(key, out var i)) return i;
-            Gfx.Flush(); Texture2D t = null; var b = Resources.Load<TextAsset>("Painted/" + key);
+            Gfx.Flush(); Texture2D t = null; if (Packs.Pending("Painted/" + key)) return null; var b = Packs.Load<TextAsset>("Painted/" + key);
             if (b) { t = decode(b.bytes); Resources.UnloadAsset(b); }
             return all[key] = t ? new Img(t) : null;
         }

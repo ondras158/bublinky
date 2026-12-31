@@ -75,6 +75,8 @@ namespace Bublinky
             P(@"Vybarvi (.+)", "Vyfarbi {1}"),
             P(@"Příšerka chce (.+)", "Príšerka chce {1}"),
             P(@"(\S+) a (\S+) je (\S+)", "{1} a {2} je {3}"),
+            P(@"Kde je číslo (.+)", "Kde je číslo {1}"),
+            P(@"To je číslo (.+)", "To je číslo {1}"),
             P(@"Kde je (.+)", "Kde je {1}"),
             P(@"To je (.+)", "To je {1}"),
             P(@"Nalep značku (.+)", "Nalep značku {1}"),
@@ -82,6 +84,10 @@ namespace Bublinky
             P(@"Teď zahrajeme (.+)", "Teraz zahráme {1}"),
             P(@"Teď (.+)", "Teraz {1}"),
             P(@"Kolik je tu (.+)", "Koľko je tu {1}"),
+            P(@"Spočítej (.+)", "Spočítaj {1}"),
+            P(@"Dej mi (.+)", "Daj mi {1}"),
+            P(@"Postav věž z (.+)", "Postav vežu z {1}"),
+            P(@"(\d+) (\S+)", "{1} {2}"),
             P(@"(.+) má hlad", "{1} má hlad"),
             P(@"(.+) papá (.+)", "{1} papá {2}"),
             P(@"Nakreslíme (.+)", "Nakreslíme {1}"),
@@ -564,6 +570,45 @@ Tamburína=Tamburína
 Ťukej na hvězdičku.=Ťukaj na hviezdičku.
 
 Všechny dvojice jsou nalezené.=Všetky dvojice sú nájdené.
+Co budeme počítat?=Čo budeme počítať?
+Spočítej=Spočítaj
+Nakrm=Nakŕm
+Čísla=Čísla
+Věž=Veža
+Kolik jich je?=Koľko ich je?
+jablíčko=jabĺčko
+jablíčka=jabĺčka
+jahodu=jahodu
+jahody=jahody
+mrkvičky=mrkvičky
+mrkviček=mrkvičiek
+banány=banány
+sušenku=keksík
+sušenky=keksíky
+hrušku=hrušku
+hrušky=hrušky
+kuřátka=kuriatka
+rybičky=rybičky
+autíčka=autíčka
+hvězdičky=hviezdičky
+balónky=balóniky
+tučňáky=tučniaky
+kytičky=kvietky
+želvičky=korytnačky
+včelky=včielky
+žabky=žabky
+kostek=kociek
+Čí je to stín?=Čí je to tieň?
+Najdi stíny!=Nájdi tiene!
+oblečení=oblečenie
+moře=more
+Tričko=Tričko
+Čepice=Čiapka
+Boty=Topánky
+Šála=Šál
+Kraťasy=Kraťasy
+Mašle=Mašľa
+Už to bude!=Už to bude!
 jablíček=jabĺčok
 hrušek=hrušiek
 jahod=jahôd

@@ -25,7 +25,7 @@ namespace Bublinky
         public static Img dyed(string key, string c, string dark)
         {
             string id = key + "#" + c; if (all.TryGetValue(id, out var known)) return known;
-            Gfx.Flush(); Texture2D t = null; var b = Resources.Load<TextAsset>("Painted/" + key);
+            Gfx.Flush(); Texture2D t = null; if (Packs.Pending("Painted/" + key)) return null; var b = Packs.Load<TextAsset>("Painted/" + key);
             if (b)
             {
                 int w, h; var px = pixels(b.bytes, out w, out h); Resources.UnloadAsset(b);

@@ -33,7 +33,7 @@ namespace Bublinky
 
         public static void drawGuide(double dt)
         {
-            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && !Is("brandsSmall") && !((Is("cook") || Is("colors")) && ((Build)current).playing) && rewardFx == null;
+            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && !Is("brandsSmall") && !Is("peek") && !((Is("cook") || Is("colors") || Is("count")) && ((Build)current).playing) && rewardFx == null;
             guide.k += ((show ? 1 : 0) - guide.k) * Math.min(1, dt * 9); guide.jump = Math.max(0, guide.jump - dt * 1.5);
             if (guide.k < 0.02) return;
             double fs = Math.max(22, Math.min(38, Math.min(W, H) * 0.046)), R = fs * 1.55; if (guide.text.Length > 20) fs = Math.max(20, fs * 0.8); double x = 14 + R - (1 - guide.k) * R * 4, y = TOP + R - 2 - Math.abs(Math.sin(guide.jump * Math.PI * 3)) * 14;
@@ -145,6 +145,7 @@ namespace Bublinky
         public static void startGame(string name)
         {
             if (!games.ContainsKey(name)) { App.Toast("Tahle hra ještě není hotová"); return; }
+            if (!Packs.Ready(name)) { Packs.Open(name); return; } Packs.opening = null;
             particles.Clear(); ripples.Clear(); Painted.freeAnimals();
             Toon.visit++; Toon.style = name == "bus" ? "school" : name == "snowman" ? "winter" : name == "doctor" ? "pyjama" : name == "animals" ? "bare" : "day"; current = games[name]; inGame = true; iris = 0.001; guide.until = 0;
             current.enter(false);
@@ -152,6 +153,19 @@ namespace Bublinky
             tone(523.25, 0.2, "triangle", 0.18); tone(783.99, 0.3, "triangle", 0.18, 0, 0.12);
             App.OnStartGame(name);
         }
+        /// <summary>A game waits for its pictures: Bublinka bounces and the bar fills. The house goes back to the menu.</summary>
+        static double waitShown; static string waitFor;
+        public static void drawOpening(double dt)
+        {
+            var g = Packs.opening; if (g == null) return; if (waitFor != g) { waitFor = g; waitShown = 0; say("Už to bude!", true); } double p = Packs.Progress(g); waitShown += (p - waitShown) * Math.min(1, dt * 5);
+            drawSky(true); double r = Math.min(W, H) * 0.15, hop = Math.abs(Math.sin(t * 4)), cy = H * 0.42 - hop * r * 0.7, w = Math.min(W * 0.66, 420), h = 26 * U, x = W / 2 - w / 2, y = H * 0.42 + r * 2.2; PetArt.flat(W / 2, H * 0.42 + r * 1.45, r * (0.9 - hop * 0.25), r * 0.13, "rgba(40,70,30,.25)");
+            double sq = hop < 0.2 ? (0.2 - hop) * 0.6 : 0; ctx.save(); ctx.translate(W / 2, cy + r * 1.2); ctx.scale(1 + sq, 1 - sq); ctx.translate(0, -r * 1.2); if (Painted.ball) Painted.bubble(r, true, 1); else drawBuddy(KINDS[0], "circle", r, 0); ctx.restore();
+            Scenes.box(x - 5, y - 5, w + 10, h + 10, h / 2 + 5, "#ffffff"); Scenes.box(x, y, w, h, h / 2, "#d9e6f7"); Scenes.box(x, y, Math.max(h, w * waitShown), h, h / 2, "#ff8a2a"); Scenes.box(x + h * 0.4, y + h * 0.18, Math.max(1, Math.max(h, w * waitShown) - h * 0.8), h * 0.2, h * 0.1, "rgba(255,255,255,.5)");
+            for (int i = 0; i < 6; i++) { double k = (t * 0.16 + i / 6.0) % 1, q = 9 + i % 3 * 6; ctx.beginPath(); ctx.arc(W * ((i * 0.37 + 0.12) % 1) + Math.sin(t + i) * 12, H * (1.05 - k * 1.1), q, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.stroke(); }
+            double hx = 36, hy = TOP > 40 ? TOP - 20 : 34; PetArt.flat(hx, hy, 23, 23, "#ffffff"); PetArt.flat(hx, hy, 20, 20, "#ff8a2a"); Scenes.poly("#ffffff", 0, hx - 12, hy, hx, hy - 11, hx + 12, hy); Scenes.box(hx - 8, hy - 1, 16, 11, 2, "#ffffff");
+            if (Packs.Ready(g)) startGame(g);
+        }
+        public static bool openingDown(double x, double y) { if (Packs.opening == null) return false; if (x < 72 && y < Math.max(74, TOP + 20)) Packs.opening = null; else { popSound(500 + Math.random() * 300); burst(x, y, pick(KINDS).color, 10, 200); } return true; }
         public static void goHome()
         {
             if (inGame && current != null) current.leave(); Toon.style = "day"; Painted.freeAnimals();

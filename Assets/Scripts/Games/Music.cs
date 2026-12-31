@@ -58,7 +58,7 @@ namespace Bublinky
             tabs = INSTS.Select((q, i) => new Btn { i = i, x = W / 2 - tw / 2 + i * (ts + gapT) + ts / 2, y = ty, w = ts, h = ts }).ToList();
             bool narrow = W < 760; songY = narrow ? ty - ts / 2 - 44 : TOP - 34;
             double road = IsBusSong ? 78 : 0; busGround = (narrow ? songY - 30 : ty - ts / 2 - 14);
-            double top = TOP + 34, bottom = ty - ts / 2 - 18 - (narrow ? 64 : 0) - road, left = 16, right = W - 16;
+            double hint = Math.max(22, Math.min(38, Math.min(W, H) * 0.046)) * 1.55 * 2 + 12, top = TOP + (land ? 34 : Math.max(34, hint)), bottom = ty - ts / 2 - 18 - (narrow ? 64 : 0) - road, left = 16, right = W - 16;
             double aw = right - left, ah = bottom - top;
             var id = INSTS[inst].id; int n = id == "drums" ? DRUMS.Length : 8;
             keys = new List<Key>();

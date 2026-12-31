@@ -186,7 +186,7 @@ namespace Bublinky
             DrawHello();
             DrawAlbumButton();
             if (iconAt != iconS * DPR) { foreach (var l in iconLayers.Values) l.Release(); iconLayers.Clear(); iconAt = iconS * DPR; }
-            if (Painted.ready && tiles.Length > 0) { int col = Math.max(1, (int)Math.round((panelW + 1) / (tiles[0].w + 1))); var tl = tiles[Math.min(col, tiles.Length) - 1]; double bh = Math.min(tl.w * 1.0, mascotW * 1.9); if (tl.y - scroll > 0) Painted.peek(tl.x + tl.w - bh * 0.44, tl.y + 6, bh, dt); }
+            if (Painted.get("bear_body") != null && tiles.Length > 0) { int col = Math.max(1, (int)Math.round((panelW + 1) / (tiles[0].w + 1))); var tl = tiles[Math.min(col, tiles.Length) - 1]; double bh = Math.min(tl.w * 1.0, mascotW * 1.9); if (tl.y - scroll > 0) Painted.peek(tl.x + tl.w - bh * 0.44, tl.y + 6, bh, dt); }
             foreach (var tl in tiles) DrawTile(tl);
             DrawNote();
             ctx.restore();

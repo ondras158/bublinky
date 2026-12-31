@@ -14,7 +14,7 @@ namespace Bublinky
             G.Register("xylo", new Xylo());
             G.Register("paint", new PaintGame());
             G.Register("memory", new Memory());
-            G.Register("count", new Count());
+            G.Register("count", new CountGames());
             G.Register("shadows", new Shadows());
             G.Register("puzzle", new Puzzle());
             G.Register("wash", new Wash());
