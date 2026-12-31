@@ -16,20 +16,30 @@ namespace Bublinky
             new Cloth { id = "umbrella", slot = "hand", n = "deštník", cx = 0.4, cy = -0.3, half = 1.95 }, new Cloth { id = "raincoat", slot = "body", n = "pláštěnka", cy = 1.75, half = 1.3 }, new Cloth { id = "gumboots", slot = "feet", n = "holínky", cy = 3.2, half = 0.86 },
             new Cloth { id = "coat", slot = "body", n = "bunda", cy = 1.8, half = 1.28 }, new Cloth { id = "cap", slot = "head", n = "čepice", cy = -0.95, half = 1.15 }, new Cloth { id = "scarf", slot = "neck", n = "šála", cx = 0.05, cy = 1.4, half = 0.8 }, new Cloth { id = "winterboots", slot = "feet", n = "zimní boty", cy = 3.2, half = 0.86 },
             new Cloth { id = "glasses", slot = "eyes", n = "brýle", half = 0.95 }, new Cloth { id = "hat", slot = "head", n = "klobouk", cy = -0.85, half = 1.5 }, new Cloth { id = "shorts", slot = "legs", n = "kraťasy", cy = 2.66, half = 0.78 },
+            new Cloth { id = "helm", slot = "head", n = "přilba", cy = -0.95, half = 1.1 }, new Cloth { id = "vest", slot = "body", n = "vesta", cy = 1.75, half = 1.1 }, new Cloth { id = "crown", slot = "head", n = "koruna", cy = -1, half = 1 }, new Cloth { id = "bow", slot = "neck", n = "mašle", cy = 1.3, half = 0.7 },
+            new Cloth { id = "balloon", slot = "hand", n = "balónek", cx = 1.2, cy = 0, half = 1.2 }, new Cloth { id = "kite", slot = "hand", n = "drak", cx = 1.2, cy = 0, half = 1.2 },
         };
         static readonly Dictionary<string, (string say, string[] wear, string joy)> WEATHER = new Dictionary<string, (string, string[], string)> {
             ["rain"] = ("Venku prší! Co si oblečeme?", new[] { "raincoat", "gumboots", "umbrella" }, "Hurá, jdeme skákat do louží!"),
             ["snow"] = ("Venku sněží a je zima, brrr! Co si oblečeme?", new[] { "coat", "cap", "scarf", "winterboots" }, "Teď mi je teploučko. Jdeme bobovat!"),
             ["sun"] = ("Svítí sluníčko a je horko! Co si vezmeme?", new[] { "hat", "glasses", "shorts" }, "Jupí, jdeme na sluníčko!"),
+            ["build"] = ("Jdeme na stavbu! Co si vezmeme?", new[] { "helm", "vest", "gumboots" }, "Hurá, jdeme stavět!"),
+            ["party"] = ("Máme oslavu! Co si oblečeme?", new[] { "crown", "bow", "balloon" }, "Hurá, jdeme slavit!"),
+            ["wind"] = ("Venku fouká vítr! Co si vezmeme?", new[] { "coat", "scarf", "kite" }, "Hurá, pouštíme draka!"),
         };
         sealed class Kid { public string skin, hair, shirt; public int style; }
+        /// <summary>Where it is: picture, its horizon, who comes to play and what flies up when they jump.</summary>
+        static readonly Dictionary<string, (string place, double line, string[] pals, string dust)> WHERE = new Dictionary<string, (string, double, string[], string)> {
+            ["rain"] = ("rain", 0.385, new[] { "🐸", "🦆" }, "#6fc4f2"), ["snow"] = ("winter", 0.385, new[] { "🐧", "🐰" }, "#ffffff"), ["sun"] = ("beach", 0.43, new[] { "🐢", "🐵" }, "#f3cf7c"),
+            ["build"] = ("site", 0.4, new[] { "🐻", "🐶" }, "#e0b070"), ["party"] = ("candy", 0.44, new[] { "🐼", "🐱" }, "#ff9ccb"), ["wind"] = ("forest", 0.4, new[] { "🦊", "🦔" }, "#f0a030") };
+        string pal = "🐸"; double came;
         static readonly string[] SKINS = { "#ffdcbf", "#f6c79c", "#cf9466", "#8f5d3f" }, HAIRS = { "#7a4a2c", "#3a2a2e", "#e8b04a", "#c4602f" }, SHIRTS = { "#ff7eb6", "#3cc46e", "#a066ff", "#ff8a2a", "#2bb5c9" };
 
         sealed class It { public Cloth c; public bool ok, on, drag; public double trial, back, shake, hx, hy, r, x, y; }
         sealed class Drop { public double x, y, v; }
         sealed class Drag { public It it; public int id; public double dx, dy; }
-        string w = "rain"; Kid kid; List<It> items = new List<It>(); Drag drag; bool done; double joy, idle, lookX, lookY, landed, Kx, Ky, Ks; int roundNo;
-        readonly List<Flake> flakes = new List<Flake>(); readonly List<Drop> drops = new List<Drop>();
+        readonly List<string> coming = new List<string>(); string w = "rain"; Kid kid; List<It> items = new List<It>(); Drag drag; bool done; double joy, idle, lookX, lookY, landed, Kx, Ky, Ks; int roundNo;
+        readonly List<Flake> flakes = new List<Flake>(); readonly List<Drop> drops = new List<Drop>(), leaves = new List<Drop>();
 
         // ---------- set-up ----------
         void geom()
@@ -41,11 +51,11 @@ namespace Bublinky
         double groundY => Ky + Ks * 3.62;
         void round(string weather = null)
         {
-            string old = w; w = weather ?? pick(WEATHER.Keys.Where(k => k != old).ToList()); roundNo++;
+            string old = w; if (weather == null) { if (coming.Count == 0) coming.AddRange(shuffle(WEATHER.Keys.Where(k => k != old && (k.Length == 4 && k != "wind" || k == "sun" || Painted.prop("h_helm") && Painted.hasPlace(WHERE[k].place))).ToList())); weather = coming[0]; coming.RemoveAt(0); } w = weather; pal = pick(WHERE[w].pals); came = 0; roundNo++;
             kid = new Kid { skin = pick(SKINS), hair = pick(HAIRS), shirt = pick(SHIRTS), style = (int)Math.floor(rand(0, 3.99)) };
             var wear = WEATHER[w].wear; int wrongs = 5 - wear.Length;
             // one decoy per slot, so nothing in the tray looks like a second right answer
-            var wrong = shuffle(CLOTHES.Where(c => !wear.Contains(c.id)).ToList()).GroupBy(c => c.slot).Select(g => g.First()).Take(wrongs);
+            var wrong = shuffle(CLOTHES.Where(c => !wear.Contains(c.id) && !(w == "wind" && c.id == "cap") && !(w == "build" && c.id == "winterboots") && (c.cx == 0 && c.half != 1.1 && c.half != 1 && c.half != 0.7 || Painted.prop("h_helm"))).ToList()).GroupBy(c => c.slot).Select(g => g.First()).Take(wrongs);
             items = shuffle(CLOTHES.Where(c => wear.Contains(c.id)).Select(c => new It { c = c, ok = true }).Concat(wrong.Select(c => new It { c = c })).ToList());
             done = false; joy = idle = 0; drag = null; drops.Clear(); flakes.Clear(); geom();
             int no = roundNo; setTimeout(() => { if (current == this && no == roundNo) say(WEATHER[w].say, true); }, 500);
@@ -259,8 +269,8 @@ namespace Bublinky
         static void hill(double y0, double amp, double ph, string c) { ctx.beginPath(); ctx.moveTo(0, H); for (double x = 0; x <= W + 24; x += 24) ctx.lineTo(x, y0 + Math.sin(x / Math.max(500, W) * TAU * 1.2 + ph) * amp); ctx.lineTo(W + 24, H); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); }
         void backdrop()
         {
-            double gy = groundY - Ks * 0.35, k = Ks; var sky = w == "rain" ? new[] { "#6f9fe0", "#cfe2fb" } : w == "snow" ? new[] { "#4f9ff2", "#cfeaff" } : new[] { "#2fb0ff", "#c4eeff" };
-            if (Painted.place(w == "rain" ? "rain" : w == "snow" ? "winter" : "beach", w == "sun" ? 0.43 : 0.385, gy - k * 1.15)) return;
+            double gy = groundY - Ks * 0.35, k = Ks; var sky = w == "rain" ? new[] { "#6f9fe0", "#cfe2fb" } : w == "snow" ? new[] { "#4f9ff2", "#cfeaff" } : new[] { "#2fb0ff", "#c4eeff" }; var at = WHERE[w];
+            if (Painted.place(at.place, at.line, gy - k * 1.15)) return;
             var g = ctx.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
             if (w == "rain")
             {
@@ -295,6 +305,7 @@ namespace Bublinky
         public override void resize() => geom();
         public override void update(double dt)
         {
+            came = done ? Math.min(1, came + dt * 0.8) : 0; if (w == "wind") while (leaves.Count < 14) leaves.Add(new Drop { x = rand(-W, W), y = rand(0, groundY), v = rand(90, 190) }); foreach (var l in leaves) { l.x += l.v * dt; l.y += Math.sin(t * 2 + l.v) * 40 * dt; if (l.x > W + 40) { l.x = -40; l.y = rand(TOP, groundY); } }
             joy = Math.max(0, joy - dt); idle = drag == null && !done ? idle + dt : 0;
             foreach (var it in items)
             {
@@ -311,7 +322,7 @@ namespace Bublinky
                 foreach (var d in drops) { d.y += d.v * dt; if (d.y > H) { d.y = rand(-60, 0); d.x = rand(0, W); } }
             }
             // dressed for the weather: splashing in the puddle, or kicking up snow and sand
-            if (done) { double p = Math.sin(t * 5.5); if (landed * p < 0) { int n = w == "rain" ? 14 : 7; for (int i = 0; i < n; i++) particles.Add(new Particle { x = Kx + rand(-0.8, 0.8) * Ks, y = groundY, vx = rand(-190, 190), vy = rand(-260, -80), g = 620, life = 0.8, size = rand(4, 9), color = w == "rain" ? pick(new[] { "#6fc4f2", "#b9e6fb" }) : w == "snow" ? "#ffffff" : "#f3cf7c" }); if (rewardFx == null) { if (w == "rain") noise(0.2, 0.06, 1400); else tone(300, 0.09, "sine", 0.05, 460); } } landed = p; }
+            if (done) { double p = Math.sin(t * 5.5); if (landed * p < 0) { int n = w == "rain" ? 14 : 7; for (int i = 0; i < n; i++) particles.Add(new Particle { x = Kx + rand(-0.8, 0.8) * Ks, y = groundY, vx = rand(-190, 190), vy = rand(-260, -80), g = 620, life = 0.8, size = rand(4, 9), color = w == "rain" ? pick(new[] { "#6fc4f2", "#b9e6fb" }) : WHERE[w].dust }); if (rewardFx == null) { if (w == "rain") noise(0.2, 0.06, 1400); else tone(300, 0.09, "sine", 0.05, 460); } } landed = p; }
         }
         public override void draw()
         {
@@ -319,6 +330,9 @@ namespace Bublinky
             double cs = Math.max(26, Math.min(60, Ks * 0.62)); if (w == "sun") { sun(Math.max(W * 0.8, W - 150), TOP + cs * 1.7, cs * 0.95); cloud(W * 0.2 + Math.sin(t * 0.2) * 20, TOP + cs * 1.6, cs * 0.7, "rgba(255,255,255,.9)"); }
             else foreach (var (u, v, k) in new[] { (0.14, 1.1, 1.0), (0.5, 0.35, 0.8), (0.84, 1.3, 1.1) }) cloud(W * u + Math.sin(t * 0.25 + u * 9) * 18, TOP + cs * v, cs * k, w == "rain" ? "#dfe6ee" : "#ffffff");
             if (w == "rain") { ctx.lineWidth = 2; for (int i = 0; i < 5; i++) { double p = (t * 0.9 + i * 0.37) % 1; ctx.strokeStyle = $"rgba(255,255,255,{0.7 * (1 - p)})"; ctx.beginPath(); ctx.ellipse(Kx + (new[] { -2.5, -0.8, 0.7, 2.3, 2.8 }[i]) * Ks, groundY + (new[] { 0.3, 0.1, 0.16, 0.2, 0.26 }[i]) * Ks, Ks * 0.35 * p, Ks * 0.07 * p, 0, 0, TAU); ctx.stroke(); } }
+            if (w == "party") for (int i = 0; i < 6; i++) { double x = W * (0.08 + i * 0.168), y = TOP + 66 + (i % 2) * 46 + Math.sin(t * 1.4 + i) * 8, r = Math.max(15, Ks * 0.32); string bc = SHIRTS[i % 5]; ctx.beginPath(); ctx.moveTo(x, y + r); ctx.quadraticCurveTo(x + Math.sin(t + i) * 8, y + r * 2, x, y + r * 3.2); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.stroke(); Scenes.ball(x, y, r, r * 1.14, shade(bc, 0.4), bc, Toon.deep(bc, 0.2)); }
+            if (w == "wind") foreach (var l in leaves) Painted.fit("x_leaves", l.x, l.y, Ks * 0.42, t * 2 + l.v);
+            if (came > 0) { double z = Math.min(Ks * 2.5, W * 0.34), e = Ease.S(came), x = Kx + Math.min(Ks * 2.7, W * 0.5 - z * 0.42) + (1 - e) * W * 0.6, hop = Math.abs(Math.sin(t * 5.5 + 0.8)) * z * 0.12; flat(x, groundY, z * 0.32, z * 0.05, "rgba(43,35,64,.17)"); string was = Toon.style; Toon.style = w == "snow" ? "winter" : w == "build" ? "work" : was; Scenes.critter(pal, x, groundY - z * 0.48 - hop, z, 1); Toon.style = was; }
             drawKid();
             if (w == "rain")
             {

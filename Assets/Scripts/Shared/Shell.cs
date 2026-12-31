@@ -33,7 +33,7 @@ namespace Bublinky
 
         public static void drawGuide(double dt)
         {
-            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && !Is("brandsSmall") && !Is("peek") && !((Is("cook") || Is("colors") || Is("count")) && ((Build)current).playing) && rewardFx == null;
+            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && !Is("brandsSmall") && !Is("peek") && !((Is("cook") || Is("colors") || Is("count") || Is("letters")) && ((Build)current).playing) && rewardFx == null;
             guide.k += ((show ? 1 : 0) - guide.k) * Math.min(1, dt * 9); guide.jump = Math.max(0, guide.jump - dt * 1.5);
             if (guide.k < 0.02) return;
             double fs = Math.max(22, Math.min(38, Math.min(W, H) * 0.046)), R = fs * 1.55; if (guide.text.Length > 20) fs = Math.max(20, fs * 0.8); double x = 14 + R - (1 - guide.k) * R * 4, y = TOP + R - 2 - Math.abs(Math.sin(guide.jump * Math.PI * 3)) * 14;
@@ -135,7 +135,7 @@ namespace Bublinky
 
         public static readonly Dictionary<string, string> GAME_NAMES = new Dictionary<string, string> {
             { "bubbles", "Bublinky" }, { "animals", "Zvířátka" }, { "peek", "Kuk!" }, { "colors", "Barvičky" }, { "xylo", "Hudba" }, { "paint", "Malování" },
-            { "feed", "Krmení" }, { "cars", "Autíčka" }, { "memory", "Pexeso" }, { "count", "Počítání" }, { "shadows", "Stíny" }, { "puzzle", "Skládačka" },
+            { "feed", "Krmení" }, { "cars", "Autíčka" }, { "memory", "Pexeso" }, { "count", "Počítání" }, { "letters", "Písmenka" }, { "stickers", "Nálepky" }, { "shadows", "Stíny" }, { "puzzle", "Skládačka" },
             { "ride", "Veselá jízda" }, { "brandsSmall", "Značky aut" }, { "drawlearn", "Kreslení" }, { "bath", "Koupání" }, { "snowman", "Sněhulák" }, { "dress", "Oblékání" },
             { "doctor", "Doktor" }, { "wash", "Myčka" }, { "sortColors", "Uklízení" }, { "sortCats", "Třídění" }, { "cook", "Vaření" }, { "garden", "Zahrádka" }, { "dots", "Spoj tečky" }, { "phone", "Telefon" }, { "build", "Stavba" }, { "bus", "Školní autobus" } };
 
@@ -145,7 +145,7 @@ namespace Bublinky
         public static void startGame(string name)
         {
             if (!games.ContainsKey(name)) { App.Toast("Tahle hra ještě není hotová"); return; }
-            if (!Packs.Ready(name)) { Packs.Open(name); return; } Packs.opening = null;
+            if (!Packs.Ready(name)) { Packs.Open(name); return; } Packs.opening = null; if (!Packs.complete) Debug.Log("Bublinky: opened " + name);
             particles.Clear(); ripples.Clear(); Painted.freeAnimals();
             Toon.visit++; Toon.style = name == "bus" ? "school" : name == "snowman" ? "winter" : name == "doctor" ? "pyjama" : name == "animals" ? "bare" : "day"; current = games[name]; inGame = true; iris = 0.001; guide.until = 0;
             current.enter(false);

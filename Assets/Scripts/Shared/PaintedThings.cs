@@ -35,15 +35,16 @@ namespace Bublinky
         // ---------- the children ----------
         static readonly string[] KIDS = { "kida", "kidb", "kidc", "kidd" }, SKIN = { "#f9bb9c", "#f9bb9c", "#b9703f", "#eda56d" };
         public static bool kids => prop("kida_0") && prop("w_shirt");
-        static readonly Dictionary<string, string> WEAR = new Dictionary<string, string> { ["umbrella"] = "w_umbrella", ["raincoat"] = "w_raincoat", ["gumboots"] = "w_gumboots", ["coat"] = "w_coat", ["cap"] = "w_cap", ["scarf"] = "w_scarf", ["winterboots"] = "w_winterboots", ["glasses"] = "w_glasses", ["hat"] = "w_hat", ["shorts"] = "w_shorts" };
+        static readonly Dictionary<string, string> WEAR = new Dictionary<string, string> { ["umbrella"] = "w_umbrella", ["raincoat"] = "w_raincoat", ["gumboots"] = "w_gumboots", ["coat"] = "w_coat", ["cap"] = "w_cap", ["scarf"] = "w_scarf", ["winterboots"] = "w_winterboots", ["glasses"] = "w_glasses", ["hat"] = "w_hat", ["shorts"] = "w_shorts", ["helm"] = "h_helm", ["vest"] = "h_vest", ["crown"] = "h_crown", ["bow"] = "h_bow", ["balloon"] = "x_balloon", ["kite"] = "x_kite" };
         /// <summary>One piece of clothing for the tray.</summary>
         public static bool cloth(string id, double x, double y, double r) => WEAR.TryGetValue(id, out var k) && fit(k, x, y, r * 1.9);
         /// <summary>A child in head units: the middle of the head is (0, 0), the feet are at y = 3.6. hl and hr are the hands, w the clothes on: body, legs, feet, neck, eyes, head, hand.</summary>
         public static void kid(int n, int face, (double x, double y) hl, (double x, double y) hr, Func<string, string> w, bool front, double hair)
         {
-            string skin = SKIN[n], body = w("body"), legs = w("legs"), feet = w("feet"), head = w("head"); bool coat = body == "coat", holds = w("hand") != null;
+            string skin = SKIN[n], body = w("body"), legs = w("legs"), feet = w("feet"), head = w("head"); bool coat = body == "coat", brolly = w("hand") == "umbrella", holds = w("hand") != null;
             void put(string key, double x, double y, double wide, double ay = 0, double rot = 0) => prop(key, x, y, wide, rot, 0.5, ay);
-            if (holds)
+            if (holds && !brolly) { bool kite = w("hand") == "kite"; double kx = 1.5, ky = kite ? -1.25 + Math.sin(t * 2.2) * 0.12 : -0.75 + Math.sin(t * 1.7) * 0.06, z = kite ? 1.7 : 1.5; ctx.beginPath(); ctx.moveTo(hr.x, hr.y); ctx.quadraticCurveTo(hr.x + 0.5, (hr.y + ky) / 2, kx, ky + z * 0.4); ctx.lineWidth = 0.05; ctx.strokeStyle = "#ffffff"; ctx.stroke(); fit(WEAR[w("hand")], kx, ky, z, kite ? Math.sin(t * 2.6) * 0.15 : Math.sin(t * 1.3) * 0.06); }
+            if (brolly)
             {
                 // the canopy above the head, the handle leaning to the hand; the head covers where they meet
                 var u = get("w_umbrella"); double cx = 0.35, rim = -1.02; slice(u, 0, 0, 1, 0.6, cx - 1.75, rim - 1.42, 3.5, 1.5);
@@ -64,10 +65,11 @@ namespace Bublinky
             if (!front) { arm(-1, hl); if (!holds) arm(1, hr); }
             Toon.plump(0, 1.05, 0.3, 0.3, skin);
             put(body == "raincoat" ? "w_raincoat" : coat ? "w_coat" : "w_shirt", 0, coat ? 0.78 : 0.9, coat ? 1.86 : body == "raincoat" ? 1.98 : 1.82);
+            if (body == "vest") put("h_vest", 0, 0.98, 1.62);
             if (front || holds) { if (front) arm(-1, hl); arm(1, hr); }
-            if (w("neck") != null) prop("w_scarf", 0.08, 0.8, 1.5);
+            if (w("neck") == "bow") put("h_bow", 0, 1.0, 0.95); else if (w("neck") != null) prop("w_scarf", 0.08, 0.8, 1.5);
             var hd = get(KIDS[n] + "_" + face); double hw = 2.6, hh = hw * hd.height / hd.width, chin = 1.06; ctx.save(); ctx.translate(0, chin); ctx.rotate(hair); ctx.translate(0, -chin); ctx.drawImage(hd, -hw / 2, chin - hh, hw, hh); double ey = chin - hh * 0.345;
-            if (w("eyes") != null) put("w_glasses", 0, ey, 1.62, 0.5); if (head == "cap") put("w_cap", 0, ey - 0.42, 2.14, 1); else if (head == "hat") put("w_hat", 0.05, ey - 0.3, 2.9, 1); ctx.restore();
+            if (w("eyes") != null) put("w_glasses", 0, ey, 1.62, 0.5); if (head == "cap") put("w_cap", 0, ey - 0.42, 2.14, 1); else if (head == "hat") put("w_hat", 0.05, ey - 0.3, 2.9, 1); else if (head == "helm") put("h_helm", 0, ey - 0.3, 2.3, 1); else if (head == "crown") put("h_crown", 0, ey - 0.62, 1.7, 1); ctx.restore();
         }
 
         // ---------- the snowman ----------

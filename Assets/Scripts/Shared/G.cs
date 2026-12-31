@@ -47,8 +47,10 @@ namespace Bublinky
         public const string EMOJI = "emoji";
 
         public static double rand(double a, double b) => a + Math.random() * (b - a);
-        public static T pick<T>(IList<T> arr) => arr[(int)(Math.random() * arr.Count)];
-        public static List<T> shuffle<T>(IEnumerable<T> arr) => arr.shuffle();
+        /// <summary>On the web pictures come in parts: is the one for this animal or place still on its way?</summary>
+        static bool late(object o) { string e = o as string ?? (o as AnimalDef)?.e ?? (o as Pet)?.e; return e != null && Painted.late(e); }
+        public static T pick<T>(IList<T> arr) { if (!Packs.complete) { var here = arr.Where(q => !late(q)).ToList(); if (here.Count > 0) return here[(int)(Math.random() * here.Count)]; } return arr[(int)(Math.random() * arr.Count)]; }
+        public static List<T> shuffle<T>(IEnumerable<T> arr) { var l = arr.shuffle(); return Packs.complete ? l : l.OrderBy(q => late(q) ? 1 : 0).ToList(); }
         public static double baseR() => Math.max(42, Math.min(W, H) * 0.11);
         public static double now() => Time.realtimeSinceStartupAsDouble * 1000; // performance.now()
 

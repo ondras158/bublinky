@@ -161,7 +161,7 @@ namespace Bublinky
         /// <summary>A painted place "b_…" that covers the whole screen, with the height "line" of the picture (0…1) at y. The plain stripe of the wall from cut0 to cut1 is left out on wide screens, so that the things above it stay in sight.</summary>
         public static bool place(string id, double line, double y, double cut0 = 0, double cut1 = 0)
         {
-            var i = id == "meadow" ? get(id) : get("b_" + id); if (i == null || Ctx.lineArt) return false; double s = Math.max(W, Math.max(y / line, (H - y) / (1 - line))), x = (W - s) / 2, top = y - line * s, cut = W > H && top < -0.02 * s ? (cut1 - cut0) * s : 0;
+            var i = id == "meadow" ? get(id) : get("b_" + id); if (i == null && !Ctx.lineArt && !Packs.Here("Painted/b_" + id)) { i = get("meadow"); line = 0.36; cut1 = cut0; } if (i == null || Ctx.lineArt) return false; double s = Math.max(W, Math.max(y / line, (H - y) / (1 - line))), x = (W - s) / 2, top = y - line * s, cut = W > H && top < -0.02 * s ? (cut1 - cut0) * s : 0;
             if (cut <= 0) { ctx.drawImage(i, x, top, s, s); return true; }
             double h = i.height; ctx.drawImage(i, 0, 0, i.width, cut0 * h, x, top + cut, s, cut0 * s + 1); ctx.drawImage(i, 0, cut1 * h, i.width, (1 - cut1) * h, x, top + cut1 * s, s, (1 - cut1) * s); return true;
         }

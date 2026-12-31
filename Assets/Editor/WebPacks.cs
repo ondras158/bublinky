@@ -14,7 +14,9 @@ namespace Bublinky.EditorTools
     {
         const string RES = "Assets/Resources/", OUT = "Assets/Packed/", TMP = "Temp/packs", LIST = "Assets/Resources/packs.txt";
         // the order is the order of loading; a file goes to the first pack that takes it
-        static readonly string[] ORDER = { "tune", "animals", "places", "things", "nature", "sounds", "build", "wheels", "cook", "music", "song", "voice" };
+        static readonly string[] ORDER = { "tune", "animals", "things", "at_garden", "at_room", "at_forest", "at_beach", "at_doctor", "at_bath", "at_picnic", "nature", "wild", "at_winter", "at_town", "at_zoo", "at_water", "at_site", "at_space", "at_rain", "at_candy", "at_garage", "at_table", "sounds", "build", "wheels", "cook", "music", "song", "voice" };
+        // these animals come first, the others in the pack "wild"
+        static readonly string[] FIRST = { "dog", "cat", "pig", "bob", "pan", "bun", "ele", "lio", "mon", "gir", "fro", "pen", "mou", "fox", "chi", "bee", "lad", "but", "bub", "bear" };
         static readonly string[] MENU = { "i_", "bub_", "bear_", "but_" }, MENU1 = { "meadow", "cloud", "butterfly", "star" };
         static string PackOf(string p)
         {
@@ -22,8 +24,8 @@ namespace Bublinky.EditorTools
             if (d == "Music") return p.Contains("/bus/") ? "song" : n == "tracks" ? null : n == "menu" ? "tune" : "music";
             if (d == "PhoneVoice") return "voice"; if (d == "AnimalSounds" || d == "CarSounds") return "sounds"; if (d != "Painted") return null;
             if (MENU1.Contains(n) || MENU.Any(n.StartsWith)) return null; string a = n.Split('_')[0] + "_";
-            if (n == "village" || !n.Contains("_") || a == "k_") return "cook"; if (a == "b_") return "places"; if (a == "l_" || a == "t_") return "nature"; if (a == "v_" || a == "bus_") return "wheels";
-            if (a.StartsWith("kid") || "x_ p_ c_ h_ w_".Split(' ').Contains(a)) return "things"; if ("m_ g_ r_ y_".Split(' ').Contains(a)) return "build"; return "animals";
+            if (n == "village" || !n.Contains("_") || a == "k_") return "cook"; if (a == "b_") return "at_" + n.Substring(2); if (a == "l_" || a == "t_") return "nature"; if (a == "v_" || a == "bus_") return "wheels";
+            if (a.StartsWith("kid") || "x_ p_ c_ h_ w_".Split(' ').Contains(a)) return "things"; if ("m_ g_ r_ y_".Split(' ').Contains(a)) return "build"; return FIRST.Contains(n.Split('_')[0]) ? "animals" : "wild";
         }
         readonly List<(string from, string to)> moved = new List<(string, string)>(); readonly List<string> files = new List<string>();
 

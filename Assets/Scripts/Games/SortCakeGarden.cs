@@ -261,24 +261,33 @@ namespace Bublinky
     public sealed class Garden : Game
     {
         sealed class Plant { public string e, n; }
+        /// <summary>Every visit is in another garden with other plants; keys with _ are painted things.</summary>
+        static readonly (string place, double line, Plant[] plants)[] LANDS = {
+            ("garden", 0.478, null),
+            ("meadow", 0.36, new[] { new Plant { e = "🌻", n = "Slunečnice" }, new Plant { e = "🌷", n = "Tulipán" }, new Plant { e = "🌸", n = "Kytička" }, new Plant { e = "l_mushroom", n = "Houbička" }, new Plant { e = "🫐", n = "Borůvka" }, new Plant { e = "🍓", n = "Jahoda" }, new Plant { e = "🍒", n = "Třešničky" } }),
+            ("beach", 0.45, new[] { new Plant { e = "l_palm", n = "Palma" }, new Plant { e = "l_cactus", n = "Kaktus" }, new Plant { e = "🍌", n = "Banán" }, new Plant { e = "🎋", n = "Bambus" }, new Plant { e = "🍐", n = "Hruška" }, new Plant { e = "🌽", n = "Kukuřice" } }),
+            ("candy", 0.44, new[] { new Plant { e = "l_lolly", n = "Lízátko" }, new Plant { e = "🍬", n = "Bonbón" }, new Plant { e = "🍪", n = "Sušenka" }, new Plant { e = "l_cone", n = "Zmrzlina" }, new Plant { e = "l_cane", n = "Cukrová hůl" }, new Plant { e = "l_lolly2", n = "Lízátko" } }) };
+        static readonly string[] GUESTS = { "🐭", "🦔", "🐰", "🐸", "🐥", "🐿️", "🐢" };
         static readonly Plant[] PLANTS = { new Plant { e = "🥕", n = "Mrkev" }, new Plant { e = "🌻", n = "Slunečnice" }, new Plant { e = "🍓", n = "Jahoda" }, new Plant { e = "🍅", n = "Rajče" }, new Plant { e = "🌽", n = "Kukuřice" }, new Plant { e = "🌷", n = "Tulipán" }, new Plant { e = "🥦", n = "Brokolice" } };
-        sealed class Plot { public Plant plant; public bool seed, harvested; public double water, grown, fly, j, seedDrop, x, y, w; }
+        sealed class Plot { public Plant plant; public bool seed, harvested; public double water, grown, fly, j, seedDrop, x, y, w; public string guest; public double pop, big = 1; public int pulls; }
         sealed class Ptr { public double x, y; public int id; }
-        List<Plot> plots = new List<Plot>(); int step; Ptr ptr; double idle, bee, sunJoy, lastSnd; int basket;
+        List<Plot> plots = new List<Plot>(); int step, tour = -1, land; Ptr ptr; double idle, bee, sunJoy, lastSnd; int basket;
         static double soilTop() => H * (W > H ? 0.56 : 0.6);
 
         void layout()
         {
-            int n = plots.Count; double top = soilTop();
-            for (int i = 0; i < n; i++) { var p = plots[i]; p.x = W * (i + 0.5) / n; p.y = top + 62; p.w = Math.min(W / n * 0.8, 150 * U); }
+            int n = plots.Count; double top = soilTop(), room = W > H ? W - Math.max(74, Math.min(W, H) * 0.13) * 1.75 : W;
+            for (int i = 0; i < n; i++) { var p = plots[i]; p.x = room * (i + 0.5) / n; p.y = top + 62; p.w = Math.min(room / n * 0.8, 150 * U); }
         }
         void reset()
         {
             int n = W > H ? 5 : 3;
-            var ps = shuffle(PLANTS);
+            tour++; land = tour % LANDS.Length; if (tour >= 4) land = (int)(Math.random() * LANDS.Length); if (land > 0 && !(land == 1 ? Painted.meadow() : Painted.hasPlace(LANDS[land].place))) land = 0; var ps = shuffle(LANDS[land].plants ?? PLANTS);
             plots = Enumerable.Range(0, n).Select(i => new Plot { plant = ps[i % ps.Count] }).ToList();
-            step = 0; basket = 0; sunJoy = 0; layout();
-            setTimeout(() => { if (current == this) say("Zasadíme semínka! Ťukni na každý dolík.", true); }, 500);
+            // somebody hides under one plant, and every other time one plant grows huge
+            int who = (int)(Math.random() * n), huge = (int)(Math.random() * n); plots[who].guest = pick(GUESTS); if (tour % 2 == 1) { if (huge == who) huge = (huge + 1) % n; plots[huge].big = 1.55; plots[huge].pulls = 3; }
+            step = 0; basket = 0; sunJoy = 0; layout(); int now = tour;
+            setTimeout(() => { if (current == this && tour == now) say(land == 3 ? "Sladká zahrádka! Ťukni na každý dolík." : "Zasadíme semínka! Ťukni na každý dolík.", true); }, 500);
         }
         public override void enter(bool demo) { reset(); }
         public override void resize() => layout();
@@ -287,7 +296,7 @@ namespace Bublinky
             sunJoy = Math.max(0, sunJoy - dt * 0.4); bee = Math.max(0, bee - dt * 0.7); idle = ptr == null ? idle + dt : 0;
             foreach (var p in plots)
             {
-                p.j = Math.max(0, p.j - dt * 2); p.seedDrop = Math.max(0, p.seedDrop - dt * 2);
+                p.j = Math.max(0, p.j - dt * 2); if (p.guest != null && p.harvested && p.fly >= 1) p.pop = Math.min(1, p.pop + dt * 2.4); p.seedDrop = Math.max(0, p.seedDrop - dt * 2);
                 if (step == 2 && p.grown < 1) p.grown = Math.min(1, p.grown + dt * 1.2);
                 if (p.fly > 0 && p.fly < 1) p.fly = Math.min(1, p.fly + dt * 1.8);
             }
@@ -314,7 +323,7 @@ namespace Bublinky
         }
         public override void draw()
         {
-            double st = soilTop(), k = Math.min(W, H); cachedLayer("scene", "garden", () => garden(st)); sunFace(W * 0.82, TOP + k * 0.085, k * 0.075 * (1 + sunJoy * 0.35), sunJoy);
+            double st = soilTop(), k = Math.min(W, H); cachedLayer("scene", "garden" + land, () => { if (land == 0) garden(st); else Painted.place(LANDS[land].place, LANDS[land].line, st); }); sunFace(W * 0.82, TOP + k * 0.085, k * 0.075 * (1 + sunJoy * 0.35), sunJoy);
             for (int i = 0; i < 2; i++) { double x = (t * (20 + i * 9) + i * W * 0.6) % (W + 80) - 40, y = st - k * (0.16 - i * 0.05) + Math.sin(t * 2.3 + i * 2) * k * 0.05, f = 0.3 + 0.7 * Math.abs(Math.sin(t * 11 + i)), r = k * 0.017; string c = i == 0 ? "#ff8ac0" : "#ffb02e"; flat(x - r * f, y - r * 0.4, r * f, r, c, -0.4); flat(x + r * f, y - r * 0.4, r * f, r, c, 0.4); flat(x, y, r * 0.22, r * 0.9, "#5a4570"); }
             double bx = W * 0.09 + Math.sin(t * 0.9) * 6, bh = Math.abs(Math.sin(bee * Math.PI * 2)) * k * 0.12; animalArt("🐞", bx, H - SAFE_B - k * 0.1 - bh, k * 0.095);
             var next = plots.FirstOrDefault(p => step == 0 ? !p.seed : step == 1 ? p.water < 1 : !p.harvested);
@@ -325,7 +334,11 @@ namespace Bublinky
                 else { flat(px, py + 9, w * 1.06, w * 0.3 + 6, "rgba(40,20,5,.25)"); soft(px, py, w, w * 0.3 + 5, soil, 2.5); for (int i = 0; i < 7; i++) flat(px + Math.cos(i * 2.2) * w * 0.7, py + Math.sin(i * 2.2) * w * 0.17, 4, 3, "rgba(60,30,10,.3)"); }
                 if (!p.seed) { double q = p == next && idle > 2.5 ? 1 + Math.sin(t * 5) * 0.1 : 1; if (!pic) { flat(px, py - 2, w * 0.5 * q, (w * 0.13 + 3) * q, "#5b3a22"); flat(px, py + 1, w * 0.4 * q, w * 0.08 * q, "#442a17"); } if (p == next && idle > 2.5) { ctx.setLineDash(new double[] { 9, 9 }); ctx.beginPath(); ctx.ellipse(px, py - 2, w * 0.68, w * 0.2 + 5, 0, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = "#ffe07a"; ctx.stroke(); ctx.setLineDash(new double[0]); seedBag(px + w * 0.35, py - w * 0.75 - Math.abs(Math.sin(t * 4)) * 10, w * 0.8, -0.7); } continue; }
                 if (p.seedDrop > 0) for (int s = 0; s < 3; s++) flat(px + (s - 1) * 12, py - 6 - p.seedDrop * 70, 5, 7, "#c58b4e");
-                if (p.harvested && p.fly >= 1) continue;
+                if (p.harvested && p.fly >= 1)
+                {
+                    if (p.guest != null) { double up = easeBack(p.pop), z = p.w * 0.86, feet = py + w * 0.1, all = plots.All(q => q.harvested) ? 1 : 0; ctx.save(); ctx.beginPath(); ctx.rect(px - z, 0, z * 2, feet + w * 0.14); ctx.clip(); critter(p.guest, px, feet + z * 0.22 - z * 0.62 * up - Math.abs(Math.sin(t * 5)) * z * 0.12 * all, z, p.pop); ctx.restore(); }
+                    continue;
+                }
                 if (step < 2)
                 {
                     double g = 0.22 + p.water * 0.78, hg = p.w * 0.5 * g; if (pic) { Painted.standing(p.water > 0.45 ? "l_plant" : "l_sprout", px, py - w * 0.12, p.w * (p.water > 0.45 ? 0.35 + p.water * 0.55 : 0.26 + p.water * 0.5), Math.sin(t * 2 + px) * 0.04); if (step == 1 && p == next && ptr == null && idle > 2.5) wateringCan(px + p.w * 0.55, py - p.w * 0.85 + Math.sin(t * 3) * 6, p.w * 0.8, 0.75); continue; } ctx.save(); ctx.translate(px, py - 4); ctx.rotate(Math.sin(t * 2 + px) * 0.07); line("#2f8f4a", 9 * g + 3, 0, 0, 2, -hg * 0.5, 0, -hg); line("#58c46a", 6 * g + 1.5, 0, 0, 2, -hg * 0.5, 0, -hg);
@@ -335,9 +348,9 @@ namespace Bublinky
                 }
                 else
                 {
-                    double g = easeBack(p.grown), size = p.w * 0.9, x = px, y = py - size * 0.42; if (p.harvested) { double q = p.fly; x = px + (basketX - px) * q; y += (basketY - y) * q - Math.sin(q * Math.PI) * 130; }
+                    double g = easeBack(p.grown), size = p.w * 0.9 * p.big, x = px, y = py - size * 0.42; if (p.harvested) { double q = p.fly; x = px + (basketX - px) * q; y += (basketY - y) * q - Math.sin(q * Math.PI) * 130; }
                     else { foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(px, py - 4); ctx.rotate(sd * (0.75 + Math.sin(t * 2 + px) * 0.05)); soft(0, -size * 0.2 * g, size * 0.075 * g, size * 0.22 * g, "#4fb562", 2); ctx.restore(); } }
-                    double hop = p.harvested ? 0 : Math.abs(Math.sin(p.j * Math.PI * 2)) * 14 + (p == next && idle > 4 ? Math.abs(Math.sin(t * 4)) * 12 : 0), sc = g * (p.harvested ? 1 - p.fly * 0.5 : 1); ctx.save(); ctx.translate(x, y - hop + Math.sin(t * 2 + p.x) * 2); ctx.scale(sc, sc); itemArt(p.plant.e, 0, 0, size); ctx.restore();
+                    double hop = p.harvested ? 0 : Math.abs(Math.sin(p.j * Math.PI * 2)) * 14 + (p == next && idle > 4 ? Math.abs(Math.sin(t * 4)) * 12 : 0), sc = g * (p.harvested ? 1 - p.fly * 0.5 : 1); ctx.save(); ctx.translate(x, y - hop + Math.sin(t * 2 + p.x) * 2); ctx.scale(sc, sc); ctx.rotate(p.big > 1 && !p.harvested ? Math.sin(t * 40) * p.j * 0.08 : 0); plantArt(p.plant.e, 0, 0, size); ctx.restore();
                 }
             }
             if (step == 2) drawBasket();
@@ -347,10 +360,11 @@ namespace Bublinky
             }
             if (step == 1 && ptr != null) wateringCan(ptr.x, ptr.y - 14, 108, 0.75);
         }
+        static void plantArt(string e, double x, double y, double s) { if (e.IndexOf('_') > 0) Painted.fit(e, x, y, s); else itemArt(e, x, y, s); }
         double basketX => W - Math.max(74, Math.min(W, H) * 0.13); double basketY => H - SAFE_B - Math.max(66, Math.min(W, H) * 0.12);
         void drawBasket()
         {
-            double s = Math.max(110, Math.min(W, H) * 0.21), x = basketX, y = basketY; basket0(x, y, s, true); var got = plots.Where(p => p.harvested && p.fly >= 1).ToList(); for (int i = 0; i < got.Count; i++) itemArt(got[i].plant.e, x + (i - (got.Count - 1) / 2.0) * s * 0.15, y - s * (0.16 + (i % 2) * 0.06), s * 0.42); basket0(x, y, s, false);
+            double s = Math.max(110, Math.min(W, H) * 0.21), x = basketX, y = basketY; basket0(x, y, s, true); var got = plots.Where(p => p.harvested && p.fly >= 1).ToList(); for (int i = 0; i < got.Count; i++) plantArt(got[i].plant.e, x + (i - (got.Count - 1) / 2.0) * s * 0.15, y - s * (0.16 + (i % 2) * 0.06), s * 0.42); basket0(x, y, s, false);
         }
         static void basket0(double x, double y, double s, bool back)
         { if (Painted.basket(x, y, s, !back)) return;
@@ -368,8 +382,8 @@ namespace Bublinky
             poly(c, lw, -s * 0.2, s * 0.14, -s * 0.5, -s * 0.2, -s * 0.44, -s * 0.25, -s * 0.18, -s * 0.03); soft(-s * 0.49, -s * 0.24, s * 0.055, s * 0.11, "#ffd23f", lw, 0.75); box(-s * 0.24, -s * 0.2, s * 0.5, s * 0.46, s * 0.09, c, lw); soft(s * 0.01, -s * 0.2, s * 0.24, s * 0.06, "#2f78c8", lw); ctx.fillStyle = "rgba(255,255,255,.35)"; rrect(ctx, -s * 0.18, -s * 0.08, s * 0.06, s * 0.26, s * 0.03); ctx.fill(); flower(s * 0.06, s * 0.06, s * 0.055, "#ffffff"); ctx.restore();
         }
         static void garden(double st) { if (!Painted.place("garden", 0.478, st)) Scenes.vegetableGarden(st); }
-        /// <summary>Screenshots: "0" holes, "1" watering, "2" grown.</summary>
-        public override void debug(string arg) { reset(); step = int.Parse(arg); foreach (var p in plots) { p.seed = step > 0 || p.x < W * 0.4; p.water = step == 2 ? 1 : step == 1 ? plots.IndexOf(p) * 0.3 : 0; p.grown = step == 2 ? 1 : 0; } if (step == 2) { plots[0].harvested = true; plots[0].fly = 1; basket = 1; } }
+        /// <summary>Screenshots: "0" holes, "1" watering, "2" grown; "m", "b", "s" after it = meadow, beach, sweets.</summary>
+        public override void debug(string arg) { tour = Math.max(0, "gmbs".IndexOf(arg[arg.Length - 1])) - 1; reset(); step = arg[0] - '0'; foreach (var p in plots) { p.seed = step > 0 || p.x < W * 0.4; p.water = step == 2 ? 1 : step == 1 ? plots.IndexOf(p) * 0.3 : 0; p.grown = step == 2 ? 1 : 0; } if (step == 2) { plots[0].harvested = true; plots[0].fly = 1; plots[0].guest = "🐭"; plots[0].pop = 1; basket = 1; } }
         public override void down(double x, double y, int id)
         {
             idle = 0; double lk = Math.min(W, H); if (hitR(x, y, W * 0.09, H - SAFE_B - lk * 0.1, lk * 0.06)) { bee = 1; tone(900, 0.1, "sine", 0.1, 1500); return; }
@@ -386,12 +400,14 @@ namespace Bublinky
             {
                 var p = plots.FirstOrDefault(q => !q.harvested && q.grown >= 1 && Math.abs(x - q.x) < q.w * 0.6 && y > q.y - q.w && y < q.y + 40);
                 if (p == null) return;
+                if (p.pulls > 0) { p.pulls--; p.j = 1; buzz(20); tone(180 + (3 - p.pulls) * 60, 0.22, "sine", 0.18, 260 + (3 - p.pulls) * 80); burst(p.x, p.y, "#a5713f", 8, 160); say(p.pulls == 2 ? "To je obr! Táhni!" : "Ještě! Táhni!", true); return; }
                 p.harvested = true; p.fly = 0.001; basket++; buzz(15); popSound(659);
+                if (p.guest != null) { var gone = p; setTimeout(() => { if (current != this || !plots.Contains(gone)) return; boingSound(); burst(gone.x, gone.y, "#a5713f", 12, 220); say("Kuk! Kdo se tu schoval?", true); var a = ANIMALS.FirstOrDefault(q => q.e == gone.guest); if (a != null) animalSound(a); }, 620); }
                 say(p.plant.n + "!", true);
                 if (plots.All(q => q.harvested))
                 {
-                    setTimeout(() => { fanfare(); confetti(4); say("Hurá! Košík je plný.", true); reward(); }, 700);
-                    setTimeout(() => { if (current == this) reset(); }, 6000);
+                    setTimeout(() => { fanfare(); confetti(4); say("Hurá! Košík je plný.", true); reward(); }, plots.Any(q => q.guest != null && q.pop <= 0) ? 1900 : 700);
+                    int now = tour; setTimeout(() => { if (current == this && tour == now) reset(); }, 7000);
                 }
             }
         }

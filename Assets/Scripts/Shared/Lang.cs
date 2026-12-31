@@ -68,6 +68,9 @@ namespace Bublinky
             P(@"(.+) se válel v blátě", "{1} sa váľal v blate"),
             P(@"(.+) se válela v blátě", "{1} sa váľala v blate"),
             P(@"(.+) se válelo v blátě", "{1} sa váľalo v blate"),
+            P(@"(.+) má bouli na hlavě", "{1} má na hlave hrču"),
+            P(@"(.+) má odřené koleno", "{1} má odreté koleno"),
+            P(@"(.+) má bolavé bříško", "{1} má boľavé bruško"),
             P(@"(.+) je nemocný", "{1} je chorý"),
             P(@"(.+) je nemocná", "{1} je chorá"),
             P(@"(.+) je nemocné", "{1} je choré"),
@@ -802,6 +805,67 @@ Zatluč hřebíky!=Zatlč klince!
 Natři boudu!=Natri búdu!
 Oprav cestu!=Oprav cestu!
 Naber písek!=Naber piesok!
+Hruška=Hruška
+koruna=koruna
+Nálepky=Nálepky
+Hrát si s nálepkami=Hrať sa s nálepkami
+Napiš=Napíš
+Najdi=Nájdi
+Čím začíná?=Čím sa začína?
+Moje jméno=Moje meno
+Co uděláme s písmenky?=Čo urobíme s písmenkami?
+Nalep nálepky do obrázku!=Nalep nálepky do obrázka!
+Teď na ni ťukni a ožije!=Teraz na ňu ťukni a ožije!
+Houbička=Hríbik
+Borůvka=Čučoriedka
+Třešničky=Čerešničky
+Palma=Palma
+Kaktus=Kaktus
+Bambus=Bambus
+Lízátko=Lízanka
+lízátko=lízanka
+Bonbón=Cukrík
+bonbón=cukrík
+Cukrová hůl=Cukrová palička
+cukrová hůl=cukrová palička
+Sladká zahrádka!=Sladká záhradka!
+To je obr!=To je obor!
+Táhni!=Ťahaj!
+Ještě!=Ešte!
+Kdo se tu schoval?=Kto sa tu schoval?
+Postavíme písečného panáka!=Postavíme panáka z piesku!
+Ťukni a uděláme kouli.=Ťukni a urobíme guľu.
+Já jsem písečný panák!=Ja som panák z piesku!
+Kdo mi sedí pod kloboukem?=Kto mi sedí pod klobúkom?
+Teď ho vystrojíme!=Teraz ho vystrojíme!
+Co mu dáme?=Čo mu dáme?
+jahoda=jahoda
+přilba=prilba
+kuchařská čepice=kuchárska čiapka
+mašle=mašľa
+mušle=mušľa
+zmrzlina=zmrzlina
+vesta=vesta
+drak=šarkan
+Jdeme na stavbu!=Ideme na stavbu!
+Máme oslavu!=Máme oslavu!
+Venku fouká vítr!=Vonku fúka vietor!
+Hurá, jdeme stavět!=Hurá, ideme stavať!
+Hurá, jdeme slavit!=Hurá, ideme oslavovať!
+Hurá, pouštíme draka!=Hurá, púšťame šarkana!
+Buch, buch!=Buch, buch!
+Přiložíme led!=Priložíme ľad!
+Umyjeme ho!=Umyjeme ho!
+Poslechneme ho!=Vypočujeme si ho!
+Uf, to chladí!=Uf, to chladí!
+Teď náplast.=Teraz náplasť.
+Teď lízátko.=Teraz lízanka.
+Krásně čisté!=Krásne čisté!
+Kručí tam!=Škvŕka tam!
+Změříme teplotu.=Zmeriame teplotu.
+Nemá horečku.=Nemá horúčku.
+Bříško už nebolí!=Bruško už nebolí!
+Koala=Koala
 ";
     }
 }
