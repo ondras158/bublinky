@@ -14,17 +14,17 @@ namespace Bublinky
         static readonly List<Pack> wanted = new List<Pack>();
         /// <summary>What a game cannot start without, written down from the log lines "uses …" of a run through all games. The rest may come while it is played.</summary>
         static readonly Dictionary<string, string> NEEDS = new Dictionary<string, string> {
-            { "bubbles", "things" }, { "animals", "animals nature places things sounds" }, { "feed", "animals places things" },
-            { "cars", "nature sounds" }, { "peek", "animals places things nature sounds" }, { "colors", "things places build wheels nature cook" },
-            { "xylo", "places build" }, { "paint", "" }, { "memory", "animals places things build" },
-            { "count", "animals places things build wheels" }, { "shadows", "animals places things" }, { "puzzle", "animals places things build" },
-            { "wash", "animals things" }, { "sortColors", "places things" }, { "sortCats", "animals places things" },
-            { "cook", "animals things cook" }, { "garden", "animals places things nature" }, { "dots", "places" },
-            { "bath", "animals places things" }, { "snowman", "animals places things" }, { "dress", "places things" },
-            { "doctor", "animals places things" }, { "drawlearn", "nature" }, { "ride", "animals places things nature build wheels sounds" },
-            { "brandsSmall", "animals things nature build wheels sounds" }, { "phone", "animals places things build" }, { "build", "animals places things nature build wheels" },
-            { "bus", "animals places things nature build wheels song" }, };
-        const string MOST = "animals places things nature build wheels";
+            { "bubbles", "things" }, { "animals", "animals nature wild at_forest at_zoo at_water things sounds" }, { "feed", "animals at_picnic things" },
+            { "cars", "nature sounds" }, { "peek", "animals at_garden things nature sounds" }, { "colors", "things at_room build wheels nature cook" },
+            { "xylo", "at_table build" }, { "paint", "" }, { "memory", "animals at_table things build" },
+            { "count", "animals at_town things build wheels" }, { "letters", "animals at_forest at_garden things build wheels" }, { "stickers", "animals things nature wheels sounds" }, { "shadows", "animals at_forest at_room things" }, { "puzzle", "animals at_table things build" },
+            { "wash", "animals things" }, { "sortColors", "at_room things" }, { "sortCats", "animals at_room things" },
+            { "cook", "animals things cook" }, { "garden", "animals at_garden things nature" }, { "dots", "at_space" },
+            { "bath", "animals at_bath things" }, { "snowman", "animals at_winter things" }, { "dress", "at_rain at_winter at_beach things" },
+            { "doctor", "animals at_doctor things" }, { "drawlearn", "nature" }, { "ride", "animals at_garage things nature build wheels sounds" },
+            { "brandsSmall", "animals things nature build wheels sounds" }, { "phone", "animals at_room things build" }, { "build", "animals at_site things nature build wheels" },
+            { "bus", "animals at_town at_garage things nature build wheels song" }, };
+        const string MOST = "animals wild at_forest things nature build wheels";
 
         static void Init()
         {
@@ -54,6 +54,8 @@ namespace Bublinky
             return new Wait { b = p.Done ? p.bundle.LoadAssetAsync<T>(path.ToLowerInvariant()) : null };
         }
 
+        /// <summary>Everything has come. Until then things that are here are chosen before things that are still on their way.</summary>
+        public static bool complete;
         static IEnumerable<Pack> Needs(string game) { string s = NEEDS.TryGetValue(game, out var m) ? m : MOST; foreach (var p in all) if (System.Array.IndexOf(s.Split(' '), p.name) >= 0) yield return p; }
         /// <summary>Everything for this game is here (or cannot be got, then it is played with the simple pictures).</summary>
         public static bool Ready(string game) { if (all == null) Init(); bool ok = true; foreach (var p in Needs(game)) if (!p.Done && p.failed < 3) ok = false; return ok; }
@@ -65,7 +67,7 @@ namespace Bublinky
         /// <summary>Loads one pack after another for as long as there are any left.</summary>
         public static IEnumerator Run()
         {
-            if (all == null) Init(); if (all.Count == 0) yield break; string root = Application.absoluteURL; int cut = root.IndexOfAny(new[] { '?', '#' }); if (cut >= 0) root = root.Substring(0, cut); root = root.Substring(0, root.LastIndexOf('/') + 1) + "Build/";
+            if (all == null) Init(); if (all.Count == 0) { complete = true; yield break; } string root = Application.absoluteURL; int cut = root.IndexOfAny(new[] { '?', '#' }); if (cut >= 0) root = root.Substring(0, cut); root = root.Substring(0, root.LastIndexOf('/') + 1) + "Build/";
             while (true)
             {
                 Pack p = null; if (opening != null) foreach (var q in Needs(opening)) if (!q.Done && q.failed < 3 && (p == null || q.failed < p.failed)) p = q;
@@ -77,7 +79,7 @@ namespace Bublinky
                 }
                 p.req = null; if (p.bundle == null) yield return new WaitForSecondsRealtime(2);
             }
-            Debug.Log("Bublinky: packs complete");
+            complete = true; Debug.Log("Bublinky: packs complete");
         }
     }
 }

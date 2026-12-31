@@ -15,7 +15,7 @@ namespace Bublinky
         static readonly Dictionary<string, string> LISTS = new Dictionary<string, string> {
             { "ride", RIDE }, { "cars", RIDE }, { "brandsSmall", RIDE }, { "build", SITE }, { "bus", RIDE },
             { "animals", ANIMALS }, { "feed", ANIMALS }, { "peek", ANIMALS }, { "garden", ANIMALS }, { "phone", ANIMALS }, { "memory", ANIMALS }, { "sortCats", ANIMALS },
-            { "paint", DRAW }, { "drawlearn", DRAW }, { "colors", DRAW },
+            { "paint", DRAW }, { "drawlearn", DRAW }, { "colors", DRAW }, { "letters", DRAW }, { "stickers", ANIMALS },
             { "bath", WATER }, { "wash", WATER }, { "bubbles", WATER }, { "shadows", WATER }, { "puzzle", WATER },
             { "cook", PARTY }, { "snowman", WINTER } };
         /// <summary>Evens out the tracks, from their measured loudness. Only these are played.</summary>

@@ -24,14 +24,15 @@ namespace Bublinky.EditorTools
         }
     }
 
-    /// <summary>The lines of the animals in the phone: small, and loaded only when they are needed.</summary>
+    /// <summary>The lines of Bublinka and of the animals in the phone: small, and loaded only when they are needed.</summary>
     public sealed class PhoneVoiceImport : AssetPostprocessor
     {
+        public override uint GetVersion() => 2;
         void OnPreprocessAudio()
         {
-            if (!assetPath.Contains("/Resources/PhoneVoice/")) return;
+            if (!assetPath.Contains("/Resources/PhoneVoice/") && !assetPath.Contains("/Resources/GuideVoice/")) return;
             var a = (AudioImporter)assetImporter; a.forceToMono = true; a.loadInBackground = true;
-            var s = a.defaultSampleSettings; s.loadType = AudioClipLoadType.DecompressOnLoad; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = 0.4f; s.preloadAudioData = false; a.defaultSampleSettings = s;
+            var s = a.defaultSampleSettings; s.loadType = AudioClipLoadType.DecompressOnLoad; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = assetPath.Contains("/GuideVoice/") ? 0.18f : 0.4f; s.preloadAudioData = false; a.defaultSampleSettings = s;
         }
     }
 

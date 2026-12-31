@@ -10,7 +10,7 @@ namespace Bublinky
         // ---------- Guide mascot, music and screen transition ----------
         public sealed class Guide { public string text = ""; public double until, k, jump; }
         public static readonly Guide guide = new Guide();
-        public static void guideSay(string text) { text = Lang.T(text); guide.text = text; guide.until = now() / 1000 + 1.6 + text.Length * 0.055; }
+        public static void guideSay(string text) { text = Lang.T(text); guide.text = text; guide.until = now() / 1000 + 1.6 + text.Length * 0.055; GuideVoice.Say(text); }
 
         static List<string> wrapText(string text, double maxW)
         {
@@ -24,7 +24,7 @@ namespace Bublinky
         public static void guideBody(double x, double y, double R)
         {
             ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 3) * 0.06);
-            if (Painted.ball) { Painted.bubble(R, guide.jump > 0.02 || t % 7 < 1.2, 1); ctx.restore(); return; }
+            if (Painted.ball) { Painted.bubble(R, GuideVoice.Busy ? GuideVoice.Mouth : guide.jump > 0.02 || t % 7 < 1.2, 1); ctx.restore(); return; }
             foreach (var sd in new[] { -1, 1 }) { ctx.beginPath(); ctx.ellipse(sd * R * 0.42, R * 0.98, R * 0.26, R * 0.14, 0, 0, Math.PI * 2); ctx.fillStyle = "#d63e34"; ctx.fill();}
             foreach (var sd in new[] { -1, 1 }) { ctx.save(); ctx.translate(sd * R * 0.92, R * 0.15); ctx.rotate(sd * (0.6 + (sd > 0 ? Math.sin(t * 9) * 0.6 : 0))); ctx.beginPath(); ctx.ellipse(0, -R * 0.28, R * 0.16, R * 0.32, 0, 0, Math.PI * 2); ctx.fillStyle = "#ff5a4e"; ctx.fill(); ctx.restore(); }
             drawBuddy("#ff5a4e", "#d63e34", "circle", R, 0.5);
@@ -33,7 +33,7 @@ namespace Bublinky
 
         public static void drawGuide(double dt)
         {
-            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && !Is("brandsSmall") && !Is("peek") && !((Is("cook") || Is("colors") || Is("count")) && ((Build)current).playing) && rewardFx == null;
+            double n = now() / 1000; bool show = n < guide.until && !Is("paint") && !Is("brandsSmall") && !Is("peek") && !((Is("cook") || Is("colors") || Is("count") || Is("letters")) && ((Build)current).playing) && rewardFx == null;
             guide.k += ((show ? 1 : 0) - guide.k) * Math.min(1, dt * 9); guide.jump = Math.max(0, guide.jump - dt * 1.5);
             if (guide.k < 0.02) return;
             double fs = Math.max(22, Math.min(38, Math.min(W, H) * 0.046)), R = fs * 1.55; if (guide.text.Length > 20) fs = Math.max(20, fs * 0.8); double x = 14 + R - (1 - guide.k) * R * 4, y = TOP + R - 2 - Math.abs(Math.sin(guide.jump * Math.PI * 3)) * 14;
@@ -135,7 +135,7 @@ namespace Bublinky
 
         public static readonly Dictionary<string, string> GAME_NAMES = new Dictionary<string, string> {
             { "bubbles", "Bublinky" }, { "animals", "Zvířátka" }, { "peek", "Kuk!" }, { "colors", "Barvičky" }, { "xylo", "Hudba" }, { "paint", "Malování" },
-            { "feed", "Krmení" }, { "cars", "Autíčka" }, { "memory", "Pexeso" }, { "count", "Počítání" }, { "shadows", "Stíny" }, { "puzzle", "Skládačka" },
+            { "feed", "Krmení" }, { "cars", "Autíčka" }, { "memory", "Pexeso" }, { "count", "Počítání" }, { "letters", "Písmenka" }, { "stickers", "Nálepky" }, { "shadows", "Stíny" }, { "puzzle", "Skládačka" },
             { "ride", "Veselá jízda" }, { "brandsSmall", "Značky aut" }, { "drawlearn", "Kreslení" }, { "bath", "Koupání" }, { "snowman", "Sněhulák" }, { "dress", "Oblékání" },
             { "doctor", "Doktor" }, { "wash", "Myčka" }, { "sortColors", "Uklízení" }, { "sortCats", "Třídění" }, { "cook", "Vaření" }, { "garden", "Zahrádka" }, { "dots", "Spoj tečky" }, { "phone", "Telefon" }, { "build", "Stavba" }, { "bus", "Školní autobus" } };
 
@@ -145,7 +145,7 @@ namespace Bublinky
         public static void startGame(string name)
         {
             if (!games.ContainsKey(name)) { App.Toast("Tahle hra ještě není hotová"); return; }
-            if (!Packs.Ready(name)) { Packs.Open(name); return; } Packs.opening = null;
+            if (!Packs.Ready(name)) { Packs.Open(name); return; } Packs.opening = null; if (!Packs.complete) Debug.Log("Bublinky: opened " + name);
             particles.Clear(); ripples.Clear(); Painted.freeAnimals();
             Toon.visit++; Toon.style = name == "bus" ? "school" : name == "snowman" ? "winter" : name == "doctor" ? "pyjama" : name == "animals" ? "bare" : "day"; current = games[name]; inGame = true; iris = 0.001; guide.until = 0;
             current.enter(false);

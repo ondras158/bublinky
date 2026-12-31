@@ -22,8 +22,8 @@ namespace Bublinky
             T("dress", "👕", "Oblékání", "#8b6cf5", "#ffffff"), T("doctor", "🩺", "Doktor", "#2fc9a5", "#ffffff"),
             T("bubbles", "🫧", "Bublinky", "#ffc62e", "#ffffff"), T("colors", "🔴", "Barvičky", "#5ccf3f", "#ffffff"),
             T("xylo", "🎵", "Hudba", "#35b3ff", "#ffffff"), T("sortColors", "🧺", "Uklízení", "#ff6fa8", "#ffffff"),
-            T("sortCats", "📦", "Třídění", "#2fc9a5", "#ffffff"), T("count", "🔢", "Počítání", "#ff9a3d", "#ffffff"),
-            T("shadows", "👤", "Stíny", "#ffd23f", "#ffffff"), T("puzzle", "🧩", "Skládačka", "#5ccf3f", "#ffffff"),
+            T("sortCats", "📦", "Třídění", "#2fc9a5", "#ffffff"), T("count", "🔢", "Počítání", "#ff9a3d", "#ffffff"), T("letters", "🔤", "Písmenka", "#ff6b5c", "#ffffff"),
+            T("shadows", "👤", "Stíny", "#ffd23f", "#ffffff"), T("puzzle", "🧩", "Skládačka", "#5ccf3f", "#ffffff"), T("stickers", "🌈", "Nálepky", "#2fc9a5", "#ffffff"),
             T("dots", "✏️", "Spoj tečky", "#a56cf5", "#ffffff"),
         };
         static Tile T(string g, string i, string l, string bg, string c) => new Tile { game = g, icon = i, label = l, bg = bg, c = c };
@@ -110,7 +110,7 @@ namespace Bublinky
             if (gateOpen) { gateKey = -1; for (int i = 0; i < gateRects.Length; i++) if (InRect(x, y, gateRects[i])) gateKey = i; return; }
             if (albumOpen)
             {
-                if (InRect(x, y, closeRect)) pressedClose = true;
+                pressedPlay = false; if (InRect(x, y, closeRect)) pressedClose = true; else if (InRect(x, y, playRect)) pressedPlay = true;
                 else pressedSticker = StickerAt(x, y);
                 return;
             }
@@ -124,7 +124,7 @@ namespace Bublinky
         public static void Move(double x, double y, int id)
         {
             if (id != ptr || gateOpen) return;
-            if (!dragging && Math.hypot(x - downX, y - downY) > 10) { dragging = true; pressed = null; pressedAlbum = pressedClose = pressedLang = false; pressedSticker = -1; }
+            if (!dragging && Math.hypot(x - downX, y - downY) > 10) { dragging = true; pressed = null; pressedAlbum = pressedClose = pressedLang = pressedPlay = false; pressedSticker = -1; }
             if (dragging)
             {
                 double dy = y - lastY, n = now();
@@ -144,6 +144,7 @@ namespace Bublinky
             scrollV = 0;
             if (albumOpen)
             {
+                if (pressedPlay) { pressedPlay = false; albumOpen = false; startGame("stickers"); return; }
                 if (pressedClose) albumOpen = false;
                 else if (pressedSticker >= 0)
                 {
@@ -167,7 +168,7 @@ namespace Bublinky
         }
 
         struct R { public double x, y, w, h; }
-        static R langRect, albumRect, closeRect, albumPanel;
+        static R langRect, albumRect, closeRect, albumPanel, playRect; static bool pressedPlay;
         static double albumScroll, albumMax;
         static bool InRect(double x, double y, R r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 
@@ -450,7 +451,7 @@ namespace Bublinky
             double pw = Math.min(W - 32, 560), pad = 18;
             double cols = Math.max(1, Math.floor((pw - pad * 2 + 10) / 72)), cell = (pw - pad * 2 - (cols - 1) * 10) / cols;
             int rows = (int)Math.ceil(STICKERS.Length / cols);
-            double headH = 44, noteHh = 15.2 * 1.45 + 6, gridH = rows * cell + (rows - 1) * 10 + 14;
+            double headH = 44, playH = 62, noteHh = 15.2 * 1.45 + 6 + playH, gridH = rows * cell + (rows - 1) * 10 + 14;
             double fullH = pad + headH + noteHh + gridH + pad;
             double maxH = H - 32 - App.safeTop - SAFE_B, ph = Math.min(fullH, maxH);
             albumMax = Math.max(0, fullH - ph); albumScroll = Math.min(albumScroll, albumMax);
@@ -470,7 +471,9 @@ namespace Bublinky
             ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText("Zavřít", px + pw - pad - cw / 2, y + headH / 2);
             ctx.font = "800 17.6px \"Baloo 2\""; ctx.fillStyle = "#5a5170"; ctx.textAlign = "left"; ctx.fillText(have.Count + " z " + STICKERS.Length, px + pad + hw + 10, y + headH / 2 + 2);
             y += headH;
-            ctx.font = "400 15.2px Nunito"; ctx.fillStyle = "#5a5170"; ctx.fillText("Za každou dokončenou hru přibude nová nálepka.", px + pad, y + noteHh / 2);
+            ctx.font = "400 15.2px Nunito"; ctx.fillStyle = "#5a5170"; ctx.fillText("Za každou dokončenou hru přibude nová nálepka.", px + pad, y + (noteHh - playH) / 2);
+            double by = y + noteHh - playH + 10, bw = Math.min(300, pw - pad * 2), bh = playH - 12, bp = pressedPlay ? 3 : 0; playRect = new R { x = W / 2 - bw / 2, y = by - albumScroll, w = bw, h = bh }; Scenes.box(W / 2 - bw / 2, by + 5, bw, bh, bh / 2, "#1f8f73"); Scenes.box(W / 2 - bw / 2, by + bp, bw, bh, bh / 2, "#2fc9a5"); Scenes.box(W / 2 - bw / 2 + bh * 0.4, by + bp + 4, bw - bh * 0.8, 6, 3, "rgba(255,255,255,.4)");
+            ctx.font = "800 22px \"Baloo 2\""; ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.fillText("Hrát si s nálepkami", W / 2 + 12, by + bp + bh / 2 + 2); double tw0 = ctx.measureText("Hrát si s nálepkami").width; Scenes.poly("#ffffff", 0, W / 2 - tw0 / 2 - 10, by + bp + bh / 2 - 9, W / 2 - tw0 / 2 + 6, by + bp + bh / 2, W / 2 - tw0 / 2 - 10, by + bp + bh / 2 + 9);
             y += noteHh + 14;
             for (int i = 0; i < STICKERS.Length; i++)
             {

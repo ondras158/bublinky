@@ -24,6 +24,8 @@ namespace Bublinky
         };
         /// <summary>Animals painted whole: 0 looks, 1 eyes shut, 2 laughs.</summary>
         static readonly Dictionary<string, string> ONE = new Dictionary<string, string> { ["🐟"] = "fis", ["🐙"] = "oct", ["🐳"] = "wha", ["🐬"] = "dol", ["🦀"] = "cra", ["🐝"] = "bee", ["🐞"] = "lad", ["🦋"] = "but" };
+        /// <summary>The picture exists, but its pack has not arrived.</summary>
+        public static bool late(string e) => e.Length < 9 && !Packs.Here("Painted/" + (LOOKS.TryGetValue(e, out var l) ? l.key + "_0" : ONE.TryGetValue(e, out var k) ? k + "_0" : "b_" + e));
         public static bool has(string e) => LOOKS.TryGetValue(e, out var l) && get(l.key + "_0") != null;
         /// <summary>Is there a painting of this animal, and may it be used? Colouring pages keep their lines.</summary>
         public static bool can(string e) => !Ctx.lineArt && (has(e) || ONE.TryGetValue(e, out var k) && get(k + "_0") != null);
