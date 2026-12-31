@@ -84,7 +84,7 @@ namespace Bublinky
             double nowT = Time.realtimeSinceStartupAsDouble;
             double dt = Math.min(0.05, nowT - lastTime); lastTime = nowT; t += dt;
             RunTimers();
-            MusicTick();
+            GuideVoice.Tick(); MusicTick();
             HandleInput();
             if (Time.frameCount % 15 == 0) { var go = Voice.HashGame(); if (go != null) Begin(go); }
             if (Input.GetKeyDown(KeyCode.Escape)) OnBack();

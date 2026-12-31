@@ -92,7 +92,7 @@ namespace Bublinky
         /// <summary>Little upward glitter run.</summary>
         public static void sparkleSound(double vol = 0.04) { for (int i = 0; i < 5; i++) tone(1568 * Math.pow(2, i * 3 / 12.0), 0.35, "bell", vol, 0, i * 0.045, rand(-0.7, 0.7)); }
 
-        // spoken voice is off in the web version too: the guide's speech bubble shows the text
+        // the guide's speech bubble shows the text, GuideVoice says it
         static double lastSpeak;
         public static void say(string text, bool force = false, string shown = null)
         {

@@ -311,6 +311,7 @@ Snáší vajíčka.=Znáša vajíčka.
 Koník=Koník
 Umí rychle běhat.=Vie rýchlo behať.
 Pejsek=Psík
+pejsek=psík
 Haf haf=Hav hav
 Hlídá domeček.=Stráži domček.
 Kočička=Mačička

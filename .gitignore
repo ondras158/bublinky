@@ -21,3 +21,7 @@
 # painted pictures made with ElevenLabs: used in the game, not handed out as files
 /Assets/Resources/Painted/
 /Assets/Resources/Painted.meta
+
+# the voice of Bublinka (ElevenLabs): used in the game, not handed out as files
+/Assets/Resources/GuideVoice/
+/Assets/Resources/GuideVoice.meta

@@ -245,6 +245,9 @@ namespace Bublinky
             if (group != null) groupSrc[group] = src;
         }
 
+        /// <summary>Seconds until the clip of this group ends.</summary>
+        public double Left(string group) => groupSrc.TryGetValue(group, out var s) && s.isPlaying && s.clip != null ? (s.clip.length - s.time) / Math.Max(0.1, s.pitch) : 0;
+
         public void StopGroup(string group) { if (groupSrc.TryGetValue(group, out var s) && s.isPlaying) s.Stop(); }
         public void StopAll() { lock (gate) { voices.Clear(); pending.Clear(); } foreach (var a in pool) a.Stop(); }
 
