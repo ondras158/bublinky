@@ -50,7 +50,7 @@ namespace Bublinky
             switch (id)
             {
                 case "fire": { double q = u % 4.6, left = 1 - Ease.S(Math.max(0, Math.min(1, (q - 1.4) / 1.8))); Painted.standing("t_h1", 46, 84, 142); flame(50, 10, 62, left, 1); car("fire", "🐶", -44, 92, 104, 0, true); if (q > 1.2 && q < 3.3) water(-34, 24, 50, -14, 4.2, Math.min(1, (q - 1.2) * 4)); break; }
-                case "tree": { double q = u % 5, up = Ease.S(Math.min(1, q / 1.4)), dn = Ease.S(Math.max(0, Math.min(1, (q - 2.2) / 1.2))); Painted.standing("t_tree", 14, 84, 170); ladder(-10, 60, 25, 92 * up); critter("🐱", 12 - 22 * Math.min(1, dn * 5), -46 + dn * 82, 62, dn > 0 ? 1 : 0.2 + Math.abs(Math.sin(t * 3)) * 0.3); car("fire", null, -34, 92, 92, 0, true); break; }
+                case "tree": { double q = u % 5, up = Ease.S(Math.min(1, q / 1.4)), dn = Ease.S(Math.max(0, Math.min(1, (q - 2.2) / 1.2))); Painted.standing("t_big", 14, 84, 168); ladder(-10, 60, 25, 92 * up); critter("🐱", 12 - 22 * Math.min(1, dn * 5), -46 + dn * 82, 62, dn > 0 ? 1 : 0.2 + Math.abs(Math.sin(t * 3)) * 0.3); car("fire", null, -34, 92, 92, 0, true); break; }
                 case "police": { double q = u % 4.4; bool stop = q > 1.4; double x = stop ? -150 + 76 * Ease.S(Math.min(1, (q - 1.4) / 0.5)) : -150 + q / 1.4 * 320; box(-106, 56, 212, 32, 12, "#8d93a8"); for (int i = 0; i < 6; i++) box(-96 + i * 36, 70, 18, 4, 2, "#ffffff"); ctx.save(); ctx.beginPath(); ctx.rect(-106, -60, 212, 160); ctx.clip(); ToonCar.draw("race", ToonCar.COLORS[2], "🐰", x, 84, 74, u * 5); ctx.restore(); officer("🐻", 42, 12, 128, stop); break; }
                 default: { double q = u % 5, x = -50 + Math.sin(u * 1.1) * 8; Painted.standing("t_hospital", 50, 78, 118); Painted.clouds(-9999, 1); car("ambulance", "🐼", x, 92 - Math.abs(Math.sin(u * 7)) * 1.6, 116, u * 4, true); break; }
             }
@@ -123,12 +123,12 @@ namespace Bublinky
     public sealed class TreeSite : RescueSite
     {
         static readonly (string e, string say)[] WHO = { ("🐱", "Kočička neumí slézt ze stromu!"), ("🐿️", "Veverka neumí slézt ze stromu!"), ("🐥", "Kuřátko neumí slézt ze stromu!"), ("🐨", "Koala neumí slézt ze stromu!") };
-        static readonly (string id, double line, string[] trees)[] PLACES = { ("meadow", 0.36, new[] { "t_tree", "t_apple" }), ("forest", 0.42, new[] { "t_fir", "t_tree" }), ("town", 0.42, new[] { "t_treeA", "t_appleA" }), ("winter", 0.42, new[] { "t_firW", "t_treeW" }) };
+        static readonly (string id, double line, string[] trees)[] PLACES = { ("meadow", 0.36, new[] { "t_big", "t_bigP" }), ("forest", 0.42, new[] { "t_big", "t_bigP" }), ("town", 0.42, new[] { "t_bigA" }), ("winter", 0.42, new[] { "t_bigW" }) };
         static readonly string[] PALS = { "🐻", "🐰", "🐭", "🐷" };
-        List<(string e, string say)> who; List<int> places; string tree = "t_tree"; double gy, L, ht, tx, truck, len, slide = -1, hop = -1, grabX, grabY, was, tick, glad; bool there; (string id, double line, string[] trees) where => PLACES[places[turn % places.Count]];
+        List<(string e, string say)> who; List<int> places; string tree = "t_big"; double gy, L, ht, tx, truck, len, slide = -1, hop = -1, grabX, grabY, was, tick, glad; bool there; (string id, double line, string[] trees) where => PLACES[places[turn % places.Count]];
         protected override string question => there ? "Vytáhni žebřík nahoru!" : "Dovez auto ke stromu!";
         public override void start() { who = new List<(string, string)> { WHO[0] }; who.AddRange(shuffle(WHO.Skip(1)).Where(w => Painted.can(w.e)).ToList()); while (who.Count < 3) who.Add(WHO[0]); places = shuffle(Enumerable.Range(0, PLACES.Length)).ToList(); base.start(); }
-        protected override void place() { gy = bot - (bot - top) * 0.14; ht = (gy - top) * 0.98; L = Math.min(wide ? W * 0.26 : W * 0.5, ht * 0.5); tx = wide ? W * 0.62 : W * 0.57; if (there) truck = goal; }
+        protected override void place() { gy = bot - (bot - top) * 0.14; ht = Math.min((gy - top) * 0.98, W * 1.2); L = Math.min(wide ? W * 0.26 : W * 0.5, ht * 0.5); tx = wide ? W * 0.62 : W * 0.57; if (there) truck = goal; }
         double goal => tx - L * 0.12; double lx => truck - L * 0.12; double foot => gy - L * 0.5; double seat => gy - ht * 0.6; double full => foot - seat - az * 0.1; double az => Math.min(ht * 0.27, W * 0.34); double lw => L * 0.24;
         protected override void next()
         {
