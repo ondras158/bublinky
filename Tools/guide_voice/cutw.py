@@ -1,7 +1,7 @@
 # cuts recordings into sentences by the word times (julia/rN.words, rN.pcm, rN.env); checks that every sentence was really said
 import json,sys,re,difflib,unicodedata,array,wave,os
 F=221/44100; d=json.load(open('julia/voice.json',encoding='utf-8')); ch=json.load(open('julia/chunks.json',encoding='utf-8'))
-PART={'r0':[0],'r1':[1,2,3],'r2':[4,5,6],'r3':[7,8,9],'r4':[10,11,12,13]}
+PART={'r0':[0],'r1':[1,2,3],'r2':[4,5,6],'r3':[7,8,9],'r4':[10,11,12,13],'r5':[14],'r6':[15],'r7':[16],'r8':[17]}
 def norm(s): return re.sub(r'\W+','',s.lower())
 def bare(s): return ''.join(c for c in unicodedata.normalize('NFD',s) if not unicodedata.combining(c))
 def h(k):

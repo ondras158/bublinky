@@ -1,5 +1,6 @@
 # Every sentence Bublinka can say, in Slovak: voicelist.py -> voice.json (list of sentences)
 import re,glob,json,sys
+EXTRA=['Pozeraj sa, ako sa píše!','Pozeraj sa!','Keď budeš chcieť, ťukni na Pokračovať.','Kde je čí tieň?','Pyramída!','Vedierko!','Topánky!','Kocky!','Tričko!','Hnedá!'] # said too, found by hand
 R='bimi/Assets/Scripts/'; src={f.replace('\\','/')[len(R):]:open(f,encoding='utf-8-sig').read() for f in glob.glob(R+'**/*.cs',recursive=True)}
 L=src['Shared/Lang.cs']; d={l.split('=',1)[0]:l.split('=',1)[1].strip() for l in L.split('const string SK = @"')[1].split('";')[0].split('\n') if '=' in l}
 P=[(re.compile('^'+a.lstrip('^').rstrip('$')+'$'),b) for a,b in re.findall(r'P\(@"((?:[^"])*)",\s*"([^"]*)"',L)]

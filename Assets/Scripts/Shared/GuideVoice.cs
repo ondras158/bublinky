@@ -23,13 +23,10 @@ namespace Bublinky
         static bool Add(string s) { var c = Clip(s); if (c == null) return false; queue.Enqueue(c); return true; }
         static bool All(params string[] parts) { var l = new List<AudioClip>(); foreach (var p in parts) { var c = Clip(p); if (c == null) return false; l.Add(c); } foreach (var c in l) queue.Enqueue(c); return true; }
 
-        /// <summary>Not recorded: another sentence that means the same.</summary>
-        static readonly Dictionary<string, string> SAME = new Dictionary<string, string> { { "Čo papá?", "Čo mu dáme?" }, { "Kde je môj tieň?", "Čí je to tieň?" }, { "To sa teraz nehodí.", "Sem to nepatrí." }, { "Vypočujeme si ho!", "Vypočujeme si srdiečko!" } };
-
         /// <summary>Sentences put together from two or three recordings.</summary>
         static bool Compose(string s)
         {
-            if (SAME.TryGetValue(s, out var same)) return Add(same); string b = s.TrimEnd('.', '!', '?', ' '); if (s.EndsWith("?") && Add(b)) return true;
+            string b = s.TrimEnd('.', '!', '?', ' '); if (s.EndsWith("?") && Add(b)) return true;
             foreach (var p in new[] { "To je ", "Áno, ", "Kuk, " }) if (b.StartsWith(p, StringComparison.OrdinalIgnoreCase)) return p == "To je " ? Add(b.Substring(p.Length)) : All(p.TrimEnd(' ', ','), b.Substring(p.Length));
             foreach (var p in new[] { "Nalep značku", "Počúvaj:", "Teraz zahráme", "Krásne písmenko", "Takto sa píše" }) if (b.StartsWith(p + " ")) return All(p, b.Substring(p.Length + 1));
             if (b.StartsWith("Ahoj, ")) return Add("Ahoj");

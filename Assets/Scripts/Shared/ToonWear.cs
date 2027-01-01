@@ -18,6 +18,8 @@ namespace Bublinky
         public static string fit => style + visit % 3;
         /// <summary>No hat: the animal gets a helmet or a cap from somebody else.</summary>
         public static bool noHat;
+        /// <summary>This hat instead of their own, for a fireman or a policeman.</summary>
+        public static string hatNow;
         static bool noFeet; static Wear on;
 
         // top c c2 print bottom c3 shoe hat hc

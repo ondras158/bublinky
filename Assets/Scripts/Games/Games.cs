@@ -16,6 +16,8 @@ namespace Bublinky
             G.Register("memory", new Memory());
             G.Register("count", new CountGames());
             G.Register("letters", new LetterGames());
+            G.Register("shop", new Shop());
+            G.Register("rescue", new Rescue());
             G.Register("stickers", new StickerBook());
             G.Register("shadows", new Shadows());
             G.Register("puzzle", new Puzzle());
