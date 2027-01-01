@@ -71,6 +71,7 @@ namespace Bublinky
             {
                 case "beanie": thing("h_beanie", 0, y - k * 0.12 + (flat ? 10 : 0), k * 0.96, 0); break; case "cap": thing("h_cap", 0, y - k * 0.02, k * 0.86, 0); break; case "helmet": thing("h_helm", 0, y - k * 0.03, k * 0.94, 0); break;
                 case "chef": thing("h_chef", 0, y - k * 0.16, k * 0.84, 0); break; case "straw": thing("h_straw", 0, y + k * 0.02, k * 1.08, 0); break; case "crown": thing("h_crown", 0, y - k * 0.08, k * 0.5, 0); break; case "flower": thing("h_flower", 0, y + k * 0.06, k * 0.74, 0); break;
+                case "fire": thing("h_fire", 0, y - k * 0.06, k * 1.06, 0); break; case "police": thing("h_police", 0, y - k * 0.06, k * 1.0, 0); break;
                 case "icebag": thing("p_icebag", -8, y - k * 0.1, k * 0.72, -0.08 + Math.sin(t * 2) * 0.02); break; case "bow": thing("h_bow", k * 0.36, y + k * 0.05, k * 0.44, 0.3); break; case "glasses": if (!flat) spectacles(w0 * l.ex, -h0 * (1 - l.ey), Math.min(w0 * l.ex * 0.8, w0 * 0.145)); break;
             }
         }
@@ -86,7 +87,7 @@ namespace Bublinky
         }
 
         // ---------- as the games ask for them ----------
-        static Pose dressed(string e, int face) { if (Toon.style == "bare") return new Pose { face = face, style = "bare", bare = true }; var w = Toon.wear(e); string h = Toon.noHat ? null : Toon.style == "work" ? "helmet" : w?.hat; if (h == null && !Toon.noHat && Toon.style == "chef") h = "chef"; if (Toon.style.StartsWith("school") && !Toon.style.EndsWith("winter") && !Toon.noHat && (e[1] + Toon.visit) % 2 == 0) h = "cap"; return new Pose { face = face, style = Toon.style, hat = h }; }
+        static Pose dressed(string e, int face) { if (Toon.style == "bare") return new Pose { face = face, style = "bare", bare = true }; var w = Toon.wear(e); string h = Toon.noHat ? null : Toon.style == "work" ? "helmet" : w?.hat; if (h == null && !Toon.noHat && Toon.style == "chef") h = "chef"; if (Toon.style.StartsWith("school") && !Toon.style.EndsWith("winter") && !Toon.noHat && (e[1] + Toon.visit) % 2 == 0) h = "cap"; if (Toon.hatNow != null) h = Toon.hatNow; return new Pose { face = face, style = Toon.style, hat = h }; }
         static int moodOf(string e, double wave) => Toon.talk >= 0 ? Toon.talk > 0.3 ? WIDE : blink(e) ? SHUT : CALM : wave > 0.35 ? LAUGH : blink(e) ? SHUT : CALM;
         static bool single(string e, double x, double y, double s, double wave)
         {

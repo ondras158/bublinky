@@ -2,7 +2,7 @@
 import json,os,shutil
 from cutw import PART,ch,h
 D='bimi/Assets/Resources/GuideVoice'; os.makedirs(D,exist_ok=True); n=0; miss=[]
-for r,p in zip(('r0','r1','r2','r3','r4'),'aabcd'):
+for r,p in zip(('r0','r1','r2','r3','r4','r5','r6','r7','r8'),'aabcdabbb'):
     for c in PART[r]:
         for k in ch[c]:
             f=f'julia/wav/{h(k)}.wav'

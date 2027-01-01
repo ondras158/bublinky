@@ -14,7 +14,7 @@ namespace Bublinky.EditorTools
     {
         const string RES = "Assets/Resources/", OUT = "Assets/Packed/", TMP = "Temp/packs", LIST = "Assets/Resources/packs.txt";
         // the order is the order of loading; a file goes to the first pack that takes it
-        static readonly string[] ORDER = { "tune", "animals", "things", "at_garden", "at_room", "at_forest", "at_beach", "at_doctor", "at_bath", "at_picnic", "nature", "wild", "at_winter", "say_a", "at_town", "at_zoo", "at_water", "at_site", "at_space", "at_rain", "at_candy", "at_garage", "at_table", "sounds", "build", "wheels", "cook", "say_b", "say_c", "say_d", "music", "song", "voice" };
+        static readonly string[] ORDER = { "tune", "animals", "things", "at_garden", "at_room", "at_forest", "at_beach", "at_doctor", "at_bath", "at_picnic", "nature", "wild", "at_winter", "say_a", "at_town", "at_zoo", "at_water", "at_site", "at_space", "at_rain", "at_candy", "at_garage", "at_shop", "at_table", "sounds", "build", "wheels", "cook", "say_b", "say_c", "say_d", "music", "song", "voice" };
         // these animals come first, the others in the pack "wild"
         static readonly string[] FIRST = { "dog", "cat", "pig", "bob", "pan", "bun", "ele", "lio", "mon", "gir", "fro", "pen", "mou", "fox", "chi", "bee", "lad", "but", "bub", "bear" };
         static readonly string[] MENU = { "i_", "bub_", "bear_", "but_" }, MENU1 = { "meadow", "cloud", "butterfly", "star" };

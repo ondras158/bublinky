@@ -23,7 +23,8 @@ namespace Bublinky
             { "bath", "animals at_bath things" }, { "snowman", "animals at_winter things" }, { "dress", "at_rain at_winter at_beach things" },
             { "doctor", "animals at_doctor things" }, { "drawlearn", "nature" }, { "ride", "animals at_garage things nature build wheels sounds" },
             { "brandsSmall", "animals things nature build wheels sounds" }, { "phone", "animals at_room things build" }, { "build", "animals at_site things nature build wheels" },
-            { "bus", "animals at_town at_garage things nature build wheels song" }, };
+            { "bus", "animals at_town at_garage things nature build wheels song" },
+            { "shop", "animals at_town at_shop things build" }, { "rescue", "animals wild at_town at_forest at_winter at_doctor things nature build wheels sounds" }, };
         const string MOST = "animals wild at_forest things nature build wheels";
 
         static void Init()
